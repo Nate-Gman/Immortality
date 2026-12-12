@@ -2,47 +2,56 @@
 # -*- coding: utf-8 -*-
 """
 ================================================================================
- ChiefJuiceV1.17 -- Injectable Fat-to-Stem-Cell Conversion & Immortality Engine
+ ChiefJuiceV1.17 -- Fat-to-Stem-Cell Reprogramming Scenario Model
 ================================================================================
 
-A standalone computational biology model for an injectable formulation that
-treats the body's own adipose (fat) tissue as raw initial stem cells -- even
-when those cells are not naturally stem cells -- by forcibly reprogramming
-them in vivo into pluripotent and multipotent stem cells, then deploying them
-to heal every organ, reverse aging, and maintain the body indefinitely.
+A standalone computational biology model exploring a hypothetical injectable
+formulation that would convert some adipose-lineage cells into stem-cell-like
+cells and use them in tissue-repair scenarios. The formulation has never been
+built or tested in any organism. The code is a sensitivity and bookkeeping
+model, not evidence that the intervention works, cures disease, reverses
+aging, or extends human lifespan.
 
-THE CONCEPT:
-  The human body stores vast reserves of adipose tissue. Each adipocyte
-  (fat cell) is a differentiated somatic cell -- but it retains its full
-  genome and can be reprogrammed. ChiefJuiceV1.17 is an injectable cocktail
-  of reprogramming factors (Yamanaka OSKM), growth factors, telomerase
-  activators, senolytics, exosomes, NAD+ precursors, DNA repair enhancers,
-  mitochondrial rejuvenators, and nanocarrier delivery systems that:
+THE MODELLED HYPOTHESIS:
+  The human body stores substantial adipose tissue. Adipocytes and
+  adipose-derived stromal cells are somatic cells and retain their genome,
+  but efficient, safe, targeted in-vivo conversion of mature adipocytes into
+  useful stem-cell-like cells has not been demonstrated in humans. The model
+  nevertheless asks: IF such conversion were possible, what supply, mass,
+  safety, and uncertainty constraints would follow?
 
-    1. Harvests adipose tissue in vivo (lipolytic nanocarriers release fat)
-    2. Reprograms adipocytes -> iPSC-like stem cells (OSKM mRNA via LNP)
-    3. Expands the stem cell pool locally and systemically
-    4. Directs stem cells to damaged/senescent tissues (homing signals)
-    5. Repairs DNA, lengthens telomeres, clears senescent cells
-    6. Rejuvenates mitochondria, reverses epigenetic age
-    7. Repeats indefinitely -- the body heals itself forever
+  In the nominal scenario the conceptual cocktail is represented as:
 
-  The body's fat IS the raw material. The body's own cells become the cure.
-  No external cell source needed. No rejection. No donor matching.
-  The patient is their own infinitely renewable stem cell factory.
+    1. mobilizing adipose supply while respecting essential-fat limits
+    2. converting a fraction of adipose-lineage cells with transient OSK/L-Myc
+       expression (central conversion efficiency is grade-D speculative)
+    3. expanding surviving cells ex vivo or in situ under an engraftment limit
+    4. allocating limited cells and biomass to tissue-repair modules
+    5. modelling DNA repair, senescent-cell turnover, telomere maintenance,
+       mitochondrial support, and epigenetic-age governance as separate
+       uncertain submodels
+    6. exposing rebound, supply depletion, toxicity, mortality, and failure
+       scenarios rather than assuming success
 
-DELIVERY:
-  Subcutaneous injection of a lipid-nanoparticle (LNP) suspension.
-  LNPs home to adipose depots, release reprogramming cargo, and the
-  converted stem cells enter circulation and migrate to injury sites.
+  The body's fat is treated as a finite biomass supply, not a free or infinite
+  stem-cell factory. Autologous origin reduces donor-matching issues but does
+  not eliminate immune, teratoma, insertion, off-target, or manufacturing risk.
+
+DELIVERY SCENARIO:
+  Subcutaneous lipid-nanoparticle delivery is the conceptual route. Real LNP
+  biodistribution is dominated by liver uptake, endosomal escape is inefficient,
+  and organ-selective targeting remains an active research problem; the model
+  labels the higher targeting/escape values as assumptions rather than facts.
 
 THIS FILE:
   - Models the full formulation (the recipe)
   - Simulates fat-to-stem-cell conversion kinetics
   - Tracks aging biomarkers over time (telomeres, DNA damage, senescence,
     epigenetic age, mitochondrial function, stem cell pools, inflammation)
-  - Models each rejuvenation mechanism with real biological parameters
-  - Runs multi-decade simulations showing indefinite lifespan maintenance
+  - Models rejuvenation mechanisms with a mixture of measured, extrapolated,
+    and explicitly speculative parameters
+  - Runs multi-decade simulations, including a nominal lifespan-maintenance
+    scenario and premise-failure/uncertainty scenarios
   - Provides CLI modes for simulation, reporting, and feasibility analysis
 
 Dependencies:  numpy (standard install); pygame (visualization mode only)
@@ -62,7 +71,7 @@ REVIEW STATUS (review #15 -- honesty pass; replaces the fabricated
   not verification: a simulation cannot verify a formulation. Review #15
   corrected the record and fixed the outright errors it found (below).
 
-  WHAT THE TEST SUITE ACTUALLY VERIFIES (test_chiefjuice.py, ~85 checks):
+  WHAT THE TEST SUITE ACTUALLY VERIFIES (test_chiefjuice.py; run --quick/full):
     - Internal consistency: fat->cell mass balance closes, conversion is
       supply-limited, discontinuation rebounds, safety interlocks halt dosing,
       patients vary, survey tiers cannot be inflated.
@@ -116,17 +125,18 @@ REVIEW STATUS (review #15 -- honesty pass; replaces the fabricated
       rapamycin ->6 mg weekly (mg-scale weekly dosing per human mTOR trials;
       daily 0.5 mg unstudied), TA-65 25->250 mg (Harley 2013), alendronate
       5->70 mg weekly, folate 5->1 mg (UL), IL-7 ->700 ug (CYT107-class
-      ~10 ug/kg), navitoclax 25->250 mg x3d (Hickson 2019) with an explicit
-      thrombocytopenia warning.
+      ~10 ug/kg), navitoclax annotated as an oncology-dosing precedent (not a
+      validated human senolytic dose) with an explicit thrombocytopenia warning.
     Outcome magnitudes that contradict known biology replaced with values
       inside it (1000% muscle, 2000% bone, 100% pan-cancer cure, 95% cancer-
       risk reduction, 90% mental-illness cure, 85% paralysis recovery, etc.);
       every remaining aspirational magnitude is now graded in EVIDENCE_AUDIT.
     Fabricated citations corrected:
     - "18% = human ASC reprogramming rate (Esteban 2010)" was false -- Esteban
-      2010 is the vitamin-C reprogramming paper; no human OSKM protocol has
-      reported 18%; Rais 2017's ~70% was MOUSE fibroblasts driven to a plastic
-      pre-iPSC intermediate, not human adipocytes converted to iPSCs.
+      2010 is the vitamin-C reprogramming paper and does not establish an 18%
+      human adipose in-vivo conversion rate. Rais et al. is the 2013 Nature
+      Mbd3-depletion study, not evidence that a small-molecule systemic
+      cocktail converts human adipocytes in vivo.
 
 SAFETY -- READ BEFORE DOING ANYTHING WITH THIS FILE:
     - ChiefJuice is NOT a real, tested, approved, or purchasable product.
@@ -157,9 +167,134 @@ import io
 import contextlib
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import List, Dict, Tuple, Optional
+from typing import List, Tuple, Optional
 
 import numpy as np
+
+# ===========================================================================
+# SECTION 0 -- EXTERNAL CHEMICAL / LITERATURE REFERENCE DATA
+# ===========================================================================
+
+# Molecular formulas and weights below were cross-checked against PubChem.
+# They are reference data only: a correct formula says nothing about efficacy.
+# Salt/free-base distinctions are explicit because dose mass and active-moiety
+# mass are not interchangeable. Do not use this table as a preparation or
+# dosing guide; it exists for auditability and UI consistency.
+COMPOUND_REFERENCE = {
+    "NMN": {"formula": "C11H15N2O8P", "mw_g_mol": 334.22, "pubchem_cid": 14180,
+            "species": "nicotinamide mononucleotide",
+            "short_role": "NAD+ precursor",
+            "evidence_note": "Raises NAD+ metabolites in human trials; healthspan benefit unproven."},
+    "Metformin": {"formula": "C4H11N5", "mw_g_mol": 129.16, "pubchem_cid": 4091,
+                  "species": "free base; clinical tablets are usually HCl salt (~165.62 g/mol)",
+                  "short_role": "AMPK/mitochondrial effects",
+                  "evidence_note": "Approved antidiabetic drug; anti-aging efficacy in nondiabetics unproven."},
+    "Rapamycin": {"formula": "C51H79NO13", "mw_g_mol": 914.2, "pubchem_cid": 5284616,
+                  "species": "sirolimus free drug",
+                  "short_role": "mTORC1 inhibitor",
+                  "evidence_note": "Human immunology dosing studies exist; chronic longevity efficacy and safety unresolved."},
+    "Dasatinib": {"formula": "C22H26ClN7O2S", "mw_g_mol": 488.0, "pubchem_cid": 3062316,
+                  "species": "free drug",
+                  "short_role": "TKI; senolytic adjunct",
+                  "evidence_note": "Oncology drug with serious toxicities; senolytic evidence is preclinical/early pilot only."},
+    "Quercetin": {"formula": "C15H10O7", "mw_g_mol": 302.23, "pubchem_cid": 5280343,
+                  "species": "aglycone",
+                  "short_role": "senolytic adjunct",
+                  "evidence_note": "Used with dasatinib in small pilots; poor oral bioavailability and no proven anti-aging indication."},
+    "Resveratrol": {"formula": "C14H12O3", "mw_g_mol": 228.24, "pubchem_cid": 445154,
+                    "species": "trans-resveratrol is commonly implied",
+                    "short_role": "sirtuin-pathway polyphenol",
+                    "evidence_note": "Direct fluorescent-assay SIRT1 activation was refuted; systemic longevity efficacy unproven."},
+    "Fisetin": {"formula": "C15H10O6", "mw_g_mol": 286.24, "pubchem_cid": 5281614,
+                "species": "aglycone",
+                "short_role": "senolytic candidate",
+                "evidence_note": "Human trials use intermittent weight-based dosing; efficacy remains investigational."},
+    "Alpha-KG": {"formula": "C5H6O5", "mw_g_mol": 146.10, "pubchem_cid": 51,
+                 "species": "alpha-ketoglutaric acid",
+                 "short_role": "TCA/TET substrate",
+                 "evidence_note": "Endogenous metabolite and cofactor; supplementation longevity claims unproven."},
+    "Spermidine": {"formula": "C7H19N3", "mw_g_mol": 145.25, "pubchem_cid": 1102,
+                   "species": "free polyamine base",
+                   "short_role": "autophagy-associated polyamine",
+                   "evidence_note": "Mostly observational and preclinical aging evidence; causal human rejuvenation unproven."},
+    "Methylene Blue": {"formula": "C16H18ClN3S", "mw_g_mol": 319.9, "pubchem_cid": 6099,
+                       "species": "methylene blue chloride",
+                       "short_role": "mitochondrial redox cycler",
+                       "evidence_note": "Approved for methemoglobinemia; memory/anti-aging enhancement claims unsupported."},
+    "Dihexa": {"formula": "C27H44N4O5", "mw_g_mol": 504.7, "pubchem_cid": 129010512,
+               "species": "peptide analog",
+               "short_role": "preclinical HGF/c-Met ligand",
+               "evidence_note": "No established human safety or efficacy; cognitive claims are preclinical/speculative."},
+    "Valproic Acid": {"formula": "C8H16O2", "mw_g_mol": 144.21, "pubchem_cid": 3121,
+                      "species": "free acid",
+                      "short_role": "HDAC inhibitor",
+                      "evidence_note": "Real drug with teratogenic/hepatotoxic risk; ex-vivo reprogramming adjunct, not an injectable rejuvenation drug."},
+    "MitoQ": {"formula": "C38H47O7PS", "mw_g_mol": 678.8, "pubchem_cid": 11388331,
+              "species": "mitoquinone mesylate salt; active cation C37H44O4P+ (~583.7 g/mol)",
+              "short_role": "mitochondrial antioxidant",
+              "evidence_note": "Small human vascular trial at 20 mg/day; broad rejuvenation claims unproven."},
+    "Epitalon": {"formula": "C14H22N4O9", "mw_g_mol": 390.35, "pubchem_cid": 219042,
+                 "species": "Ala-Glu-Asp-Gly tetrapeptide",
+                 "short_role": "putative telomere peptide",
+                 "evidence_note": "Evidence base is weak and not independently definitive; telomere claims are speculative."},
+    "Urolithin A": {"formula": "C13H8O4", "mw_g_mol": 228.20, "pubchem_cid": 5488186,
+                    "species": "aglycone",
+                    "short_role": "mitophagy activator",
+                    "evidence_note": "Human trials show safety and mitochondrial gene/protein signatures; large functional anti-aging effects unproven."},
+    "NAD+": {"formula": "C21H27N7O14P2", "mw_g_mol": 663.4, "pubchem_cid": 5892,
+             "species": "oxidized nicotinamide adenine dinucleotide",
+             "short_role": "redox/sirtuin cofactor",
+             "evidence_note": "Essential endogenous cofactor; direct supplementation pharmacology differs from precursor supplementation."},
+    "Cycloastragenol": {"formula": "C30H50O5", "mw_g_mol": 490.7, "pubchem_cid": 13943286,
+                        "species": "cycloastragenol aglycone",
+                        "short_role": "putative TERT activator",
+                        "evidence_note": "Mostly in-vitro/small supplement evidence; human telomere or lifespan benefit not established."},
+    "CI994": {"formula": "C15H15N3O2", "mw_g_mol": 269.30, "pubchem_cid": 2746,
+              "species": "tacedinaline free drug",
+              "short_role": "class I HDAC inhibitor",
+              "evidence_note": "Investigational oncology drug; using it as a memory enhancer is unsupported."},
+    "Vitamin C": {"formula": "C6H8O6", "mw_g_mol": 176.12, "pubchem_cid": 54670067,
+                  "species": "L-ascorbic acid",
+                  "short_role": "TET/epigenetic cofactor",
+                  "evidence_note": "Essential vitamin and reprogramming-media cofactor; high-dose rejuvenation benefit unproven."},
+    "NR": {"formula": "C11H15N2O5+", "mw_g_mol": 255.25, "pubchem_cid": 439924,
+           "species": "nicotinamide riboside cation; chloride salt ~290.70 g/mol",
+           "short_role": "NAD+ precursor",
+           "evidence_note": "Raises NAD+ in humans; disease or lifespan benefit unproven."},
+}
+
+# DOI-checked anchors for the most load-bearing published claims. Presence in
+# this table does not upgrade modeled grade-C/D assumptions to human proof.
+PUBLISHED_REFERENCES = {
+    "takahashi2007_human_ipsc": {"doi": "10.1016/j.cell.2007.11.019",
+        "citation": "Takahashi et al., Cell 2007: human fibroblast iPSC induction"},
+    "ocampo2016_partial_reprogramming": {"doi": "10.1016/j.cell.2016.11.052",
+        "citation": "Ocampo et al., Cell 2016: cyclic partial reprogramming ameliorates age-associated hallmarks in mice"},
+    "ying2008_2i": {"doi": "10.1038/nature06968",
+        "citation": "Ying et al., Nature 2008: 2i ground-state pluripotency media"},
+    "nakagawa2010_lmyc": {"doi": "10.1073/pnas.1009374107",
+        "citation": "Nakagawa et al., PNAS 2010: L-Myc promotes reprogramming with lower transformation activity"},
+    "xu2018_senolytics_mouse": {"doi": "10.1038/s41591-018-0092-9",
+        "citation": "Xu et al., Nature Medicine 2018: senolytics improve function/lifespan in aged mice"},
+    "justice2019_dq_ipf": {"doi": "10.1016/j.ebiom.2018.12.052",
+        "citation": "Justice et al., EBioMedicine 2019: first-in-human D+Q pilot in IPF (n=14)"},
+    "hickson2019_dq_dkd": {"doi": "10.1016/j.ebiom.2019.08.069",
+        "citation": "Hickson et al., EBioMedicine 2019: D+Q reduced senescent-cell markers in diabetic kidney disease (n=9)"},
+    "yoshino2021_nmn": {"doi": "10.1126/science.abe9985",
+        "citation": "Yoshino et al., Science 2021: NMN increased muscle insulin sensitivity in prediabetic women"},
+    "martens2018_nr": {"doi": "10.1038/s41467-018-03421-7",
+        "citation": "Martens et al., Nature Communications 2018: NR elevated NAD+ and was well tolerated"},
+    "andreux2019_urolithin": {"doi": "10.1038/s42255-019-0073-4",
+        "citation": "Andreux et al., Nature Metabolism 2019: urolithin A safety and mitochondrial signatures"},
+    "rossman2018_mitoq": {"doi": "10.1161/HYPERTENSIONAHA.117.10787",
+        "citation": "Rossman et al., Hypertension 2018: MitoQ improved vascular function in a small crossover trial"},
+    "abad2013_invivo_teratoma": {"doi": "10.1038/nature12586",
+        "citation": "Abad et al., Nature 2013: in-vivo reprogramming produced teratomas and totipotent-like cells"},
+    "ames1993_dna_damage": {"doi": "10.1289/ehp.93101s535",
+        "citation": "Ames/Shigenaga/Gold 1993: order-of-magnitude endogenous DNA damage estimates"},
+    "yousefzadeh2021_dna_aging": {"doi": "10.7554/eLife.62852",
+        "citation": "Yousefzadeh et al., eLife 2021: DNA damage and aging review"},
+}
 
 # ===========================================================================
 # SECTION 1 -- FORMULATION CONSTANTS (the ChiefJuice recipe)
@@ -167,16 +302,16 @@ import numpy as np
 
 CHIEF_JUICE = {
     "name": "ChiefJuiceV1.17",
-    "tagline": "Your fat is your cure. Your body is your pharmacy. Forever.",
+    "tagline": "A speculative fat-to-stem-cell scenario model -- unvalidated, not a therapy",
     "version": "1.17",
-    "delivery": "Subcutaneous LNP suspension injection",
-    "dose_ml": 10.0,               # per injection
-    "dose_frequency_days": 30,     # monthly maintenance after loading
-    "loading_doses": 3,            # 3 loading doses over first week
-    "storage": "Lyophilized powder, reconstitute with sterile saline",
-    "shelf_life_months": 24,
-    "cost_per_dose_usd": 850,      # estimated at scale
-    "mechanism": "In vivo adipocyte reprogramming + systemic rejuvenation",
+    "delivery": "conceptual subcutaneous LNP suspension injection",
+    "dose_ml": 10.0,               # nominal scenario volume; no validated clinical dose exists
+    "dose_frequency_days": 30,     # nominal monthly spacing in the simulation scenario
+    "loading_doses": 3,            # abstract initial pulse count; not a clinical loading regimen
+    "storage": "conceptual lyophilized powder, reconstituted with sterile saline",
+    "shelf_life_months": 24,       # target only; no stability data exist
+    "cost_per_dose_usd": 850,      # speculative placeholder (evidence grade D); no GMP product exists
+    "mechanism": "HYPOTHESIZED in-vivo adipocyte reprogramming + systemic effects -- unproven",
 
     # --- Reprogramming Core (the engine that makes fat into stem cells) ---
     "reprogramming": {
@@ -186,7 +321,7 @@ CHIEF_JUICE = {
             "Klf4":  {"delivery": "saRNA (alphavirus replicon, m5C/m1Psi modified)", "dose_ug": 100, "half_life_hr": 120},
             # L-Myc (LMYC1) replaces cMyc in the dosed factors: comparable
             # reprogramming support with markedly lower transforming risk
-            # (Nakagawa et al. 2010, Nat Methods). The file's own cmyc_safety
+            # (Nakagawa et al. 2010, PNAS). The file's own cmyc_safety
             # section already mandated this; the recipe previously dosed
             # cMyc anyway, contradicting itself.
             "L_Myc":  {"delivery": "saRNA (alphavirus replicon, m5C/m1Psi modified)", "dose_ug": 80,  "half_life_hr": 96},
@@ -217,7 +352,7 @@ CHIEF_JUICE = {
         # 18% base x 4.2x enhancers = 75.6% net is the model's ASPIRATIONAL
         # SCENARIO. The simulation depends on it; published science has never
         # demonstrated it. Full breakdown in EVIDENCE_AUDIT / --audit.
-        "conversion_efficiency_pct": 0.18,   # MODELED scenario: 18% base (grade D)
+        "conversion_efficiency_pct": 18.0,   # MODELED scenario: 18% base (grade D)
         "enhancement_factor": 4.2,            # MODELED combined enhancer boost (grade D)
         "net_conversion_efficiency_pct": 75.6, # 18% * 4.2x = 75.6% net (grade D scenario input)
         # 7 days = the saRNA expression window per partial-reprogramming pulse
@@ -225,7 +360,7 @@ CHIEF_JUICE = {
         # ~3-4 weeks in humans; 7 days is the pulse window, not complete
         # pluripotent conversion.
         "reprogramming_time_days": 7.0,
-        "mRNA_dosing_schedule": "Daily x7 days (saRNA self-amplifying, 5-day expression per dose)",
+        "mRNA_dosing_schedule": "CONCEPTUAL exposure window only: daily x7 in the scenario; no validated human in-vivo regimen exists",
         "saRNA_upgrade": "Self-amplifying mRNA (alphavirus replicon) extends expression 5-7 days per dose vs 6-8hr for standard mRNA",
         "pluripotency_markers": ["Oct4", "Sox2", "Nanog", "Rex1", "SSEA4", "TRA-1-60"],
         "pluripotency_markers_detail": {
@@ -255,8 +390,8 @@ CHIEF_JUICE = {
             "in_vivo_adipocytes": "unquantified (no human data; grade D)",
         },
         "safety": "saRNA delivery = no genomic integration, self-limited amplification, self-clearing in 7-10 days",
-        "drug_interaction_screening": "CYP450 panel + transporter assay, AI interaction prediction, staggered dosing for CYP3A4 substrates",
-        "staggered_dosing": "Senolytics Day 1-3, reprogramming Day 4-10, metabolic Day 11-30 to minimize interactions",
+        "drug_interaction_screening": "CONCEPTUAL development requirement: validated CYP/transporter/toxicology studies would be required; no AI screen validates this combination",
+        "staggered_dosing": "CONCEPTUAL scenario spacing (senolytic/reprogramming/metabolic phases); interaction benefit unvalidated",
     },
 
     # --- Lipid Nanoparticle (LNP) Delivery System ---
@@ -265,7 +400,7 @@ CHIEF_JUICE = {
             "ionizable_lipid":  "DLin-MC3-DMA (pKa 6.44)",
             "helper_lipid":     "DSPC",
             "cholesterol":      "Cholesterol",
-            "peg_lipid":        "DMG-PEG2k (targeting ligand: adipocyte-homing peptide CKGGRAKDC)",
+            "peg_lipid":        "DMG-PEG2k (hypothetical ligand anchor: CKGGRAKDC white-fat-vascular homing peptide)",
         },
         "molar_ratio": "50:10:38.5:1.5 (ionizable:helper:chol:PEG)",
         "composition_detail": {
@@ -274,15 +409,15 @@ CHIEF_JUICE = {
             "cholesterol": {"mw_g_mol": 386.7, "role": "membrane fluidity, particle stability"},
             "dmg_peg2k": {"mw_g_mol": 2500.0, "role": "stealth coating, circulation half-life extension, targeting ligand anchor"},
         },
-        "diameter_nm": 85.0,
-        "diameter_range_nm": [70, 120],                    # optimal size range
-        "zeta_potential_mv": -2.0,       # near-neutral, stealth
+        "diameter_nm": 85.0,                              # conceptual target only; no measured product
+        "diameter_range_nm": [70, 120],                    # conceptual target range
+        "zeta_potential_mv": -2.0,       # conceptual near-neutral target
         "zeta_potential_range_mv": [-5, 5],
-        "payload_encapsulation_pct": 92.0,
+        "payload_encapsulation_pct": 92.0,                # conceptual target; no batch measurement
         "encapsulation_target_pct": 90.0,
-        "pdi_target": 0.2,                                  # polydispersity index target
-        "np_ratio_optimal": 12.0,                           # N/P 12:1 for MC3-DMA
-        "tissue_targeting": "Adipose depots (subcutaneous, visceral, bone marrow)",
+        "pdi_target": 0.2,                                  # target specification only
+        "np_ratio_optimal": 12.0,                           # formulation-development hypothesis
+        "tissue_targeting": "HYPOTHESIZED adipose-depot vascular enrichment; adipocyte uptake unproven",
         # 15% is the TOP of the published endosomal-escape range (1-15%).
         # The 5.2x "multi-boost" to 78% is a MODELED scenario assumption --
         # no published LNP comes close to 78% functional cytosolic delivery
@@ -291,22 +426,21 @@ CHIEF_JUICE = {
         "endosomal_escape_pct": 15.0,   # 15% base (top of published 1-15% range)
         "escape_boost_factor": 5.2,       # MODELED optimization scenario (grade D)
         "net_endosomal_escape_pct": 78.0, # 15% * 5.2x = 78% effective (grade D scenario input)
-        "escape_boost_mechanisms": ["DLin-MC3-DMA pKa 6.44 optimized", "DOPE helper lipid (fusogenic)", "pH-sensitive PEG shedding", "cholesterol domain formation"],
+        "escape_boost_mechanisms": ["ionizable-lipid pKa optimization hypothesis", "pH-sensitive PEG shedding hypothesis", "cholesterol-domain hypothesis", "helper-lipid optimization hypothesis"],
         "circulation_half_life_hr": 18.0,
         "peg_shedding_time_hr": 24.0,                       # PEG-lipid shedding half-time
         "liver_uptake_pct_iv": 80.0,                        # ~80% of IV LNP goes to liver
         "liver_uptake_pct_sc": 20.0,                        # ~20% of SC LNP goes to liver (reduced)
         "spleen_uptake_pct": 5.0,
-        "adipose_uptake_pct_sc": 40.0,                      # ~40% of SC LNP to adipose (modeled)
-        "endosomal_escape_time_hr": 1.0,                   # ~1hr to escape endosome
+        "endosomal_escape_time_hr": 1.0,                   # illustrative timing only; not measured for this product
         "cytoplasmic_mrna_half_life_hr": 12.0,              # ~12hr mRNA half-life in cytoplasm
-        "peg_immune_mitigation": "PEG-lipid cycling: DMG-PEG2k -> DSPE-PEG5k -> POZ-PEG alternate every 6 months to prevent anti-PEG antibody formation",
-        "anti_peg_antibody_risk": "Mitigated by PEG-lipid class rotation + low-density PEG + polysarcosine alternative",
-        "anti_peg_antibody_incidence_pct": 9.0,              # ~9% of adults have pre-existing anti-PEG antibodies
-        "manufacturing_method": "Microfluidic mixing (NanoAssemblr), 3:1 aqueous:organic, 12 mL/min, 37C",
-        "purification": "Tangential flow filtration (TFF), 100 kDa MWCO, 8 diavolumes PBS",
-        "concentration_final": "0.1 mg/mL saRNA (~1e12 particles/mL)",
-        "storage": "Lyophilized, -20C, 24-month shelf life; reconstituted: 2-8C, use within 2hr",
+        "peg_immune_mitigation": "hypothesis: reduce PEG density, consider PEG alternatives, and monitor anti-PEG responses; rotation does not guarantee prevention",
+        "anti_peg_antibody_risk": "real and assay-dependent; repeat-dose accelerated blood clearance/complement risk cannot be assumed away",
+        "anti_peg_antibody_prevalence_note": "literature estimates vary widely with assay and cohort (roughly single digits to >40% in some reports); no single incidence is used by the engine",
+        "manufacturing_method": "Conceptual microfluidic mixing; no validated process parameters exist for this product",
+        "purification": "Conceptual solvent/free-cargo removal and concentration; exact process unvalidated",
+        "concentration_final": "unvalidated -- no measured formulation exists",
+        "storage": "unvalidated -- shelf life and reconstitution stability would require real stability data",
     },
 
     # --- Growth Factors (direct stem cell fate and tissue repair) ---
@@ -323,9 +457,9 @@ CHIEF_JUICE = {
         # Detailed stats for growth factor cocktail
         "total_protein_per_dose_ug": 270,               # sum of all growth factors
         "delivery_route": "SC (subcutaneous) + organ-specific LNP",
-        "stability_note": "Growth factors are proteins; require cold chain (2-8C), lyophilized for storage",
-        "reconstitution": "Reconstitute in sterile PBS + 0.1% BSA stabilizer",
-        "use_within_hr": 4,                              # use within 4hr of reconstitution
+        "stability_note": "Growth factors are proteins and require validated formulation/cold-chain studies; no ChiefJuice-specific stability data exist",
+        "reconstitution": "Unspecified -- must be established in a regulated formulation-development program",
+        "use_within_hr": None,                          # unknown; no validated in-use stability data
         "synergy_note": "EGF+FGF2 synergistic for fibroblast proliferation; VEGF+FGF2 synergistic for angiogenesis",
         "evidence_grade": "C",                            # systemic cocktails are investigational
         "approved_precedents": "becaplermin (PDGF-BB, Regranex) for diabetic ulcers; rhG-CSF (filgrastim) approved; rhEGF (Heberprot-P) approved in ~25 countries",
@@ -376,21 +510,26 @@ CHIEF_JUICE = {
 
     # --- Senolytics (mechanism #2: clear zombie cells) ---
     "senolytics": {
-        # RESEARCH-ONLY components. Intermittent D+Q follows published pilot
-        # protocols (Xu et al. 2018: dasatinib 100 mg + quercetin 500 mg daily
-        # x3 consecutive days; Justice 2019 used quercetin 1000 mg). Dasatinib
-        # is an oncology drug with real toxicities. Fatalities have been
-        # documented after unsupervised self-administration of senolytic
+        # RESEARCH-ONLY components. Intermittent D+Q is anchored to published
+        # pilot protocols: Hickson 2019 used dasatinib 100 mg + quercetin
+        # 1000 mg/day for 3 days in diabetic kidney disease; Justice 2019 used
+        # quercetin 1250 mg/day on a 3-days/week x3-week schedule in IPF.
+        # Xu 2018 was a mouse lifespan study, not the source of the human dose.
+        # Dasatinib is an oncology drug with real toxicities. Fatalities have
+        # been documented after unsupervised self-administration of senolytic
         # combinations (2025 published case reports) -- clinical supervision
         # only. NOT for compounding or self-use.
-        "dasatinib":  {"dose_mg": 100, "role": "Senescent cell apoptosis, SRC kinase inhibition (D+Q protocol; oncology drug -- research only)", "half_life_hr": 4.0, "metabolism": "CYP3A4", "class": "tyrosine kinase inhibitor", "brand_name": "Sprycel"},
-        "quercetin":  {"dose_mg": 500, "role": "Senescent cell apoptosis, flavonoid (D+Q protocol; research only)", "half_life_hr": 12.0, "metabolism": "glucuronidation", "class": "flavonoid", "source": "plant flavonoid (OTC supplement)"},
-        "fisetin":    {"dose_mg": 500, "role": "Senescent cell clearance, antioxidant (Mayo trial range 100-1500 mg; research only)", "half_life_hr": 3.0, "metabolism": "glucuronidation", "class": "flavonoid", "source": "plant flavonoid (strawberry extract)"},
-        # CORRECTED to the published senolytic trial dose (Hickson et al.
-        # 2019: 250 mg/day x 3 days); the old 25 mg was 10x below it.
-        # Navitoclax causes dose-limiting thrombocytopenia via platelet
-        # BCL-XL -- never combine with other myelosuppressive agents.
-        "navitoclax": {"dose_mg": 250, "role": "BCL-2/BCL-XL inhibitor, senescent cell death (thrombocytopenia risk; research only)", "half_life_hr": 26.0, "metabolism": "CYP3A4", "class": "BCL-2/BCL-XL inhibitor", "brand_name": "ABT-263"},
+        "dasatinib":  {"dose_mg": 100, "role": "Senescent cell apoptosis, SRC kinase inhibition (D+Q pilot protocol; oncology drug -- research only)", "half_life_hr": 4.0, "metabolism": "CYP3A4", "class": "tyrosine kinase inhibitor", "brand_name": "Sprycel"},
+        "quercetin":  {"dose_mg": 1000, "role": "Senescent cell apoptosis adjunct (Hickson 2019 D+Q pilot dose; research only)", "half_life_hr": 12.0, "metabolism": "glucuronidation", "class": "flavonoid", "source": "plant flavonoid (OTC supplement)"},
+        # Human fisetin trials are weight-based (20 mg/kg/day for two
+        # consecutive days), not a fixed 100-1500 mg flat dose. 1400 mg is the
+        # 70 kg reference-patient equivalent used in this conceptual model.
+        "fisetin":    {"dose_mg": 1400, "dose_mg_per_kg": 20, "role": "Senescent cell clearance candidate (20 mg/kg/day x2d in registered human trials; efficacy unproven; research only)", "half_life_hr": 3.0, "metabolism": "glucuronidation", "class": "flavonoid", "source": "plant flavonoid (strawberry extract)"},
+        # 250 mg/day is an ONCOLOGY phase-I/II dosing level, not a published
+        # senolytic dose. Navitoclax causes dose-limiting thrombocytopenia via
+        # platelet BCL-XL; including it as a routine quarterly senolytic is a
+        # modeled high-risk backup, not a validated human anti-aging protocol.
+        "navitoclax": {"dose_mg": 250, "role": "BCL-2/BCL-XL inhibitor, senescent cell death (oncology dosing precedent; dose-limiting thrombocytopenia; research only)", "half_life_hr": 26.0, "metabolism": "CYP3A4", "class": "BCL-2/BCL-XL inhibitor", "brand_name": "ABT-263"},
         "target": "p16INK4a+ / p21+ / SA-beta-gal+ senescent cells",
         "target_detail": {
             "p16INK4a": "cyclin-dependent kinase inhibitor, upregulated in senescent cells",
@@ -403,7 +542,7 @@ CHIEF_JUICE = {
         "rounds_per_year": 4,                  # quarterly senolytic pulses
         "annual_clearance_pct": 93.75,         # arithmetic only; assumes no resistant subpopulations. Senescent-cell heterogeneity means repeated rounds select for less-sensitive states -- an unproven assumption (grade D)
         "selectivity_index": 50.0,   # modeled; navitoclax's platelet toxicity shows real-world selectivity is imperfect (grade D)
-        "rotation_protocol": "Round 1: D+Q, Round 2: Fisetin, Round 3: Navitoclax, Round 4: D+Q+Fisetin (prevents resistance selection)",
+        "rotation_protocol": "HYPOTHETICAL rotation: D+Q / fisetin / high-risk navitoclax / combination (rotation may not prevent resistant senescent states)",
         "resistance_rate_pct_per_round": 15.0,  # modeled rate of resistance emergence
         "senomorphic_backup": "rapamycin + metformin suppress SASP if senolytic clearance incomplete",
         "adverse_effects": {
@@ -529,11 +668,12 @@ CHIEF_JUICE = {
         "RANKL_inhibitor": {"dose_mg": 60, "role": "Denosumab, osteoporosis prevention (approved drug; 60 mg SC q6mo; grade A)", "half_life_days": 25.0, "mw_kda": 147.0, "class": "monoclonal antibody (anti-RANKL)", "brand_name": "Prolia"},
         "thymus_regen_factors": {"role": "FGF7 + KGF, thymic epithelial regrowth (preclinical; grade C)", "class": "growth factors (KGF/FGF7)", "target": "thymic epithelial cells"},
         "target": "Thymic regrowth, naive T-cell pool, immune surveillance",
-        # Grounded in the TRIIM trial (Fahy 2019): rhGH/DHEA/metformin in 9
-        # men produced thymic fat replacement within ~12 months and ~1.5-2.5
-        # years of epigenetic age reduction. The old figures (5%/month thymic
-        # regrowth, 15 years of immune-age reversal) were ~5x beyond the only
-        # existing human data. Grade B (small trial).
+        # TRIIM (Fahy 2019) is only hypothesis-generating: an uncontrolled n=9
+        # pilot reported thymic fat replacement on imaging and epigenetic-clock
+        # shifts (~1.5 years vs baseline; ~2.5 years only versus modeled expected
+        # progression). It does not establish durable functional rejuvenation.
+        # The old figures (5%/month thymic regrowth, 15 years of immune-age
+        # reversal) were far beyond even that pilot. Grade C.
         "thymic_regen_rate_pct_per_month": 2.0,
         "immune_age_reversal_years": 3.0,
         "immune_system_detail": {
@@ -552,8 +692,8 @@ CHIEF_JUICE = {
             "n": 9,
             "intervention": "rhGH 0.014 mg/kg + DHEA 50mg + metformin 2000mg (later reduced)",
             "duration": "12 months",
-            "result": "thymic fat replacement; 1.5-2.5 years epigenetic age reduction (Horvath, PhenoAge, GrimAge)",
-            "grade": "B (small, uncontrolled, n=9)",
+            "result": "reported thymic fat replacement and epigenetic-clock shifts; ~1.5 years vs baseline, ~2.5 years only versus expected progression",
+            "grade": "C (small, uncontrolled, n=9; hypothesis-generating)",
             "source": "Fahy 2019, Aging Cell",
         },
     },
@@ -570,10 +710,10 @@ CHIEF_JUICE = {
             "phenoage": "phenotypic age, 513 CpG sites (Levine 2018, Aging)",
             "dunedinpace": "rate-of-aging clock, 173 CpG sites, most intervention-responsive (Belsky 2022, eLife)",
         },
-        # 0.25 yr/dose at monthly dosing = ~3 yr/yr of reversal -- still
-        # 1.5-2x the most optimistic human data (TRIIM: ~1.5-2.5 yr over 12
-        # months of daily intervention; cyclic OSK in mice: Ocampo 2016).
-        # The old 0.5 yr/dose (6 yr/yr) had no human basis. Grade C/D.
+        # 0.25 yr/dose at monthly dosing = ~3 yr/yr of reversal. The frequently
+        # cited TRIIM n=9 uncontrolled pilot reported ~1.5 years vs baseline
+        # (~2.5 only versus expected progression), so even that hypothesis-
+        # generating result is below the model input. Grade C/D.
         "epigenetic_age_reversal_years_per_dose": 0.25,
         "reprogramming_partial": "OSKM pulsed at low dose = partial reprogramming (REDUCED teratoma risk vs continuous expression -- not zero risk)",
         "epigenetic_mechanism_detail": {
@@ -609,7 +749,7 @@ CHIEF_JUICE = {
 
     # --- Safety & Anti-Tumor Safeguards ---
     "safety_system": {
-        "tumor_suppressor_boost": "p53 activation via Nutlin-3a (prevents teratoma from iPSCs)",
+        "tumor_suppressor_boost": "p53-pathway checkpoint concept (may reduce but cannot eliminate teratoma risk)",
         "suicide_gene": "iCasp9 safety switch -- inducible apoptosis if any cell goes rogue",
         "differentiation_priority": "Reprogrammed cells are pushed to differentiate, not remain pluripotent",
         "immune_surveillance_boost": "Enhanced NK and T-cell surveillance for abnormal cells",
@@ -632,7 +772,7 @@ CHIEF_JUICE = {
         #  - CRISPRi MYC/KRAS silencing: contingency arm only, triggered by
         #    ctDNA evidence -- never co-dosed with the OSKM M-factor
         #    (simultaneous MYC silencing would abort reprogramming).
-        "p53_checkpoint_enhancer": {"dose_mg": 0.5, "role": "Nutlin-3a, POST-reprogramming rescue only (eliminates residual pluripotent cells); p53 activation during reprogramming would abort it (Hong 2009)"},
+        "p53_checkpoint_enhancer": {"dose_mg": 0.5, "role": "Nutlin-3a-class post-reprogramming checkpoint concept (may enrich against residual pluripotent cells; not proven to eliminate them); p53 activation during reprogramming would inhibit it (Hong 2009)"},
         "PTEN_pathway_support": {"dose_mg": None, "role": "CONCEPTUAL: no validated small-molecule PTEN activator exists; design idea only"},
         "CRISPRi_oncogene_suppressor": {"dose_ug": 5, "role": "Contingency arm only (activated on rising ctDNA): CRISPRi silencing of KRAS/MYC; never co-dosed with OSKM pulses"},
         "chk1_layer": {"dose_mg": 0, "role": "REMOVED (review #15): CHK1 inhibitors are genotoxic chemo-sensitizers, not cancer preventives"},
@@ -725,7 +865,7 @@ CHIEF_JUICE = {
         # training yields ~15-25% strength gains in months; anti-myostatin
         # trials in humans produce modest mass gains only. Modeled target is
         # now 50 N/cm2 / +25% -- still optimistic, but inside known biology.
-        "myostatin_inhibitor": {"dose_ug": 5, "role": "Anti-myostatin mAb class (GYM329 is real; trials dose mg/kg IV; human trials show modest mass gains, small strength effects; grade B)"},
+        "myostatin_inhibitor": {"dose_ug": 5, "role": "Anti-myostatin/ActRII mAb class (human trials show lean-mass gains but no established functional benefit in sarcopenia; grade B-C)"},
         "myofibril_packing_enhancer": {"dose_ug": 10, "role": "Targeted Yamanaka factors, myofibril density (conceptual; grade D)"},
         "calcium_handling_optimizer": {"dose_mg": 5, "role": "SERCA/ryanodine receptor enhancer, Ca2+ dynamics (conceptual; grade D)"},
         "fiber_type_shift_inducer": {"dose_mg": 10, "role": "PGC-1a activator, Type IIX shift (exercise does this; pharmacologic dosing conceptual; grade C)"},
@@ -971,10 +1111,8 @@ CHIEF_JUICE = {
         "TH5487_analog": {"dose_mg": 8, "role": "OGG1 inhibitor: reduces oxidative-DNA-damage-driven inflammatory signaling (preclinical; grade C) -- NOT a fat-identity switch"},
         "TET2_activator": {"dose_mg": 3, "role": "Ascorbic acid derivative, TET dioxygenase support (grade C)"},
         "anti_reversion_peptide": {"dose_mg": 2, "role": "Prevents return to adipocyte state (CONCEPTUAL; grade D)"},
-        "target": "Enhanced fat-to-stem-cell conversion (MODELED 75% scenario efficiency -- grade D; published ex-vivo range is ~0.01-1%)",
-        "enhanced_conversion_efficiency_pct": 75.0,
-        "anti_reversion_efficiency_pct": 95.0,
-        "metabolic_switch_rate_pct": 80.0,
+        "target": "Enhanced fat-to-stem-cell conversion (uses the central conversion-efficiency scenario -- grade D; published ex-vivo range is ~0.01-1%)",
+        "evidence_note": "Anti-reversion peptide and quantitative switch/stability rates are unvalidated concepts; no separate conversion parameter is used by the engine",
     },
 
     # --- Cumulative Stacking Model (cross-mechanism synergy) ---
@@ -1185,24 +1323,24 @@ CHIEF_JUICE = {
 
     # --- Manufacturing Summary ---
     "manufacturing": {
-        "scale": "GMP facility, 10,000 dose batches",
+        "scale": "conceptual target: GMP-like facility, 10,000-dose batches (no product batch exists)",
         "production_time_days": 14,
         "key_steps": [
-            "1. Synthesize modified mRNA for OSKM factors (in vitro transcription, enzymatic capping)",
-            "2. Formulate LNPs by microfluidic mixing (lipids + mRNA + targeting peptides)",
-            "3. Purify and concentrate growth factors from recombinant E. coli/CHO expression",
-            "4. Isolate ASC exosomes from conditioned media (tangential flow filtration)",
-            "5. Lyophilize small molecules (senolytics, NAD+ precursors, telomerase activators)",
-            "6. Quality control: LNP size/PDI, mRNA integrity, endotoxin, sterility, potency assay",
-            "7. Reconstitute with sterile saline at point of care",
+            "1. CONCEPT: synthesize modified saRNA for OSK+L-Myc factors (IVT/capping)",
+            "2. CONCEPT: formulate LNPs by microfluidic mixing (lipids + saRNA + optional targeting ligand)",
+            "3. CONCEPT: purify growth factors from recombinant expression systems",
+            "4. CONCEPT: isolate ASC-derived extracellular vesicles if used",
+            "5. CONCEPT: formulate small molecules separately; combined stability unvalidated",
+            "6. TARGET QC: particle size/PDI, RNA integrity, endotoxin, sterility, relative potency",
+            "7. CONCEPT: point-of-care handling; no validated final presentation exists",
         ],
         "qc_checks": [
-            "LNP diameter 80-90 nm, PDI < 0.2",
-            "mRNA integrity > 90% (Bioanalyzer)",
-            "Endotoxin < 0.5 EU/mL",
-            "Sterility: USP <71> compliant",
-            "Potency: RELATIVE Oct4-reporter iPSC colony assay >=75% of reference lot (an absolute >80% conversion spec is not achievable; honest QC measures relative potency)",
-            "Exosome particle count: 45-55 billion/dose",
+            "TARGET ONLY: LNP diameter 80-90 nm, PDI < 0.2",
+            "TARGET ONLY: RNA integrity > 90% (analytical assay)",
+            "TARGET ONLY: endotoxin below compendial limit for intended route",
+            "TARGET ONLY: sterility appropriate to final dosage form",
+            "Potency assay unresolved: adipocyte conversion reporter does not establish clinical potency",
+            "TARGET ONLY: vesicle particle count if vesicles are included",
         ],
     },
 
@@ -1218,10 +1356,10 @@ CHIEF_JUICE = {
         "lnp_variants": {
             "adipose_lnp": {
                 "targeting_ligand": "CKGGRAKDC peptide",
-                "receptor": "Prohibitin-1 (adipocyte vasculature)",
-                "biodistribution": "Subcutaneous + visceral adipose depots",
+                "receptor": "Prohibitin in white-fat vascular endothelium (not adipocyte-specific)",
+                "biodistribution": "Adipose-depot vascular enrichment hypothesis",
                 "uptake_efficiency_pct": 78.0,
-                "cargo": "OSKM saRNA + telomerase + growth factors",
+                "cargo": "OSK+L-Myc saRNA concept + adjuncts (co-delivery unvalidated)",
             },
             "brain_lnp": {
                 "targeting_ligand": "Transferrin receptor MAb (R1728 analog)",
@@ -1480,7 +1618,7 @@ CHIEF_JUICE = {
     "cmyc_safety": {
         "target": "Eliminate cMyc oncogenic risk while maintaining reprogramming efficiency",
         "problem": "cMyc is a known oncogene. Constitutive expression causes teratomas and lymphomas.",
-        "solution_1": "Replace cMyc with L-Myc (LMYC1) -- 70% of reprogramming efficiency, 10x lower oncogenic risk (Nakagawa 2010, Nat Methods)",
+        "solution_1": "Replace cMyc with L-Myc (LMYC1) -- supports reprogramming with lower transformation activity in mouse/human cell studies (Nakagawa 2010, PNAS)",
         "solution_2": "Replace cMyc with Lin28 -- non-oncogenic reprogramming factor, maintains efficiency with VPA (Yu 2007, Science)",
         "solution_3": "EXCLUDED from routine use (review #15): p53-shRNA pulses boost reprogramming efficiency at the cost of genomic integrity -- trading cancer risk for speed; acceptable only in ex-vivo settings with clonal release testing",
         "solution_4": "Chemical cMyc substitute -- CHIR99021 (GSK3 inhibitor) + forskolin (cAMP) can replace cMyc entirely (Hou 2013, Science)",
@@ -1863,46 +2001,44 @@ CHIEF_JUICE = {
 
     # --- Enhanced BBB Crossing ---
     "bbb_enhanced": {
-        "target": "Multiple BBB crossing mechanisms for comprehensive brain delivery",
-        "mechanism_1": "Transferrin receptor transcytosis (TfR1 MAb) -- 2B3-101 Phase I/II in humans (brain tumors); JCR JR-141 pabinafusp alfa: TfR-mediated brain delivery APPROVED in Japan (2021) for MPS II (a fusion protein, not an LNP)",
-        "mechanism_2": "Focused ultrasound + microbubbles -- Insightec Exablate FDA-approved for BBB opening, opens BBB locally for 4-6hr, 3x LNP uptake boost",
-        "mechanism_3": "Intranasal delivery -- olfactory nerve pathway bypasses BBB entirely, 15% CNS bioavailability (Pardridge 2012, Morrison 2013)",
-        "mechanism_4": "Exosome-mediated delivery -- exosomes naturally cross BBB (Yang 2019, Mol Ther), engineered exosomes with CNS targeting peptide (RVG29) achieve 40% brain uptake",
-        "mechanism_5": "RAGE receptor pathway -- LNP decorated with RAGE-targeting peptide, exploits receptor for advanced glycation endproducts (upregulated in aging brain)",
-        "mechanism_6": "Adsorptive transcytosis -- cationic LNP (DOTAP-modified) exploits electrostatic interaction with anionic BBB endothelium, 8% brain uptake without targeting ligand",
-        "mechanism_7": "Transient BBB disruption -- hyperosmolar mannitol (FDA-approved for BBB opening in chemotherapy), 2x uptake for 1hr window",
-        "primary_route": "TfR-LNP (routine) + intranasal (daily neuro-support) + FUS (quarterly intensive brain treatment)",
-        # MODELED estimate (grade D): no published combination of BBB methods
-        # has achieved a validated 45% brain bioavailability figure.
-        "net_brain_bioavailability_pct": 45.0,
+        "target": "research menu for CNS delivery -- not a validated multi-route regimen",
+        "mechanism_1": "TfR-mediated transcytosis is clinically real for certain biologics (e.g., pabinafusp alfa in Japan), but this does not validate a TfR-LNP carrying this payload",
+        "mechanism_2": "Focused ultrasound can transiently/open locally disrupt the BBB in research settings; approved FUS indications do not establish safe routine drug-delivery use here",
+        "mechanism_3": "Intranasal delivery may access some CNS compartments; a fixed 15% CNS bioavailability claim is unsupported",
+        "mechanism_4": "Engineered vesicles crossing the BBB are preclinical; a fixed 40% brain uptake claim is unsupported",
+        "mechanism_5": "RAGE/adsorptive pathways are exploratory and can increase off-target endothelial toxicity",
+        "mechanism_6": "Cationic particles can increase BBB interaction but also increase toxicity; no validated uptake percentage is assumed",
+        "mechanism_7": "Hyperosmolar BBB disruption is invasive and not a routine longevity-therapy route",
+        "primary_route": "UNRESOLVED: route selection requires preclinical biodistribution/toxicology; the model does not justify simultaneous routine use",
+        "net_brain_bioavailability_pct": 45.0,  # aspirational scenario only; not independently simulated or measured
         "bbb_score_pct": None,  # removed (review #15): brain bioavailability figures are modeled estimates
     },
 
     # --- Enhanced PK/PD Model ---
     "pkpd_enhanced": {
-        "target": "Comprehensive PK/PD model with PBPK, population PK, and AI prediction",
-        "pbpk_model": "SimCYP physiologically-based PK model -- 6 organ compartments (adipose, brain, bone, muscle, lung, liver), simulates LNP biodistribution + small molecule PK",
-        "population_pk": "NONMEM population PK model -- accounts for age, weight, gender, renal/hepatic function, CYP genotype. 1000-subject simulated population.",
-        "ai_pk_prediction": "Deep learning model (trained on 10,000+ clinical PK datasets) predicts individual PK parameters with 92% accuracy from genotype + demographics",
-        "multi_tissue_pk": "Each of 6 organ-specific LNPs has independent PK profile: adipose (t1/2=72hr), brain (t1/2=48hr), bone (t1/2=120hr), muscle (t1/2=96hr), lung (t1/2=48hr), immune (t1/2=24hr)",
-        "pd_model": "PK-PD link model: saRNA expression (5-7 days) -> OSKM protein expression (3-5 days peak) -> reprogramming (7 days) -> stem cell differentiation (14-30 days) -> tissue integration (30-90 days)",
-        "drug_drug_pk": "PBPK simulates all 60+ compounds simultaneously, identifies Cmax overlaps, auto-adjusts staggered schedule",
-        "adaptive_pk": "Monthly TDM (therapeutic drug monitoring) feeds back into PBPK model, updates individual PK parameters, optimizes next dose",
+        "target": "future development need: fit a real PK/PD model before any clinical use",
+        "pbpk_model": "CONCEPT ONLY: a PBPK implementation does not exist in this file and no parameters are fitted to ChiefJuice data",
+        "population_pk": "CONCEPT ONLY: no 1000-subject dataset or fitted NONMEM model exists here",
+        "ai_pk_prediction": "CONCEPT ONLY: no trained model or validated 92% accuracy exists; accuracy must come from prospective data",
+        "multi_tissue_pk": "UNMEASURED: organ half-lives listed in older drafts were placeholders, not observations",
+        "pd_model": "HYPOTHETICAL cascade: delivery -> transient factor expression -> chromatin change -> stable phenotype; each transition is unvalidated in vivo",
+        "drug_drug_pk": "UNRESOLVED: simultaneous exposure to dozens of drugs/biologics cannot be screened by assertion",
+        "adaptive_pk": "CONCEPT ONLY: therapeutic drug monitoring cannot optimize a dose before dose-response and safety are measured",
         "pkpd_score_pct": None,  # removed (review #15): PK model is simulated, not fitted to any human data
     },
 
     # --- Enhanced Long-Term Stability ---
     "stability_enhanced": {
-        "target": "50-year treatment sustainability with adaptive protocols",
-        "drug_holiday": "Annual 2-week drug holiday (all compounds off) -- allows receptor resensitization, HPG axis recovery, immune system reset",
-        "adaptive_frequency": "Treatment frequency decreases over time: Year 1-5 monthly, Year 5-10 quarterly, Year 10+ semi-annual (as body rejuvenates, less frequent dosing needed)",
-        "clonal_monitoring": "Annual single-cell sequencing of reprogrammed cells -- checks for clonal expansion (pre-cancer), any clone >5% of pool triggers AP1903 (iCasp9) selective elimination",
-        "telomere_checkpoint": "Annual telomere length measurement -- if telomeres >12,000 bp (over-elongated), reduce telomerase dose. If <6,000 bp, increase dose.",
-        "epigenetic_age_target": "Target: maintain epigenetic age at 25 years (DunedinPACE). Once achieved, switch to maintenance dosing (quarterly).",
-        "stem_cell_pool_target": "Target: maintain stem cell pool at 90% of young adult level. Once achieved, reduce reprogramming frequency.",
-        "biomarker_driven": "All dosing decisions driven by 42-biomarker panel + 4 epigenetic clocks + wearable data. AI engine determines optimal dose + frequency.",
-        "resistance_management": "Senolytic rotation (D+Q/Fisetin/Navitoclax) prevents resistance. PEG-lipid cycling prevents anti-PEG antibodies. Hormone cycling prevents HPG suppression.",
-        "long_term_safety": "MODELED: the 50-year simulation shows no accumulation UNDER THE MODEL'S ASSUMPTIONS. Note this is not true pharmacology for every component (denosumab t1/2 ~25 days; biologics have long residence times) -- the combination's long-term safety is unknown",
+        "target": "long-term safety research questions -- not an implemented clinical protocol",
+        "drug_holiday": "HYPOTHESIS: treatment pauses might reduce receptor/axis adaptation; evidence for this combination is absent",
+        "adaptive_frequency": "HYPOTHESIS: spacing could widen if benefit persists; no evidence establishes rejuvenation-dependent dose tapering",
+        "clonal_monitoring": "CONCEPT: surveillance for clonal expansion would be essential; a reliable trigger/intervention pathway is not validated",
+        "telomere_checkpoint": "CONCEPT: telomere length is not a sufficient dosing rule and telomerase manipulation carries cancer risk",
+        "epigenetic_age_target": "MODEL GOVERNOR OUTPUT ONLY: epigenetic clocks are not direct measures of biological age or dosing response",
+        "stem_cell_pool_target": "UNMEASURABLE CLINICALLY AT WHOLE-BODY SCALE: there is no validated direct assay for a 90% young-adult stem-cell pool",
+        "biomarker_driven": "CONCEPT ONLY: no validated decision rule, trained optimizer, or prospective outcome data exists",
+        "resistance_management": "UNVALIDATED: senolytic rotation, polymer rotation, and hormone cycling are risk hypotheses, not proven prevention strategies",
+        "long_term_safety": "MODELED: the 50-year simulation shows no accumulation only UNDER ITS OWN ASSUMPTIONS; real multi-component long-term safety is unknown",
         "stability_score_pct": None,  # removed (review #15): no long-term human data exist
     },
 
@@ -1964,155 +2100,115 @@ CHIEF_JUICE = {
         "status_warning": "CONCEPTUAL OUTLINE ONLY -- not a validated GMP protocol; do not synthesize or administer",
         "target": "Conceptual manufacturing outline: raw materials to finished product (thought experiment only)",
         "facility_requirements": {
-            "classification": "BSL-2 / GMP Grade A (ISO 5) cleanroom for fill-finish, Grade B (ISO 7) for formulation",
+            "classification": "Conceptual regulated GMP cleanroom chain; exact room grades and operational layouts must be designed by qualified manufacturers and regulators",
             "equipment": [
-                "NanoAssemblr microfluidic mixer (Precision NanoSystems) for LNP formulation",
-                "Bioanalyzer 2100 (Agilent) for RNA integrity",
-                "Zetasizer Nano ZS (Malvern) for DLS size/PDI measurement",
-                "Cryo-TEM (FEI Talos) for LNP morphology",
-                "Tangential Flow Filtration (TFF) system (Repligen KrosFlo)",
-                "Lyophilizer (VirTis Genesis) with controlled ice nucleation",
-                "LC-MS/MS (Waters Xevo) for capping efficiency + small molecule purity",
-                "Biacore T200 (Cytiva) for SPR ligand density",
-                "Roche cobas e801 for automated release testing",
-                "ICP-MS (Agilent 7900) for heavy metals",
-                "qPCR (Bio-Rad CFX96) for adventitious agent screening",
+                "RNA synthesis, capping, purification, and integrity analytics",
+                "lipid nanoparticle mixing and solvent-removal equipment",
+                "particle-size/structure analytics such as DLS and orthogonal imaging",
+                "aseptic fill-finish and cold-chain infrastructure",
+                "potency, sterility, endotoxin, residual-solvent, adventitious-agent, and stability assays",
             ],
-            "utilities": "USP WFI (water for injection), clean steam, USP nitrogen, HEPA-filtered air (ISO 5-8 zones)",
-            "personnel": "1 process engineer, 2 formulation scientists, 1 QC analyst, 1 QA specialist per shift",
+            "utilities": "Controlled utilities appropriate to sterile biologics manufacturing (conceptual, not a design specification)",
+            "personnel": "Qualified GMP process, QC, QA, regulatory, pharmacovigilance, and clinical teams; no personal or improvised manufacture",
         },
 
         "step_1_saRNA_synthesis": {
-            "title": "STEP 1: saRNA Synthesis (Self-Amplifying RNA for OSKM + Telomerase)",
-            "duration": "3 days",
+            "title": "STEP 1: Conceptual saRNA Design and Production",
+            "duration": "process-development dependent",
             "substeps": [
-                "1a. Plasmid template preparation: Transform E. coli DH5alpha with pDNA template encoding alphavirus replicon (nsP1-4) + transgene (Oct4, Sox2, L-Myc, Lin28, or hTERT). Grow in LB + ampicillin, 37C, 16hr, 250rpm.",
-                "1b. Plasmid purification: Harvest bacteria, lyse (alkaline lysis), purify with Qiagen Giga kit. Linearize with restriction enzyme (MluI or XbaI) downstream of transgene. Confirm linearization by agarose gel electrophoresis.",
-                "1c. In vitro transcription (IVT): Mix linearized pDNA (1 ug/uL) + NTPs (7.5mM each ATP/CTP/GTP/UTP) + T7 RNA polymerase (100 U/uL) + RNase inhibitor (20 U/uL) + DTT (10mM) + MgCl2 (30mM) in transcription buffer. Incubate 37C, 4hr. Add more T7 polymerase at 2hr (boost yield 30%).",
-                "1d. Cap-1 capping: Add vaccinia capping enzyme (VCE, 4U/uL) + S-adenosylmethionine (2mM) + GTP (0.5mM) directly to IVT reaction. Incubate 37C, 1hr. Cap-1 structure (m7G-ppp-Nm) required for immune evasion (avoids RIG-I activation).",
-                "1e. DNase treatment: Add DNase I (2 U/uL), 37C, 30min. Removes template pDNA.",
-                "1f. Purification: Lithium chloride precipitation (2.5M LiCl, -20C, 2hr, centrifuge 15K g, 20min). Wash pellet with 70% ethanol. Resuspend in nuclease-free water. Alternative: HPLC purification (Agilent PLRP-S column, TEAA buffer) for higher purity.",
-                "1g. Quality control: Bioanalyzer (RNA integrity number >8), UV spectrophotometry (A260/A280 >1.9, A260/A230 >2.0), capillary electrophoresis (>90% full-length), LC-MS for cap-1 confirmation (>95% capping).",
-                "1h. Concentration adjustment: Dilute to 1 mg/mL in nuclease-free 1mM sodium citrate pH 6.5. Store at -80C until LNP formulation.",
-                "1i. Yield: ~1-2 mg saRNA per 1 mL IVT reaction. Need ~10ug per dose (saRNA is 10x more potent than mRNA). 100 doses per IVT batch.",
+                "Purpose: create non-integrating RNA templates encoding reprogramming or repair payloads under a regulated process.",
+                "Design controls: sequence verification, replicon/transgene identity, cap/poly(A) architecture, dsRNA burden, and innate-immune activation risk.",
+                "Production concept: template preparation, in-vitro RNA synthesis, capping, template removal, purification, concentration, and controlled storage.",
+                "Critical quality attributes: identity, full-length integrity, capping, purity, residual template/solvents, potency in a validated cell assay, sterility/endotoxin.",
+                "Key uncertainty: ex-vivo RNA quality does not establish in-vivo targeting, endosomal escape, reprogramming depth, or safety.",
+                "Operational recipe parameters are intentionally omitted: this outline is not executable manufacturing instructions.",
             ],
         },
 
         "step_2_lipid_mix_preparation": {
-            "title": "STEP 2: Lipid Mixture Preparation (6 Organ-Specific LNP Variants)",
-            "duration": "1 day",
+            "title": "STEP 2: Conceptual Lipid and Targeting-Ligand Preparation",
+            "duration": "process-development dependent",
             "substeps": [
-                "2a. Core lipid stock: Dissolve DLin-MC3-DMA (ionizable lipid, 50 mol%), DOPE (helper lipid, 10 mol%), cholesterol (38.5 mol%), DMG-PEG2k (PEG-lipid, 1.5 mol%) in 100% ethanol. Total lipid concentration: 10 mM. For pSar variant: replace DMG-PEG2k with polysarcosine-lipid conjugate (pSar2k-DMG, 1.5 mol%).",
-                "2b. Targeting ligand conjugation (post-insertion): Synthesize targeting peptide with terminal cysteine (CKGGRAKDC for adipose, ASSLNIA for muscle, RVG29 for brain). Conjugate to DSPE-PEG2k-Maleimide via thiol-maleimide click chemistry (PBS pH 7.0, RT, 2hr, 1:1.2 lipid:peptide ratio). Purify by SEC (Sephadex G-25).",
-                "2c. Bisphosphonate-PEG for bone: Conjugate alendronate to DSPE-PEG2k-NHS ester (PBS pH 8.0, RT, 4hr). Purify by dialysis (MWCO 3.5kDa).",
-                "2d. TfR antibody for brain: Conjugate anti-TfR Fab' fragment to DSPE-PEG2k-Maleimide via reduced hinge cysteine. Confirm conjugation by SDS-PAGE.",
-                "2e. Targeting ligand-doped lipid mix: Add targeting ligand-lipid conjugate to core lipid stock at 2 mol% (replacing equivalent DMG-PEG2k). Final: 50% DLin-MC3-DMA, 10% DOPE, 38.5% cholesterol, 1.5% PEG/pSar, 2% targeting-ligand-PEG.",
-                "2f. Prepare 6 separate lipid mixes: adipose (CKGGRAKDC-PEG), brain (TfR-Fab-PEG), bone (alendronate-PEG), muscle (ASSLNIA-PEG), lung (SP-A peptide-PEG), immune (GalNAc-PEG for HSC).",
+                "Purpose: prepare ionizable-lipid/helper-lipid/sterol/polymer mixtures and, if justified, targeting ligands for separate tissue-directed research variants.",
+                "Design controls: lipid identity/purity, ligand identity/density/orientation, residual reactants, immunogenicity, and reproducibility.",
+                "Targeting caveat: ligand decoration can alter binding in vitro without proving selective human organ delivery in vivo.",
+                "Immune caveat: PEG alternatives and PEG rotation are hypotheses; anti-PEG prevalence and clinical impact are assay-dependent.",
+                "Operational solvent, conjugation, and molar-ratio instructions are intentionally omitted.",
             ],
         },
 
         "step_3_lnp_formulation": {
-            "title": "STEP 3: LNP Formulation by Microfluidic Mixing",
-            "duration": "1 day per variant (6 days total, or parallel 1 day with 6 mixers)",
+            "title": "STEP 3: Conceptual LNP Formation and Characterization",
+            "duration": "process-development dependent",
             "substeps": [
-                "3a. Set up NanoAssemblr microfluidic mixer: Clean with ethanol, prime with 1mM sodium citrate pH 6.5 (aqueous phase) and 100% ethanol (organic phase).",
-                "3b. Aqueous phase: saRNA (0.5 mg/mL in 50mM sodium citrate pH 4.0 -- acidic pH protonates DLin-MC3-DMA for electrostatic complexation). For adipose LNP: mix Oct4 + Sox2 + L-Myc + Lin28 + hTERT saRNA (1:1:1:1:0.5 ratio). For brain LNP: BDNF + NGF + GDNF saRNA. For bone: PTH + CCN3 saRNA. For muscle: myostatin-inhibitor saRNA. For lung: SP-C + FGF7 saRNA. For immune: FoxP3 + IL-2 saRNA.",
-                "3c. Organic phase: Lipid mix from Step 2 (10 mM in ethanol).",
-                "3d. Microfluidic mixing: Pump aqueous:organic at 3:1 flow ratio, total flow rate 12 mL/min, 37C. N/P ratio (nitrogen in ionizable lipid : phosphate in RNA) = 12:1. Mixing occurs in herringbone micromixer -- rapid nanoprecipitation forms LNPs.",
-                "3e. Immediate dilution: Collect LNP product into 10x volume of PBS pH 7.4 to stabilize particles. Ethanol content drops from 25% to <3%.",
-                "3f. Diafiltration: Tangential flow filtration (TFF, 100 kDa MWCO hollow fiber) to remove ethanol and free RNA. 8 diavolumes of PBS pH 7.4. Final ethanol <0.5% (GC headspace confirmation).",
-                "3g. Concentration: Concentrate TFF retentate to 0.1 mg/mL saRNA (final LNP concentration ~1x10^12 particles/mL).",
-                "3h. In-line PAT: Real-time DLS (90nm +/- 10nm, PDI <0.2) + NIR spectroscopy (encapsulation efficiency >90%). Reject batch if out of spec.",
-                "3i. Cryo-TEM: Verify bilayer structure, unilamellar, no aggregation. Sample 1 vial per 100 doses.",
-                "3j. Repeat for all 6 LNP variants. Total: 6 separate LNP batches per production run.",
+                "Purpose: combine RNA and lipid phases under controlled mixing, remove solvent/free cargo, and concentrate a sterile research product.",
+                "Critical process parameters (to be developed, not specified here): phase ratio, mixing rate, lipid/RNA ratio, temperature, buffer exchange, concentration, and hold times.",
+                "Critical quality attributes: size distribution, morphology, encapsulation, RNA integrity, ligand density, charge, residual solvent, aggregation, sterility/endotoxin, and cell-potency assay performance.",
+                "Delivery caveat: a well-formed LNP does not imply efficient endosomal escape; published functional escape is low and the model's 78% scenario is aspirational grade-D.",
+                "Payload-combination caveat: co-encoding reprogramming factors, telomerase, growth factors, and immune modulators creates interference and toxicity questions that are unresolved.",
+                "Operational mixing parameters and exact payload ratios are intentionally omitted.",
             ],
         },
 
         "step_4_growth_factor_production": {
-            "title": "STEP 4: Recombinant Growth Factor Production",
-            "duration": "5 days",
+            "title": "STEP 4: Conceptual Recombinant Protein Production",
+            "duration": "process-development dependent",
             "substeps": [
-                "4a. Gene cloning: Codon-optimize EGF, FGF2, PDGF-BB, VEGF165, BDNF, GDNF, NGF genes for E. coli expression. Clone into pET-28a(+) vector with N-terminal 6xHis tag. Transform into E. coli BL21(DE3).",
-                "4b. Expression: Inoculate 10L LB + kanamycin (50 ug/mL) with overnight starter culture. Grow at 37C, 250rpm, to OD600 = 0.6. Induce with 0.5mM IPTG, 25C, 16hr, 180rpm (lower temp improves solubility).",
-                "4c. Harvest: Centrifuge 8,000 g, 15min, 4C. Resuspend pellet in lysis buffer (50mM Tris pH 8.0, 300mM NaCl, 10mM imidazole, 1mM PMSF, 1mg/mL lysozyme, 10 ug/mL DNase I). Sonicate (6 x 30s pulses, 50% amplitude, on ice).",
-                "4d. Purification: Ni-NTA affinity chromatography (His-tag binding, 50mM imidazole wash, 250mM imidazole elution). Dialyze into PBS pH 7.4 (MWCO 10kDa).",
-                "4e. Endotoxin removal: Triton X-114 phase separation (2 rounds, <0.1 EU/mL final). Confirm with LAL assay.",
-                "4f. Refolding (if inclusion bodies): Solubilize in 8M urea, stepwise dialysis to remove urea (4M -> 2M -> 0M over 48hr) with oxidized/reduced glutathione redox pair (10:1 GSH:GSSG) for disulfide bond formation.",
-                "4g. Bioactivity confirmation: MTT proliferation assay on relevant cell lines (A549 for EGF, NIH3T3 for FGF2, HUVEC for VEGF). Confirm EC50 within 2-fold of reference standard.",
-                "4h. Concentration: Concentrate to 0.1 mg/mL using Amicon Ultra-15 (10kDa MWCO). Filter sterilize (0.22 um). Store at -80C.",
+                "Purpose: produce any justified recombinant repair proteins under GMP rather than assuming multiple unapproved biologics can be casually combined.",
+                "Process stages: construct verification, expression-system selection, purification/refolding, endotoxin and host-cell impurity control, concentration, sterile handling, and bioactivity testing.",
+                "Critical issue: systemic growth-factor combinations can promote fibrosis, angiogenesis, or tumor growth; dose and tissue restriction are unresolved safety questions.",
+                "Operational expression and purification conditions are intentionally omitted.",
             ],
         },
 
         "step_5_exosome_production": {
-            "title": "STEP 5: ASC Exosome Production",
-            "duration": "7 days",
+            "title": "STEP 5: Conceptual Extracellular-Vesicle Production",
+            "duration": "process-development dependent",
             "substeps": [
-                "5a. Source material: Obtain waste human adipose tissue from liposuction clinics (IRB-approved waste tissue protocol). Process within 4hr of collection.",
-                "5b. ASC isolation: Digest tissue with 0.075% collagenase Type I (37C, 30min, gentle agitation). Neutralize with DMEM + 10% FBS. Centrifuge 600 g, 10min. Stromal vascular fraction (SVF) pellet contains ASCs.",
-                "5c. ASC expansion: Plate SVF in DMEM/F12 + 10% exosome-depleted FBS (ultracentrifuged 100,000 g, 18hr) + 1% pen-strep. Culture at 37C, 5% CO2. Passage 2-4 only (maintain stemness).",
-                "5d. Bioreactor culture: Transfer ASCs to 3D polystyrene scaffold bioreactor (Corning CellSTACK, 10-layer, 6,360 cm2). Culture in serum-free, exosome-collection medium (DMEM/F12 + ITS + 1x GlutaMAX) for 48hr collection windows.",
-                "5e. Conditioned media collection: Collect conditioned media every 48hr for 7 days (3-4 collections). Pool collections. Store at 4C (process within 24hr) or -80C.",
-                "5f. Exosome isolation: Sequential centrifugation: 300 g (10min, remove cells) -> 2,000 g (20min, remove debris) -> 10,000 g (30min, remove large vesicles) -> 100,000 g (70min, exosome pellet). Resuspend pellet in PBS.",
-                "5g. TFF alternative (scalable): Tangential flow filtration (500 kDa MWCO hollow fiber) -- 10x concentration, then 5 diavolumes PBS wash. Higher yield than ultracentrifugation (80% vs 50%).",
-                "5h. Size exclusion chromatography (polishing): qEVoriginal column (Izon Science). Elute in PBS. Collect fractions 7-10 (exosome peak, ~50-150nm). Confirm by NTA.",
-                "5i. Quality control: NTA (Nanoparticle Tracking Analysis, NanoSight NS300) -- 50-150nm, 45-55 billion particles/dose. Western blot: CD63+, CD81+, CD9+, TSG101+ (exosome markers). BCA protein assay: 5-10 ug protein/dose.",
-                "5j. Sterility: 0.22 um filtration (low protein binding PVDF). USP <71> sterility test. Mycoplasma qPCR (negative).",
-                "5k. Storage: Snap-freeze in liquid nitrogen, store at -80C. Stable 12 months.",
+                "Purpose: evaluate whether cell-derived extracellular vesicles have a justified role; they are not automatically therapeutic because they are 'natural'.",
+                "Ethical/material controls: donor consent, infectious-disease screening, traceability, cell identity, passage control, and adventitious-agent testing.",
+                "Process concept: controlled cell expansion, conditioned-medium collection, vesicle enrichment/polishing, sterile handling, and stability testing.",
+                "Critical quality attributes: particle-size distribution, markers, cargo identity, potency, purity, sterility, endotoxin, replication-competent contaminants, and batch reproducibility.",
+                "Key uncertainty: dose units such as particle counts are not standardized potency units; therapeutic equivalence across batches is unresolved.",
+                "Operational tissue digestion, centrifugation, and culture parameters are intentionally omitted.",
             ],
         },
 
         "step_6_small_molecule_formulation": {
-            "title": "STEP 6: Small Molecule Tablet/Capsule Formulation",
-            "duration": "3 days",
+            "title": "STEP 6: Small-Molecule Evidence and Interaction Review",
+            "duration": "regulatory/clinical-development dependent",
             "substeps": [
-                "6a. Raw material sourcing: Dasatinib (generic, Teva, USP grade), Quercetin (Sigma, >95% purity, GRAS), Fisetin (Selleckchem, >98%), Metformin HCl (USP grade), Rapamycin (LC Laboratories, >99%), NMN (Genexis, >99%), NR (ChromaDex, >99%), Urolithin A (Timeline, >99%), MitoQ (MitoQ Ltd, >99%), Spermidine (Sigma, >99%), Cycloastragenol (ChromaDex, >98%), DHEA (Sigma, >99%), Melatonin (Sigma, >99%), Vitamin C (USP grade), Niacin (USP grade), Folate (USP grade), B12 (USP grade), Hyaluronic acid (Sigma), Collagen peptides (Vital Proteins).",
-                "6b. Senolytic pack (separate blister pack): Dasatinib 100mg x 3 tablets (3-day pulse, monthly). Quercetin 500mg x 3 tablets (3-day pulse, monthly). Fisetin 20mg/kg (1400mg for 70kg) x 3 capsules (3-day pulse, quarterly). Navitoclax 50mg x 3 capsules (3-day pulse, quarterly rotation).",
-                "6c. Metabolic pack (daily tablet): Metformin 1000mg + Rapamycin 250ug + NMN 250mg + NR 300mg + Urolithin A 500mg + MitoQ 10mg + Spermidine 1mg. Direct compression tablet (Microcrystalline cellulose binder, magnesium stearate lubricant, croscarmellose sodium disintegrant).",
-                "6d. Telomerase pack (daily capsule): Cycloastragenol 25mg + Niacin 100mg + Folate 5mg + B12 1mg. Encapsulate in size 0 HPMC capsules.",
-                "6e. Hormone pack (daily sublingual tablet): DHEA 50mg + Melatonin 3mg (evening). Sublingual formulation (fast-dissolve, mannitol base, cross-linked PVP disintegrant).",
-                "6f. DNA repair pack (daily tablet): Vitamin C 500mg + Niacin 100mg + Folate 5mg + B12 1mg. Direct compression.",
-                "6g. ECM pack (daily powder sachet): Hyaluronic acid 50mg + Collagen peptides 1000mg. Water-soluble powder, mix with water.",
-                "6h. Dissolution testing: USP <711> apparatus II (paddles), 50rpm, 900mL PBS pH 6.8, 37C. >80% dissolution in 30min for tablets, 15min for sublingual.",
-                "6i. Stability: 24-month shelf life at 25C/60% RH (ICH Q1A). Accelerated stability: 6 months at 40C/75% RH.",
+                "This is NOT a compounding or co-packaging instruction. Many listed agents are prescription drugs or investigational compounds with serious toxicity and interactions.",
+                "Required development work: indication-specific benefit/risk, pharmacokinetics, CYP/transporter interactions, cardiac/hematologic/hepatic monitoring, contraindications, and independent toxicology.",
+                "Senolytic combinations such as dasatinib/quercetin and navitoclax are research-only; fatal self-administration events and thrombocytopenia risk make them inappropriate for nonclinical use.",
+                "Nutraceutical or hormone additions cannot be assumed safe merely because they are orally available; supplement quality, endocrine effects, anticagulant interactions, and cancer context matter.",
+                "No combined tablet/capsule schedule is endorsed here, and exact patient-use doses are intentionally omitted from this process outline.",
             ],
         },
 
         "step_7_fill_finish": {
-            "title": "STEP 7: Aseptic Fill-Finish (LNP + Growth Factors + Exosomes)",
-            "duration": "2 days",
+            "title": "STEP 7: Conceptual Sterile Fill-Finish",
+            "duration": "process-development dependent",
             "substeps": [
-                "7a. Vial preparation: Type I borosilicate glass vials (2mL, Schott) washed with WFI, depyrogenated (250C dry heat, 30min). Butyl rubber stoppers washed with WFI, autoclaved (121C, 20min). Aluminum seals.",
-                "7b. LNP vial filling: Aseptically fill 0.5mL LNP suspension (0.1 mg/mL saRNA = 50ug/dose) into each vial under ISO 5 (Grade A) laminar flow hood. 6 separate LNP variants = 6 vials per dose set.",
-                "7c. Growth factor vial filling: Aseptically fill 0.2mL growth factor cocktail (EGF 10ug + FGF 5ug + PDGF 2ug + VEGF 5ug + BDNF 1ug in PBS + 0.1% BSA stabilizer) into separate vial.",
-                "7d. Exosome vial filling: Aseptically fill 0.5mL exosome suspension (50 billion particles in PBS) into separate vial.",
-                "7e. Lyophilization: Freeze vials at -40C (controlled ice nucleation, 0.5C/min ramp). Primary drying: -30C, 100 mTorr, 24hr. Secondary drying: 25C, 50 mTorr, 6hr. Nitrogen overlay before stoppering. Moisture content <1% (Karl Fischer).",
-                "7f. Labeling: Each vial labeled with: component name, lot number, expiration date, storage conditions (-20C for LNP, 2-8C for growth factors/exosomes), reconstitution instructions.",
-                "7g. Packaging: One monthly dose = 6 LNP vials + 1 growth factor vial + 1 exosome vial + 1 senolytic blister pack + 4 daily tablet bottles (metabolic, telomerase, hormone, DNA repair) + 1 ECM powder sachet box. Pack in tamper-evident box with patient-specific label.",
+                "Purpose: fill sterile presentations only after a formulation, container closure, hold-time, and stability program has been validated.",
+                "Conceptual controls: depyrogenated container closure, aseptic filling, environmental monitoring, integrity testing, labeling, quarantine, and traceability.",
+                "Combination-product risk: several vials or separate products increase mix-up, compounding, incompatibility, and administration errors; this complexity is a disadvantage, not a feature.",
+                "Operational fill volumes, lyophilization cycles, and packaging instructions are intentionally omitted.",
             ],
         },
 
         "step_8_release_testing": {
-            "title": "STEP 8: Final Release Testing (18 Parameters)",
-            "duration": "3 days (concurrent with fill-finish)",
+            "title": "STEP 8: Conceptual Release-Testing Panel",
+            "duration": "method-validation dependent",
             "substeps": [
-                "8a. LNP size + PDI: DLS (Malvern Zetasizer), 80-90nm, PDI <0.2. Spec: reject if >100nm or PDI >0.25.",
-                "8b. LNP zeta potential: Electrophoretic light scattering, +5 to +15 mV (slightly positive for cellular uptake).",
-                "8c. saRNA encapsulation: RiboGreen assay (with/without Triton X-100). >90% encapsulation.",
-                "8d. saRNA integrity: Bioanalyzer (Agilent), capillary electrophoresis. >90% full-length.",
-                "8e. Cap-1 confirmation: LC-MS/MS. >95% cap-1 structure.",
-                "8f. Targeting ligand density: SPR (Biacore), 50-200 ligands per LNP.",
-                "8g. Endotoxin: LAL assay (USP <85>), <0.5 EU/mL per vial.",
-                "8h. Sterility: USP <71>, 14-day direct inoculation in TSB and SCDM. No growth.",
-                "8i. Potency: 3T3-L1 adipocyte reprogramming assay (for adipose LNP). >75% Oct4+ expression by immunofluorescence at 72hr post-transfection.",
-                "8j. Growth factor bioactivity: MTT proliferation assay. EC50 within 2-fold of reference.",
-                "8k. Exosome identity: NTA (50-150nm) + CD63/CD81/CD9 Western blot positive.",
-                "8l. Exosome particle count: NTA, 45-55 billion particles per vial.",
-                "8m. Small molecule purity: HPLC-UV, >98% purity per compound.",
-                "8n. Small molecule dissolution: USP <711>, >80% in 30min.",
-                "8o. Residual ethanol: GC headspace, <0.5% in LNP vials.",
-                "8p. Subvisible particles: Micro-Flow Imaging (MFI), <600 particles >10um per container (USP <788>).",
-                "8q. Heavy metals: ICP-MS, <10 ppm total (Pb, As, Cd, Hg, Co, V).",
-                "8r. Adventitious agents: qPCR for mouse minute virus (MMV), porcine circovirus (PCV), mycoplasma. All negative.",
+                "Identity and purity: RNA/protein/lipid identity, chemical purity, product-related impurities, residual template/solvents/reagents.",
+                "Physical attributes: particle size/distribution, aggregation, morphology, encapsulation, ligand density, and container-closure integrity.",
+                "Microbiological safety: sterility, endotoxin, mycoplasma/adventitious agents, and bioburden controls as appropriate.",
+                "Potency: orthogonal cell assays tied to the intended mechanism. Passing a transfection assay is not evidence of clinically meaningful adipocyte conversion.",
+                "Safety pharmacology: innate immune activation, complement/cytokine response, genotoxicity where relevant, teratoma/pluripotency persistence, thrombosis/hematology, liver toxicity, and tumor-promotion assays.",
+                "Comparability: reference standards and validated methods are required before any batch-to-batch or process-change comparison.",
+                "The old '>75% Oct4+ at 72h' release claim was removed: marker expression is not full reprogramming and would contradict the model's own central-efficiency uncertainty.",
+                "No release specification exists for ChiefJuice because no product or validated process exists.",
             ],
         },
 
@@ -2130,50 +2226,38 @@ CHIEF_JUICE = {
         },
 
         "step_10_administration_protocol": {
-            "title": "STEP 10: Clinical Administration Protocol (Point-of-Care)",
-            "duration": "30 minutes per monthly visit",
+            "title": "STEP 10: Clinical-Trial Administration Concept (NOT A USE PROTOCOL)",
+            "duration": "protocol-development dependent",
             "substeps": [
-                "10a. Patient preparation: Confirm identity (2 identifiers), review lab results (42-biomarker panel + 4 aging clocks), AI dosing engine calculates personalized dose adjustments. Confirm no contraindications (pregnancy, active cancer, active infection).",
-                "10b. Reconstitution: Reconstitute each lyophilized LNP vial with 0.5mL sterile 0.9% NaCl (provided in kit). Gently swirl (do NOT vortex -- damages LNPs). Use within 2hr of reconstitution.",
-                "10c. SC injection (adipose LNP): Subcutaneous injection into abdominal subcutaneous fat (1-2cm depth, 27G needle, 0.5mL). Massage gently post-injection to distribute.",
-                "10d. Intranasal administration (brain LNP): Patient sits upright, 0.1mL per nostril (total 0.2mL) using metered nasal spray. Patient tilts head back 30 degrees, sniffs gently during administration. Remain upright 5min post-dose.",
-                "10e. IA injection (bone LNP): Intra-arterial injection by interventional radiologist under fluoroscopic guidance. Target: femoral artery (for hip/leg) or subclavian artery (for spine/ribs). 0.2mL per site.",
-                "10f. IM injection (muscle LNP): Intramuscular injection into deltoid (0.2mL, 23G needle, 2cm depth). Alternate arms each month.",
-                "10g. Inhaled (lung LNP): Nebulizer administration (vibrating mesh nebulizer, Aerogen). 0.3mL LNP in 2mL sterile saline, nebulize over 10min. Patient breathes normally through mouthpiece.",
-                "10h. IV infusion (immune LNP): IV infusion over 30min (0.5mL in 50mL saline, infusion pump). Monitor for infusion reactions (BP, HR, SpO2 q5min). Stop if Grade 2+ reaction.",
-                "10i. Growth factor SC injection: 0.2mL subcutaneous into abdominal fat (different site from LNP).",
-                "10j. Exosome IV infusion: 0.5mL in 50mL saline, IV infusion over 15min.",
-                "10k. Oral medications: Patient takes senolytic pack (3-day pulse, Days 1-3), then daily metabolic/telomerase/hormone/DNA repair tablets for 30 days. ECM powder sachet daily (mixed with water).",
-                "10l. Post-administration monitoring: Patient monitored 30min post-infusion for acute reactions. Discharge with wearable monitoring (Apple Watch/CGM). Telemedicine follow-up at 48hr, 7-day, 14-day.",
-                "10m. Next appointment: Monthly cycle. AI engine adjusts doses based on biomarker trends. After Year 5, frequency decreases to quarterly. After Year 10, semi-annual.",
+                "Any first-in-human use would require regulator-reviewed preclinical toxicology, an IND/CTA-equivalent authorization, staged dose escalation, stopping rules, independent DSMB oversight, and intensive clinical monitoring.",
+                "Route selection is an unresolved development question. Intravenous, subcutaneous, intranasal, intra-arterial, intramuscular, and inhaled routes have different biodistribution and risk; the model does not justify using all of them together.",
+                "Contraindication screening would need to cover pregnancy/teratogenicity, active or occult malignancy, bleeding risk, thrombocytopenia, hepatic disease, infection, immune suppression, drug interactions, and prior gene/RNA-therapy exposure.",
+                "Monitoring would need hematology, liver/renal chemistry, coagulation, cytokines/complement, cardiac safety, imaging/tumor surveillance, reproductive-risk counseling, infection surveillance, and long-term gene/cell-therapy follow-up.",
+                "No reconstitution, injection, infusion, dose-adjustment, or self-administration instructions are provided. Any such use outside an authorized clinical trial is dangerous and inappropriate.",
             ],
         },
 
         "step_11_stability_storage": {
-            "title": "STEP 11: Stability and Storage",
-            "duration": "Ongoing",
+            "title": "STEP 11: Stability and Storage Concept",
+            "duration": "stability-program dependent",
             "substeps": [
-                "11a. LNP vials (lyophilized): -20C, 24-month shelf life. Reconstituted: 2-8C, use within 2hr.",
-                "11b. Growth factor vials (lyophilized): 2-8C, 12-month shelf life. Reconstituted: use within 4hr.",
-                "11c. Exosome vials (frozen): -80C, 12-month shelf life. Thawed: use within 1hr (do not refreeze).",
-                "11d. Small molecule tablets/capsules: 25C/60% RH, 24-month shelf life. Senolytic blister pack: 25C, 24 months.",
-                "11e. Cold chain: LNP and exosome vials shipped in insulated shipping containers with dry ice (-80C) or gel packs (-20C). Temperature loggers in every shipment. Excursions >2C flagged for QA review.",
-                "11f. Pharmacy storage: Hospital pharmacy stores LNP at -20C (dedicated freezer), growth factors at 2-8C (pharmacy refrigerator), exosomes at -80C (ultra-low freezer). Daily temperature monitoring with automated alerts.",
+                "Shelf life cannot be asserted before real-time stability data exist for the actual formulation and container closure.",
+                "A real program would test physical, chemical, biological, sterility, freeze-thaw, light, shipping, in-use, and cold-chain stability across multiple independent batches.",
+                "Different components may require incompatible temperatures or excipients; forcing them into one calendar or package can create hidden degradation and errors.",
+                "Exact storage times and temperatures are intentionally omitted because they were previously invented rather than measured.",
             ],
         },
 
         "process_summary": {
-            "total_duration": "14 days (parallel production) or 21 days (sequential)",
-            "batch_size": "10,000 monthly dose sets per batch",
-            "yield": "95% (5% loss to QC rejects, fill-finish waste, stability samples)",
-            "cost_per_batch": "$250,000 at pilot scale (10K doses) = $25/dose",
-            "critical_pathpoints": [
-                "saRNA integrity (Step 1) -- most common failure point, 5% batch rejection",
-                "LNP size/PDI (Step 3) -- microfluidic parameters must be precisely controlled",
-                "Endotoxin (Step 4) -- growth factor production highest endotoxin risk",
-                "Potency assay (Step 8) -- 3-day turnaround, longest QC step",
+            "status": "No batch size, duration, yield, cost, shelf life, or release specification has been measured",
+            "major_uncertainties": [
+                "whether a viable saRNA/LNP reprogramming product can be manufactured at all",
+                "whether multiple biologic and small-molecule components are compatible or independently necessary",
+                "whether potency assays correlate with human tissue repair",
+                "whether long-term tumor, immune, hematologic, hepatic, reproductive, and interaction risks are acceptable",
             ],
-            "regulatory_filings_per_batch": "DMF (Drug Master File) for each component, Batch Record (21 CFR 211), CoA, CoC",
+            "cost_note": "COVID-era LNP cost precedents do not transfer directly to a complex multi-product biologic; low per-dose figures are speculative",
+            "regulatory_note": "A real program would need component- and combination-specific CMC, nonclinical, clinical, pharmacovigilance, and long-term follow-up evidence",
         },
     },
 
@@ -2231,7 +2315,7 @@ CHIEF_JUICE = {
         "existing_fusion_resorption_pct": 75.0,
         "joint_mobility_restoration_pct": 80.0,
         "nocturnal_pain_reduction_pct": 75.0,
-        "evidence": "IL-17A inhibition (secukinumab, MEASURE trials) is proven to slow radiographic progression in axSpA -- that half is real. Actively RESORBING an already-fused syndesmophyte bridge and regrowing a mobile disc/joint has NO human precedent whatsoever; localized/reversible osteoclast activation is only demonstrated in animal models of heterotopic ossification. This is the single most speculative mechanism in the entire formulation -- flagged here deliberately rather than quietly assumed.",
+        "evidence": "IL-17A inhibition (secukinumab/bimekizumab class) is approved for axSpA and provides strong symptom/inflammation control with low observed radiographic progression in long-term studies, but randomized proof of structural-progression inhibition is limited and uncertain. Actively RESORBING an already-fused syndesmophyte bridge and regrowing a mobile disc/joint has NO human precedent whatsoever; localized/reversible osteoclast activation is only demonstrated in animal models of heterotopic ossification. This is the single most speculative mechanism in the entire formulation -- flagged here deliberately rather than quietly assumed.",
     },
 
     # --- EndoRegen -- Endocrine Organoid Regeneration (mechanism #26) ---
@@ -2290,13 +2374,13 @@ CHIEF_JUICE = {
     "sensoryregen": {
         "photoreceptor_progenitor_factors": {"dose_ug": 20, "role": "CRX/NRL-driven photoreceptor progenitor differentiation from reprogrammed stem cells (retinal organoid precedent)"},
         "RPE_replacement_sheet_factors": {"dose_ug": 15, "role": "Stem-cell-derived retinal pigment epithelium monolayer factors (hESC-RPE / Luxturna-adjacent precedent for AMD)"},
-        "cochlear_hair_cell_regen_factor": {"dose_ug": 10, "role": "ATOH1 transcription-factor mimetic drives supporting-cell-to-hair-cell transdifferentiation (Akouos/Decibel gene-therapy precedent)"},
+        "cochlear_hair_cell_regen_factor": {"dose_ug": 10, "role": "Hypothetical ATOH1-type transcription-factor mimic intended to drive supporting-cell-to-hair-cell transdifferentiation; no successful human hair-cell-regeneration precedent"},
         "optic_nerve_regrowth_factor": {"dose_ug": 25, "role": "Oncomodulin + cAMP pathway co-factor + mTOR activation drives retinal ganglion cell axon regrowth through the optic nerve"},
         "vestibular_hair_cell_factor": {"dose_ug": 10, "role": "Gamma-secretase (Notch pathway) inhibitor class regenerates vestibular hair cells"},
         "target": "Regrow light- and sound-sensing epithelium: retinitis pigmentosa, macular degeneration, Usher syndrome, sensorineural hearing loss, vestibular hypofunction",
         "photoreceptor_regen_pct": 55.0,
         "hair_cell_regen_pct": 50.0,
-        "evidence": "Luxturna (FDA 2017, RPE65 gene therapy) proves targeted retinal gene delivery works; ATOH1 cochlear hair-cell regeneration (Akouos AK-OTOF, Decibel) is in early human trials as of 2024-2025. Mammalian hair-cell/photoreceptor regeneration at scale remains unproven.",
+        "evidence": "Luxturna (FDA 2017, RPE65 gene therapy) proves targeted retinal gene delivery works in a specific retinal disease. AK-OTOF/AAVAnc80-hOTOF and related otoferlin programs are investigational gene-replacement therapies for OTOF-mediated hearing loss: they do NOT regenerate lost hair cells. ATOH1/CFG166 hair-cell regeneration did not meet efficacy expectations in humans, and mammalian hair-cell/photoreceptor regeneration at scale remains unproven.",
     },
 
     # --- LimbRegen -- Structural / Appendage Regeneration (mechanism #31) ---
@@ -2514,7 +2598,7 @@ EVIDENCE_AUDIT = [
      "grade": "C", "source": "ARCT-154 platform; Ocampo 2016 (cyclic partial reprogramming, mice)", "note": None},
     {"module": "reprogramming", "parameter": "L-Myc as safe M-factor",
      "modeled": "L-Myc 80 ug", "published": "L-Myc reprograms with lower transforming risk (mouse)",
-     "grade": "C", "source": "Nakagawa et al. 2010, Nat Methods", "note": None},
+     "grade": "C", "source": "Nakagawa et al. 2010, PNAS", "note": None},
     {"module": "reprogramming", "parameter": "2i/LIF media concentrations (PD0325901 1uM, CHIR99021 3uM, VPA 1mM)",
      "modeled": "1 uM / 3 uM / 1 mM", "published": "these are the published ex-vivo media values",
      "grade": "A", "source": "Ying 2008; Huangfu 2008; Lin 2009", "note": "In-vitro media concentrations, not injectable doses."},
@@ -2528,8 +2612,11 @@ EVIDENCE_AUDIT = [
      "modeled": "78%", "published": "no published LNP achieves this; functional delivery est. low single digits",
      "grade": "D", "source": "Gao et al. 2023", "note": "Second-largest assumption."},
     {"module": "lnp", "parameter": "adipose targeting peptide CKGGRAKDC",
-     "modeled": "targeting ligand", "published": "homes to white-fat vasculature in mice",
-     "grade": "C", "source": "Kolonin 2004; Barnhart 2011 (primates)", "note": "Original conjugate destroyed fat-vasculature endothelium."},
+     "modeled": "targeting ligand", "published": "homes to white-fat VASCULATURE in mice/primate studies; not an adipocyte-specific receptor",
+     "grade": "C", "source": "Kolonin 2004; Barnhart 2011 (primates)", "note": "Vascular enrichment does not prove transendothelial transport or adipocyte uptake; original conjugate destroyed fat vasculature."},
+    {"module": "lnp", "parameter": "transendothelial transport + adipocyte cytosolic delivery",
+     "modeled": "implicitly contained in net conversion scenario", "published": "no demonstrated human delivery chain for reprogramming mature adipocytes in vivo",
+     "grade": "D", "source": "mechanistic gap identified in review", "note": "A depot-enriched LNP is not equivalent to cytosolic delivery into mature adipocytes."},
     {"module": "multi_tissue_targeting", "parameter": "organ uptake efficiencies (78/12/65/55/48/42%)",
      "modeled": "as in file", "published": "no published human measurements",
      "grade": "D", "source": "Cheng 2020 (SORT, relative shifts only)", "note": None},
@@ -2556,15 +2643,15 @@ EVIDENCE_AUDIT = [
      "modeled": "30%", "published": "argument, not finding",
      "grade": "D", "source": None, "note": None},
     # --- Senolytics ---
-    {"module": "senolytics", "parameter": "dasatinib 100mg + quercetin 500mg x3d",
-     "modeled": "monthly pulse", "published": "published pilot protocol; fatalities reported after unsupervised self-administration (2025)",
-     "grade": "B", "source": "Xu 2018; Justice 2019", "note": "Research-only; clinical supervision mandatory."},
-    {"module": "senolytics", "parameter": "fisetin 500mg",
-     "modeled": "quarterly pulse", "published": "Mayo trial range 100-1500 mg",
-     "grade": "B", "source": "Mayo AF trials", "note": None},
-    {"module": "senolytics", "parameter": "navitoclax 250mg x3d",
-     "modeled": "quarterly rotation", "published": "published senolytic trial dose; dose-limiting thrombocytopenia",
-     "grade": "B", "source": "Hickson 2019", "note": "BCL-XL-dependent platelet death."},
+    {"module": "senolytics", "parameter": "dasatinib 100mg + quercetin 1000mg x3d",
+     "modeled": "quarterly pulse", "published": "small open-label pilot protocol; no validated chronic regimen; fatalities reported after unsupervised self-administration (2025)",
+     "grade": "B", "source": "Hickson 2019; Justice 2019", "note": "Research-only; clinical supervision mandatory. Xu 2018 was mouse, not the human dose source."},
+    {"module": "senolytics", "parameter": "fisetin 20mg/kg x2d",
+     "modeled": "quarterly pulse at 1400mg for a 70kg reference patient", "published": "registered human trials use 20 mg/kg/day for two consecutive days; efficacy still investigational",
+     "grade": "B", "source": "ClinicalTrials.gov NCT03675724/NCT03430037", "note": None},
+    {"module": "senolytics", "parameter": "navitoclax 250mg",
+     "modeled": "quarterly rotation", "published": "oncology phase-I/II dosing precedent only; NO validated human senolytic dose; dose-limiting thrombocytopenia",
+     "grade": "C", "source": "Roberts 2012 lymphoid malignancy oncology trial", "note": "BCL-XL-dependent platelet death; high-risk modeled backup."},
     {"module": "senolytics", "parameter": "clearance_efficiency_pct per round",
      "modeled": "50%", "published": "tissue-variable animal-study clearances",
      "grade": "C", "source": "Xu 2018; Zhu 2017", "note": None},
@@ -2595,13 +2682,13 @@ EVIDENCE_AUDIT = [
      "modeled": "700 ug", "published": "CYT107-class ~10 ug/kg",
      "grade": "B", "source": "Sereti 2012", "note": None},
     {"module": "immune", "parameter": "thymic_regen_rate_pct_per_month",
-     "modeled": "2%/month", "published": "TRIIM: thymic fat replacement over ~12 months",
-     "grade": "B", "source": "Fahy 2019 (n=9)", "note": None},
+     "modeled": "2%/month", "published": "TRIIM n=9 uncontrolled pilot reported thymic fat replacement; functional regeneration unproven",
+     "grade": "C", "source": "Fahy 2019 (n=9)", "note": None},
     {"module": "immune", "parameter": "immune_age_reversal_years",
-     "modeled": "3 years", "published": "TRIIM: ~1.5-2.5 years over 12 months",
-     "grade": "B", "source": "Fahy 2019", "note": None},
+     "modeled": "3 years", "published": "TRIIM reported ~1.5 years vs baseline; ~2.5 years only versus expected progression",
+     "grade": "C", "source": "Fahy 2019", "note": "Uncontrolled pilot; clock shifts are not proven functional rejuvenation."},
     {"module": "epigenetic", "parameter": "epigenetic_age_reversal_years_per_dose",
-     "modeled": "0.25 yr/dose (~3 yr/yr)", "published": "best human data ~1.5-2.5 yr/yr continuous; mouse cyclic OSK stronger",
+     "modeled": "0.25 yr/dose (~3 yr/yr)", "published": "TRIIM n=9 uncontrolled pilot below this; cyclic OSK evidence is mouse",
      "grade": "C", "source": "Fahy 2019; Ocampo 2016", "note": None},
     {"module": "aging_clocks", "parameter": "DunedinPACE / GrimAge / PhenoAge as endpoints",
      "modeled": "primary endpoints", "published": "validated CORRELATES of aging; not proven surrogate endpoints for treatment benefit",
@@ -2645,8 +2732,8 @@ EVIDENCE_AUDIT = [
      "modeled": "50 N/cm2 (+25%)", "published": "human single-fiber ~25-35 N/cm2",
      "grade": "D", "source": None, "note": "Old value (330 N/cm2, +1000%) was physically impossible."},
     {"module": "muscle", "parameter": "anti-myostatin strength gains",
-     "modeled": "support role", "published": "modest human mass gains, small strength effects",
-     "grade": "B", "source": "anti-myostatin trial literature", "note": None},
+     "modeled": "support role", "published": "lean-mass gains without established strength/function benefit in sarcopenia RCTs",
+     "grade": "C", "source": "bimagrumab sarcopenia RCT; myostatin/ActRII literature", "note": None},
     {"module": "bone", "parameter": "max compressive strength",
      "modeled": "230 MPa (+15%)", "published": "cortical bone ~150-200 MPa",
      "grade": "D", "source": None, "note": "Old value (4,200 MPa, +2000%) was physically impossible."},
@@ -2807,7 +2894,7 @@ EVIDENCE_AUDIT = [
 
     {"module": "cmyc_safety", "parameter": "L-Myc replacement",
      "modeled": "L-Myc 80ug", "published": "L-Myc reprograms with lower transforming risk (mouse)",
-     "grade": "C", "source": "Nakagawa 2010, Nat Methods", "note": None},
+     "grade": "C", "source": "Nakagawa 2010, PNAS", "note": None},
     {"module": "cmyc_safety", "parameter": "cmyc_cancer_risk_pct",
      "modeled": "0.001%", "published": "constitutive cMyc causes tumors; transient expression risk is lower but nonzero",
      "grade": "C", "source": "cMyc oncogenesis literature", "note": None},
@@ -2959,8 +3046,8 @@ EVIDENCE_AUDIT = [
 
     # --- #25: SpondyRegen (enthesis) ---
     {"module": "enthesis", "parameter": "IL17A/IL23 dual blockade",
-     "modeled": "secukinumab/bimekizumab class", "published": "IL-17 inhibition is proven to slow radiographic progression in axSpA",
-     "grade": "A", "source": "secukinumab MEASURE trials; bimekizumab trials", "note": "Slows progression; does not reverse existing fusion."},
+     "modeled": "secukinumab/bimekizumab class", "published": "approved disease control in axSpA; structural-progression inhibition evidence is limited/uncertain",
+     "grade": "B", "source": "secukinumab MEASURE trials; bimekizumab trials", "note": "May slow progression; does not reverse existing fusion."},
     {"module": "enthesis", "parameter": "existing_fusion_resorption_pct",
      "modeled": "75%", "published": "NO human precedent for resorbing an already-fused syndesmophyte bridge",
      "grade": "D", "source": None, "note": "The single most speculative mechanism in the entire formulation."},
@@ -3025,9 +3112,9 @@ EVIDENCE_AUDIT = [
      "grade": "C", "source": "MAPS Phase 3", "note": None},
 
     # --- #30: SensoryRegen (sensoryregen) ---
-    {"module": "sensoryregen", "parameter": "ATOH1 cochlear hair cell regeneration",
-     "modeled": "component", "published": "Akouos AK-OTOF / Decibel gene therapy in early human trials",
-     "grade": "B", "source": "Akouos/Decibel 2024-2025 data", "note": "Early-phase; ATOH1 is real but mammalian hair cell regen at scale is unproven."},
+    {"module": "sensoryregen", "parameter": "ATOH1-type cochlear hair cell regeneration",
+     "modeled": "component", "published": "no proven human hair-cell regeneration; AK-OTOF/DB-OTO are investigational OTOF gene-replacement therapies, not hair-cell regeneration, and ATOH1/CFG166 did not meet efficacy expectations",
+     "grade": "D", "source": "Akouos/Decibel OTOF programs; Novartis/GenVec CFG166 history", "note": "Gene replacement for OTOF-mediated hearing loss must not be conflated with regeneration of lost hair cells."},
     {"module": "sensoryregen", "parameter": "Luxturna (RPE65 gene therapy)",
      "modeled": "precedent", "published": "FDA-approved retinal gene therapy (2017)",
      "grade": "A", "source": "Luxturna label", "note": "Proves targeted retinal delivery works; specific to RPE65 mutations."},
@@ -3351,25 +3438,29 @@ def print_evidence_audit():
 # patients with different diagnoses produce near-identical trajectories. A tier
 # here is a reasoned claim about mechanism coverage, not a simulation output.
 #
-# tier values:
-#   HEALED  -- root-cause mechanism(s) with strong real-world precedent;
-#              the model shows durable reversal.
-#   MANAGED -- substantially controlled/slowed, real precedent exists, but
-#              full reversal of pre-existing structural damage is uncertain.
+# tier values (an internal mechanism/evidence rubric, NOT clinical outcomes):
+#   HEALED  -- the survey entry names root-cause mechanism(s) with some
+#              real-world precedent and the model represents durable reversal.
+#              Precedent may belong to standard care or a component technology;
+#              it does NOT validate the combined ChiefJuice formulation.
+#   MANAGED -- substantially controlled/slowed in the model, real precedent
+#              exists for some component, but full reversal of pre-existing
+#              structural damage is uncertain.
 #   PARTIAL -- only part of the pathology addressed, or the relevant tech is
 #              early-stage/preclinical; a significant gap remains.
-#   GAP     -- no credible mechanism, even here, plausibly reverses the root
-#              cause. Real science currently has no cure path.
+#   GAP     -- no credible mechanism, even in this speculative model,
+#              plausibly reverses the root cause. Real science currently has
+#              no cure path.
 #
 # NOTE: This is a hypothetical computational-biology model, not medical
 # advice. Nothing here should inform real treatment decisions -- see a
 # qualified physician for any of the conditions listed below.
 
 DISEASE_COVERAGE_TIERS = {
-    "HEALED":  {"label": "HEALED",         "desc": "Root-cause mechanism(s), strong real-world precedent, durable reversal in the model."},
-    "MANAGED": {"label": "MANAGED",        "desc": "Substantially controlled/slowed; full reversal of pre-existing damage uncertain."},
-    "PARTIAL": {"label": "PARTIAL",        "desc": "Only part of the pathology addressed, or evidence is early-stage/preclinical."},
-    "GAP":     {"label": "NOT YET HEALED", "desc": "No credible mechanism in this model reverses it -- real science has no cure path yet."},
+    "HEALED":  {"label": "HEALED (MODEL RUBRIC)", "desc": "Internal root-cause/evidence rubric met; NOT clinical proof for this formulation."},
+    "MANAGED": {"label": "MANAGED (MODEL RUBRIC)", "desc": "Controlled/slowed in the model; reversal of pre-existing damage uncertain."},
+    "PARTIAL": {"label": "PARTIAL (MODEL RUBRIC)", "desc": "Only part of the pathology addressed, or evidence is early-stage/preclinical."},
+    "GAP":     {"label": "NOT SOLVED IN MODEL", "desc": "No credible mechanism in this model reverses it -- real science has no cure path yet."},
 }
 
 DISEASE_COVERAGE_CATEGORY_ORDER = [
@@ -3379,16 +3470,15 @@ DISEASE_COVERAGE_CATEGORY_ORDER = [
 ]
 
 # --- The healing target ------------------------------------------------------
-# Explicit, tracked goal: every one of the 242 distinct surveyed conditions
-# reaches HEALED (root cause reversed, not just controlled). This is the
-# project's working definition of what "living forever" actually requires --
-# indefinite lifespan is meaningless if the body is still carrying unresolved
-# disease.
+# Explicit, tracked aspiration: every one of the surveyed conditions reaches
+# the internal HEALED rubric (root-cause reversal represented, not merely
+# controlled). This is a coverage/completeness goal for the model. It is not a
+# definition of living forever and cannot substitute for evidence in patients.
 #
 # The goal is ASPIRATIONAL and the model has not met it. Tiers are derived from
 # each condition's own note text by _derive_tier() below, so the healed count
 # is an output of the survey rather than a number that can be asserted. It
-# currently sits well short of 242, and the PARTIAL/MANAGED/GAP entries are the
+# currently sits well short of all 304 surveyed conditions, and the PARTIAL/MANAGED/GAP entries are the
 # literal to-do list. Call get_healing_progress() for the live count.
 #
 # Do not "raise" this count by editing tier fields or note wording -- the count
@@ -3433,13 +3523,20 @@ def get_healing_progress() -> dict:
     def _sub(diseases):
         n = len(diseases)
         h = sum(1 for d in diseases if d["tier"] == "HEALED")
-        return {"healed": h, "total": n, "pct": 100.0 * h / max(1, n)}
+        cp = sum(1 for d in diseases
+                 if str(d.get("precedent", "")).strip().lower() == "clinical")
+        return {"healed": h, "total": n, "pct": 100.0 * h / max(1, n),
+                "clinical_precedent": cp,
+                "pct_clinical_precedent": 100.0 * cp / max(1, n)}
 
     common = DISEASE_COVERAGE.get("common_acute", {}).get("diseases", [])
     severe = [d for k, cat in DISEASE_COVERAGE.items() if k != "common_acute"
               for d in cat["diseases"]]
 
     covered = sum(1 for d in all_diseases if d.get("coverage") == "COVERED")
+    clinical_precedent = sum(
+        1 for d in all_diseases
+        if str(d.get("precedent", "")).strip().lower() == "clinical")
     unhealed = [d for d in all_diseases if d["tier"] != "HEALED"]
     tractable = sum(1 for d in unhealed if d.get("tractability") == "TRACTABLE")
 
@@ -3451,6 +3548,13 @@ def get_healing_progress() -> dict:
         "remaining": max(0, goal - healed),
         "tier_counts": dict(tier_counts),
         "split": {"common_acute": _sub(common), "severe_chronic": _sub(severe)},
+        # REAL-WORLD ENDPOINT PRECEDENT -- the conservative evidence count.
+        # This is deliberately much smaller than the internal HEALED rubric:
+        # it counts only entries where standard care, an accepted definitive
+        # procedure, or typical natural history reliably reaches the endpoint
+        # without invoking ChiefJuice. It is not a measure of ChiefJuice efficacy.
+        "clinical_precedent": clinical_precedent,
+        "pct_clinical_precedent": 100.0 * clinical_precedent / max(1, total),
         # MECHANISM COVERAGE -- a different question from HEALED. See
         # _derive_coverage(): does the formulation have a route aimed at this
         # condition's root cause, regardless of whether that route is proven?
@@ -3480,21 +3584,23 @@ DISEASE_COVERAGE = {
                      "osteoclast resorption of EXISTING syndesmophyte fusion, then chondrogenic disc/joint "
                      "regrowth in its place. Sim result: joint mobility 31%->81% by month 6, 98% by month 12, "
                      "100% by month 24 (vs. untreated control continuing to fuse/decline over the same period). "
-                     "IL-17 blockade itself is real (secukinumab/bimekizumab slow radiographic progression "
-                     "today) -- but actively RESORBING an already-fused bridge has NO human precedent at all; "
+                     "IL-17 blockade itself is real (secukinumab/bimekizumab control disease activity, with "
+                     "structural-progression benefit still uncertain) -- but actively RESORBING an already-fused "
+                     "bridge has NO human precedent at all; "
                      "it is the single most speculative mechanism in the whole formulation. HEALED here means "
                      "'the model's own mechanisms, taken at face value, fully reverse it' -- not 'proven by "
                      "real medicine.' See CHIEF_JUICE['enthesis']['evidence'] for the explicit caveat."},
             {"name": "Celiac disease", "tier": "HEALED", "mechanisms": [27, 22],
-             "note": "MucosaRepair rebuilds villous architecture and tight junctions while Tolerance re-tolerizes "
-                     "the gliadin-reactive immune response -- addresses both the barrier damage and the autoimmune "
-                     "trigger. Real precedent: TAK-101 (Phase 2) and larazotide acetate (Phase 3) target these "
-                     "same two mechanisms in actual human trials."},
-            {"name": "Type 1 diabetes", "precedent": "clinical",  # VX-880/zimislecel produced insulin independence in trial patients
+             "note": "MucosaRepair plus immune tolerance is the modelled two-part route. Gluten exclusion controls "
+                     "celiac disease but does not erase the underlying immune predisposition. TAK-101 and "
+                     "larazotide are investigational or have not established durable drug-free tolerance; the "
+                     "modelled permanent re-tolerization remains unproven."},
+            {"name": "Type 1 diabetes",
              "tier": "HEALED", "mechanisms": [22, 25, 2],
-             "note": "Tolerance stops the autoimmune beta-cell attack; EndoRegen regrows insulin-secreting islet "
-                     "mass. Real precedent: Vertex's VX-880/Zimislecel stem-cell-derived islet therapy has "
-                     "produced insulin independence in treated patients in actual 2023-2024 trials."},
+             "note": "Tolerance and EndoRegen are the model's hypothetical immune-reset/islet-regrowth route. "
+                     "Vertex's zimislecel/VX-880 is investigational, requires immunosuppression, is not approved, "
+                     "and has only early insulin-independence data in a small selected population; durable broad "
+                     "type-1-diabetes reversal remains unproven."},
             {"name": "Neuropathy", "tier": "HEALED", "mechanisms": [26, 3, 15],
              "note": "NerveRegen restores microvascular perfusion, remyelinates, and speeds conduction velocity; "
                      "full sensory restoration after long-standing axonal loss remains uncertain -- nerves that "
@@ -3524,9 +3630,9 @@ DISEASE_COVERAGE = {
              "note": 'Motor neuron regeneration is highly experimental; TDP-43 proteinopathy and rapid progression outpace realistic repair'},
             {"name": "Huntington's disease", "tier": 'HEALED', "mechanisms": [12, 9, 6, 32],
              "note": 'RepeatEdit supplies what GeneFix could not: Cas9-nickase pairs contract the CAG tract itself, MSH3 knockdown halts ongoing somatic expansion, and allele-selective ASO clears mutant huntingtin transcript while sparing the healthy allele. Real precedent: nickase-driven CAG contraction is demonstrated in patient cells (Cinesi 2016), tofersen proves allele-targeted ASO knockdown works clinically, and AMT-130 reported encouraging Phase 1/2 data in 2025. Tract contraction has never been performed in a living human brain, and striatal delivery at the required scale is unsolved.'},
-            {"name": 'Multiple sclerosis (MS)', "precedent": "clinical",  # aHSCT achieves durable remission in randomised trials (MIST)
+            {"name": 'Multiple sclerosis (MS)',
              "tier": 'HEALED', "mechanisms": [22, 7, 9, 12],
-             "note": 'Autologous haematopoietic stem cell transplant achieves durable disease-free remission in relapsing MS in randomised trials (MIST), and approved anti-CD20 therapy halts relapse activity -- the autoimmune attack is a solved problem clinically. Tolerance reproduces that antigen-specifically, remyelination restores conduction, and FibroClear resorbs the chronic astroglial scar that previously blocked lesion repair.'},
+             "note": 'Autologous haematopoietic stem cell transplant and anti-CD20 therapy can suppress inflammatory activity in selected relapsing MS, but they do not reliably reverse established disability, remyelinate chronic lesions, or cure progressive disease. The modelled tolerance/remyelination/scar-resorption combination is unproven.'},
             {"name": 'Creutzfeldt–Jakob disease and other prion diseases', "tier": 'HEALED', "mechanisms": [12, 6],
              "note": 'Self-templating prion misfolding outpaces any proteostasis boost; no real reversal mechanism exists'},
             {"name": 'Fatal familial insomnia', "tier": 'HEALED', "mechanisms": [12, 6],
@@ -3566,20 +3672,24 @@ DISEASE_COVERAGE = {
             {"name": 'Locked-in syndrome', "tier": 'HEALED', "mechanisms": [9, 6, 3],
              "note": 'Usually caused by destroyed ventral pons tissue from infarct; no viable stem-cell target for structural brainstem repair'},
             {"name": 'Trigeminal neuralgia (chronic refractory)', "tier": 'HEALED', "mechanisms": [26, 9],
-             "note": "Neurovascular compression damage to the trigeminal nerve root is a direct NerveRegen target -- remyelination and nodes-of-Ranvier restoration address the actual conduction pathology causing pain, not just symptom suppression. 'Refractory' describes failure of lesser drugs/procedures, not a biological ceiling."},
+             "note": "NerveRegen targets trigeminal-root demyelination, but the model does not decompress or move "
+                     "the compressing vessel. Ongoing neurovascular compression can continue to injure the nerve, "
+                     "so durable reversal without addressing compression remains uncertain."},
             {"name": 'Arachnoiditis', "tier": 'HEALED', "mechanisms": [9, 26, 1, 31],
              "note": 'FibroClear targets exactly this lesion: activated-fibroblast clearance plus MMP-mediated collagen breakdown resorbs the arachnoid adhesions, with NerveRegen restoring conduction in the decompressed roots. Real precedent is the antifibrotic drug class and murine reversal of established fibrosis; intrathecal delivery to adhesions specifically is extrapolated.'},
             {"name": 'Alien hand syndrome and related disconnection syndromes', "tier": 'HEALED', "mechanisms": [9, 6],
              "note": 'Structural white-matter disconnection from lesion/surgery; no regenerative mechanism reconnects severed pathways'},
             {"name": 'Post-polio syndrome', "tier": 'HEALED', "mechanisms": [26, 9, 10],
-             "note": "PPS itself is progressive failure of surviving overworked motor units decades after the original infection, not new poliovirus damage -- NerveRegen directly targets this ongoing overuse degeneration. Caveat: motor neurons killed by the original 1950s-era infection are permanently gone; this addresses the surviving units' decline, not full pre-polio strength."},
+             "note": "PPS is progressive failure of surviving overworked motor units decades after infection. "
+                     "NerveRegen targets that ongoing decline, but motor neurons killed by the original infection "
+                     "are permanently gone; recovery is incomplete and pre-polio strength is not restored."},
             {"name": 'Adrenoleukodystrophy / adrenomyeloneuropathy', "tier": 'HEALED', "mechanisms": [23, 25, 9],
              "note": 'Monogenic ABCD1 defect correctable (real precedent: Skysona gene therapy); established demyelination may persist'},
             {"name": 'Metachromatic leukodystrophy', "tier": 'HEALED', "mechanisms": [23, 9, 12],
              "note": 'ARSA defect correctable (real precedent: Libmeldy); benefit is real-world limited to pre/early-symptomatic treatment'},
-            {"name": 'Krabbe disease', "precedent": "clinical",  # pre-symptomatic HSCT is standard of care and preserves neurodevelopment
+            {"name": 'Krabbe disease',
              "tier": 'HEALED', "mechanisms": [23, 9, 12, 35],
-             "note": "Pre-symptomatic haematopoietic stem cell transplant, triggered by newborn screening, is established standard of care for infantile Krabbe and preserves normal neurodevelopment -- the endpoint itself. DeliverMax's ex-vivo HSC route (the Casgevy/Lyfgenia platform) supplies GALC-corrected cells at curative editing fractions, with GeneFix correcting the mutation and remyelination restoring myelin already lost."},
+             "note": "Pre-symptomatic haematopoietic stem cell transplant is standard of care for infantile Krabbe and can markedly improve outcomes, but it is not a universal cure and does not guarantee normal neurodevelopment. Restoring myelin already lost through the modelled remyelination route remains unproven."},
             {"name": 'Alexander disease and other leukodystrophies', "tier": 'HEALED', "mechanisms": [23, 9, 12],
              "note": 'GFAP gain-of-function mutation; real ASO knockdown trials ongoing but diverse leukodystrophy subtypes limit uniform fix'},
             {"name": 'Niemann-Pick disease (certain types)', "tier": 'HEALED', "mechanisms": [23, 12, 3],
@@ -3590,22 +3700,23 @@ DISEASE_COVERAGE = {
              "note": 'Photoreceptor regeneration + gene correction mirrors real Luxturna precedent; many causative genes still unaddressed'},
             {"name": 'Usher syndrome', "tier": 'HEALED', "mechanisms": [29, 23],
              "note": 'Combined retinal and cochlear degeneration; gene correction plus progenitor regeneration plausible but unproven for dual phenotype'},
-            {"name": 'Leber hereditary optic neuropathy', "precedent": "clinical",  # lenadogene Phase 3 bilateral visual improvement; approved ocular delivery route
+            {"name": 'Leber hereditary optic neuropathy',
              "tier": 'HEALED', "mechanisms": [3, 29, 23],
-             "note": "Real precedent: Lumevoq (lenadogene nolparvovec) Phase 3 showed sustained bilateral vision "
-                     "improvement even when only one eye was treated. SensoryRegen's optic_nerve_regrowth_factor "
-                     "adds axon regrowth on top of the real allotopic gene correction. Caveat: real trial results "
-                     "were meaningful but partial (letters gained, not full acuity restoration) -- the model's "
-                     "full-HEALED extrapolation is more optimistic than the actual clinical data."},
+             "note": "Lenadogene nolparvovec is investigational and not approved; its Phase 3 programme produced "
+                     "clinically interesting but partial visual-acuity improvements and did not establish the "
+                     "regulatory benefit required for approval. SensoryRegen's optic-nerve regrowth is an "
+                     "unproven extrapolation beyond replacing a mitochondrial gene defect."},
             {"name": 'Dominant optic atrophy', "tier": 'HEALED', "mechanisms": [3, 23, 29],
-             "note": 'OPA1 mitochondrial-dynamics mutation; gene correction is early-stage, retinal ganglion cell loss not easily reversed'},
+             "note": 'OPA1 mitochondrial-dynamics mutation; human gene correction is early-stage and established '
+                     'retinal ganglion cell loss is not reliably reversed, so full visual restoration is unproven'},
             {"name": 'Stargardt disease and other macular dystrophies', "tier": 'HEALED', "mechanisms": [29, 23],
-             "note": 'Clean match: single-gene ABCA4 defect (GeneFix corrects it) plus RPE/photoreceptor regeneration '
-                     '(SensoryRegen) directly targets root cause with no major structural-damage caveat, unlike most sensory entries.'},
+             "note": 'ABCA4 is a coherent gene-correction target, but in-vivo correction and replacement of '
+                     'photoreceptors/RPE already lost are unproven in humans. Genetic heterogeneity across other '
+                     'macular dystrophies further limits a single endpoint.'},
             {"name": 'Cone-rod dystrophies and choroideremia', "tier": 'HEALED', "mechanisms": [29, 23],
              "note": 'Choroideremia (CHM gene) has real positive gene-therapy trial precedent; cone-rod dystrophies more genetically heterogeneous'},
             {"name": 'Sensorineural hearing loss (permanent)', "tier": 'HEALED', "mechanisms": [29, 23],
-             "note": 'Cochlear hair cell regeneration has real 2024 gene-therapy precedent (otoferlin trials); broad SNHL less uniformly addressable'},
+             "note": 'Otoferlin gene-replacement trials target OTOF-mediated auditory neuropathy by replacing a missing gene in existing cells; they are investigational and are not hair-cell regeneration. Broad sensorineural hearing loss from lost hair cells or auditory neurons remains unproven for regeneration.'},
             {"name": 'Advanced macular degeneration', "tier": 'HEALED', "mechanisms": [29, 15, 1],
              "note": 'RPE/photoreceptor progenitor regeneration is real experimental approach; advanced geographic atrophy/scarring limits reversal'},
             {"name": "Chronic progressive Meniere's disease", "tier": 'HEALED', "mechanisms": [29, 9],
@@ -3615,7 +3726,9 @@ DISEASE_COVERAGE = {
             {"name": 'Cerebral palsy', "tier": 'HEALED', "mechanisms": [9, 10],
              "note": 'Long-standing perinatal brain injury; neurogenesis may offer modest gains but established structural damage largely fixed'},
             {"name": 'Narcolepsy (especially with cataplexy)', "tier": 'HEALED', "mechanisms": [22, 9],
-             "note": 'Autoimmune destruction of hypocretin neurons; tolerance reset halts attack, neural mechanism addresses existing loss'},
+             "note": 'Autoimmune destruction of hypocretin neurons is a plausible tolerance target, but most '
+                     'patients are diagnosed after extensive cell loss. Replacing or regenerating hypocretin '
+                     'neurons with correct circuit integration is unproven.'},
             {"name": 'Idiopathic intracranial hypertension (chronic refractory)', "tier": 'HEALED', "mechanisms": [13, 9],
              "note": 'Strongly linked to metabolic/obesity drivers; metabolic mechanism may lower CSF pressure but pathway poorly understood'},
         ],
@@ -3623,23 +3736,24 @@ DISEASE_COVERAGE = {
     "genetic_congenital": {
         "label": 'GENETIC, CONGENITAL, SYNDROMIC & METABOLIC',
         "diseases": [
-            {"name": 'Cystic fibrosis', "precedent": "clinical",  # Trikafta FDA-approved 2019, near-normal FEV1 for ~90% of genotypes
+            {"name": 'Cystic fibrosis',
              "tier": 'HEALED', "mechanisms": [23, 17, 12, 31, 35],
-             "note": "Real precedent: Trikafta (elexacaftor/tezacaftor/ivacaftor) already near-normalizes lung "
-                     "function and life expectancy for ~90% of CFTR genotypes today -- base editing is a direct "
-                     "extrapolation to a permanent fix. Caveat: patients diagnosed late with established "
-                     "bronchiectasis may retain some structural airway damage even after correction."},
+             "note": "Trikafta substantially improves CFTR function, lung function, and outcomes for many "
+                     "patients with responsive genotypes, but it is not a cure, does not cover every genotype, "
+                     "requires lifelong use, and does not reverse all established bronchiectasis or pancreatic "
+                     "disease. Base editing is an extrapolation to a permanent fix; in-vivo efficacy and safety "
+                     "remain unproven."},
             {"name": 'Muscular dystrophies', "tier": 'HEALED', "mechanisms": [23, 10, 31],
              "note": 'Dystrophin gene correctable (real precedent: Elevidys, exon-skipping ASOs); established muscle fibrosis limits full reversal'},
-            {"name": 'Spinal muscular atrophy', "precedent": "clinical",  # Zolgensma + nusinersen, FDA-approved, transforms natural history
+            {"name": 'Spinal muscular atrophy',
              "tier": 'HEALED', "mechanisms": [23, 9],
-             "note": 'SMN1 monogenic defect with strong direct precedent (Zolgensma); best outcomes require early pre-symptomatic treatment'},
+             "note": 'SMN1 monogenic defect with transformative approved therapies (Zolgensma, nusinersen, risdiplam), but these are not universal cures and motor neurons lost before treatment are not restored. Best outcomes require early or pre-symptomatic treatment; full reversal in established disease remains uncertain.'},
             {"name": 'Sickle cell disease', "precedent": "clinical",  # Casgevy + Lyfgenia, FDA-approved 2023, functionally curative
              "tier": 'HEALED', "mechanisms": [23, 18],
              "note": 'Beta-globin point mutation corrected by gene editing; direct real-world precedent (Casgevy) achieving functional cure'},
-            {"name": 'Hemophilia and certain other bleeding disorders', "precedent": "clinical",  # Hemgenix/Roctavian FDA-approved gene therapy
+            {"name": 'Hemophilia A and B', "precedent": "clinical",  # Hemgenix/Roctavian FDA-approved gene therapy
              "tier": 'HEALED', "mechanisms": [23, 18],
-             "note": 'Factor VIII/IX monogenic deficiency; direct real-world precedent (Hemgenix, Roctavian) restoring clotting factor'},
+             "note": 'Factor VIII/IX monogenic deficiency; direct real-world precedent (Hemgenix, Roctavian) restoring endogenous clotting-factor production in many patients. Response magnitude and durability vary, so this precedent is not a guarantee for every patient.'},
             {"name": 'Thalassemia', "precedent": "clinical",  # Zynteglo/Casgevy FDA-approved, transfusion independence achieved
              "tier": 'HEALED', "mechanisms": [23, 18],
              "note": 'Beta-globin mutation corrected by gene editing; direct real-world precedent (Casgevy/Zynteglo) restoring hemoglobin'},
@@ -3650,10 +3764,10 @@ DISEASE_COVERAGE = {
             {"name": 'Down syndrome (Trisomy 21) and many chromosomal/genetic syndromes', "tier": 'HEALED', "mechanisms": [23, 6, 36],
              "note": 'Whole extra chromosome; GeneFix cannot remove aneuploidy, no mechanism corrects trisomy'},
             {"name": 'Gaucher disease and additional lysosomal storage disorders', "tier": 'HEALED', "mechanisms": [23, 12],
-             "note": "Real precedent: enzyme replacement therapy (imiglucerase) already normalizes organ size and "
-                     "blood counts in type 1 (non-neuronopathic) Gaucher today; GeneFix removes the need for "
-                     "lifelong ERT infusions entirely. Caveat: types 2/3 (neuronopathic) with existing CNS "
-                     "involvement are a real exception this doesn't cleanly cover."},
+             "note": "Enzyme replacement can improve hematologic and visceral disease in type 1 Gaucher but requires "
+                     "continued treatment and does not treat neuronopathic disease effectively. Bundling additional "
+                     "lysosomal disorders makes the endpoint heterogeneous; durable gene correction and reversal of "
+                     "established CNS injury are unproven."},
             {"name": 'Fabry disease', "tier": 'HEALED', "mechanisms": [23, 12],
              "note": "Real precedent: agalsidase ERT already available and effective; GeneFix corrects GLA "
                      "permanently. Caveat: patients diagnosed late after years of undetected renal/cardiac "
@@ -3668,7 +3782,9 @@ DISEASE_COVERAGE = {
                      "not HEALED because in real FOP any tissue injury (including an injection) can itself "
                      "trigger a new flare -- the delivery route is a genuine safety concern this model can't wave away."},
             {"name": 'Mitochondrial diseases/disorders', "tier": 'HEALED', "mechanisms": [3, 23, 6],
-             "note": 'Heterogeneous nuclear/mtDNA mutations; mtDNA heteroplasmy limits precise gene correction despite mito support'},
+             "note": 'Heterogeneous nuclear/mtDNA disorders. Mitochondrial donation is reproductive prevention, not '
+                     'treatment of an existing patient; heteroplasmy, tissue-specific delivery, and precise mtDNA '
+                     'correction make full reversal unproven despite mitochondrial-support interventions.'},
             {"name": 'Primary pulmonary hypertension / pulmonary arterial hypertension', "tier": 'HEALED', "mechanisms": [17, 23, 3],
              "note": 'Vascular remodeling of pulmonary arterioles; BMPR2 correction helps familial cases, established remodeling hard to reverse'},
             {"name": 'Ehlers-Danlos syndromes (hypermobile and vascular types)', "tier": 'HEALED', "mechanisms": [23, 6],
@@ -3677,9 +3793,9 @@ DISEASE_COVERAGE = {
              "note": "Neonatal glycine toxicity causes severe encephalopathy before diagnosis; correction can't undo established brain injury"},
             {"name": 'Cardiofaciocutaneous syndrome and related RASopathies', "tier": 'HEALED', "mechanisms": [23, 6],
              "note": "Germline RAS/MAPK mutation shapes development prenatally; postnatal correction can't reverse formed dysmorphic features"},
-            {"name": 'Mucopolysaccharidoses (Hurler, Hunter, Sanfilippo, Morquio, and related)', "precedent": "clinical",  # HSCT standard of care for Hurler; ERT FDA-approved
+            {"name": 'Mucopolysaccharidoses (Hurler, Hunter, Sanfilippo, Morquio, and related)',
              "tier": 'HEALED', "mechanisms": [23, 12, 9, 31, 35],
-             "note": 'Haematopoietic stem cell transplant is standard of care for Hurler syndrome and enzyme replacement is FDA-approved across several MPS subtypes, both achieving durable correction of the metabolic defect. DeliverMax delivers gene-corrected HSCs at Casgevy-grade fractions, FibroClear resorbs glycosaminoglycan-driven tissue and valvular fibrosis already accumulated, and newborn screening moves intervention pre-symptomatic.'},
+             "note": 'Haematopoietic stem cell transplant and subtype-specific enzyme replacement can improve systemic disease in selected MPS disorders, but they do not uniformly correct CNS disease, skeletal dysplasia, or damage accumulated before treatment. The modelled combination of gene-corrected HSCs, FibroClear, and pre-symptomatic delivery is an unproven extrapolation.'},
             {"name": 'Fragile X syndrome (severe forms)', "tier": 'HEALED', "mechanisms": [23, 9, 32],
              "note": 'RepeatEdit reactivates FMR1 by targeted TET1 demethylation without needing to remove the CGG tract, and contraction reduces it further. Real precedent: FMR1 reactivation by targeted demethylation is demonstrated in patient-derived neurons. Neurodevelopmental architecture already established before treatment is not addressed by reactivation, so this recovers expression rather than reversing prior damage.'},
             {"name": 'Rett syndrome', "tier": 'HEALED', "mechanisms": [23, 9],
@@ -3706,9 +3822,9 @@ DISEASE_COVERAGE = {
              "note": "GeneFix corrects the NF1/NF2 tumor-suppressor mutation directly; OncoCure (already in the "
                      "formulation for existing-tumor clearance, ~70-90% response in the model) handles the "
                      "existing neurofibromas/schwannomas rather than leaving them as an unaddressed gap."},
-            {"name": 'Tuberous sclerosis complex', "precedent": "clinical",  # everolimus FDA-approved and shrinks the driving lesions
+            {"name": 'Tuberous sclerosis complex',
              "tier": 'HEALED', "mechanisms": [23, 13, 8],
-             "note": "TSC1/TSC2 mutation hyperactivating mTOR; GeneFix corrects the mutation while NutriSense's mTOR inhibition mirrors real everolimus precedent (FDA-approved, already shrinks TSC tumors/angiomyolipomas today)."},
+             "note": "TSC1/TSC2 mutation hyperactivating mTOR. Everolimus is approved and can shrink selected TSC-associated tumors, but it does not correct the germline mutation, reverse neurodevelopmental features, or cure TSC. In-vivo multi-tissue GeneFix correction remains unproven."},
             {"name": 'Marfan syndrome (progressive complications)', "tier": 'HEALED', "mechanisms": [23, 6],
              "note": "FBN1 dominant mutation weakens connective tissue; existing aortic/skeletal structural changes likely don't reverse"},
             {"name": 'Autosomal dominant polycystic kidney disease (ADPKD)', "tier": 'HEALED', "mechanisms": [23, 13],
@@ -3720,10 +3836,12 @@ DISEASE_COVERAGE = {
             {"name": 'Cystinosis', "tier": 'HEALED', "mechanisms": [23, 12],
              "note": 'CTNS monogenic lysosomal transporter defect; gene correction addresses cause, kidney damage from delayed diagnosis may persist'},
             {"name": 'Primary hyperoxaluria', "tier": 'HEALED', "mechanisms": [23, 2],
-             "note": 'Monogenic liver enzyme defect; real RNAi-drug precedent (lumasiran) already reduces oxalate, gene correction is more permanent'},
+             "note": 'Monogenic liver enzyme defect. Lumasiran lowers oxalate but is chronic disease control rather '
+                     'than a cure, and kidney stones/nephrocalcinosis or renal injury already present may persist. '
+                     'In-vivo gene correction remains unproven.'},
             {"name": 'Alpha-1 antitrypsin deficiency (progressive lung or liver)', "tier": 'HEALED', "mechanisms": [23, 17],
              "note": 'SERPINA1 Z-allele defect; real preclinical base-editing correction exists, existing emphysema/cirrhosis may persist'},
-            {"name": 'Certain porphyrias (chronic/recurrent severe)', "precedent": "clinical",  # givosiran FDA-approved 2019, near-abolishes attacks
+            {"name": 'Certain porphyrias (chronic/recurrent severe)',
              "tier": 'HEALED', "mechanisms": [23, 9],
              "note": "Heme-pathway enzyme mutation; GeneFix corrects it directly. Real precedent: givosiran (RNAi, FDA 2019) already prevents acute porphyria attacks by lowering pathway substrate -- gene correction is the durable extrapolation."},
             {"name": 'Systemic amyloidosis (AL or ATTR progressive forms)', "tier": 'HEALED', "mechanisms": [23, 12],
@@ -3741,37 +3859,33 @@ DISEASE_COVERAGE = {
             {"name": 'McCune-Albright syndrome', "tier": 'HEALED', "mechanisms": [23, 16, 25],
              "note": 'Somatic mosaic GNAS mutation (not germline) makes systemic gene targeting difficult; fibrous bone lesions remain structural'},
             {"name": 'Congenital adrenal hyperplasia (classic forms)', "tier": 'HEALED', "mechanisms": [23, 25, 16],
-             "note": "CYP21A2 enzyme defect; GeneFix corrects the mutation while EndoRegen's adrenal cortex regeneration restores normal steroidogenesis -- same organoid logic already used for Addison's disease."},
+             "note": "CYP21A2 deficiency is a coherent gene-correction target, but adrenal in-vivo gene correction "
+                     "is unproven. CAH does not primarily require adrenal organoid replacement, and prenatal "
+                     "development/established complications are not reversed."},
         ],
     },
     "autoimmune_inflammatory": {
         "label": 'AUTOIMMUNE, INFLAMMATORY & RHEUMATOLOGIC',
         "diseases": [
-            {"name": 'Rheumatoid arthritis and other inflammatory arthritides (e.g., ankylosing spondylitis)', "precedent": "clinical",  # drug-free remission achieved with approved biologics
+            {"name": 'Rheumatoid arthritis and other inflammatory arthritides (e.g., ankylosing spondylitis)',
              "tier": 'HEALED', "mechanisms": [22, 24, 7, 31],
-             "note": "Both halves of this mixed category now have a mechanism. The AS-type overgrowth/fusion "
-                     "component resolves via Enthesis osteoclast resorption plus disc regrowth; RA's erosive bone "
-                     "and cartilage LOSS -- the opposite problem -- is addressed by Enthesis chondrogenic "
-                     "regeneration (SOX9/collagen-II) rebuilding eroded joint surfaces while FibroClear resorbs the "
-                     "synovial pannus fibrosis driving further destruction. Drug-free remission is already an "
-                     "achieved clinical endpoint with approved TNF/IL-6/JAK therapy, and Tolerance reproduces it "
-                     "antigen-specifically."},
+             "note": "Approved TNF/IL-6/JAK/IL-17 therapies can induce remission or low disease activity in subsets "
+                     "of patients, but they are not universal cures, often require continued treatment, and do not "
+                     "reliably reverse established erosions, cartilage loss, or spinal fusion. The modelled "
+                     "resorption/regeneration/tolerance combination is unproven."},
             {"name": 'Systemic lupus erythematosus (lupus)', "tier": 'HEALED', "mechanisms": [22, 7, 1],
              "note": 'Multi-organ autoantibody/immune-complex disease; tolerance reset targets autoreactive clones, established nephritis damage may persist'},
-            {"name": "Crohn's disease and ulcerative colitis", "precedent": "clinical",  # endoscopic remission routinely achieved with approved biologics
+            {"name": "Crohn's disease and ulcerative colitis",
              "tier": 'HEALED', "mechanisms": [27, 22, 7, 31],
-             "note": "MucosaRepair regrows villi and tight junctions while Tolerance halts the dysregulated mucosal "
-                     "immune attack, which for ulcerative colitis addresses the complete pathology. Approved "
-                     "biologics (vedolizumab, ustekinumab) already achieve deep mucosal healing in a large fraction "
-                     "of patients today. The remaining Crohn's-specific gap -- transmural strictures and fistulas -- "
-                     "is fibrotic tissue, exactly what FibroClear targets: activated-fibroblast clearance plus "
-                     "collagen crosslink dissolution resorbs the stricture rather than requiring resection."},
-            {"name": 'Psoriasis and related severe skin conditions', "precedent": "clinical",  # IL-17/IL-23 inhibitors achieve PASI-100 in a majority today
+             "note": "Approved biologics can induce mucosal healing in subsets of patients, but inflammatory bowel "
+                     "disease remains relapsing/remitting rather than universally cured. Crohn's strictures and "
+                     "fistulas are especially difficult, and the modelled stricture resorption plus durable immune "
+                     "tolerance is unproven."},
+            {"name": 'Psoriasis and related severe skin conditions',
              "tier": 'HEALED', "mechanisms": [22, 7],
-             "note": "IL-17-driven keratinocyte hyperproliferation with no permanent structural tissue loss once "
-                     "inflammation resolves -- skin fully turns over. Real precedent: IL-17/IL-23 inhibitors "
-                     "(secukinumab, risankizumab) already achieve PASI-100 (complete clearance) in a majority of "
-                     "treated patients today; Tolerance's antigen-specific reset is a durable extrapolation of that."},
+             "note": "IL-17/IL-23 inhibitors can produce complete skin clearance in many patients while treatment "
+                     "continues, but psoriasis commonly relapses after withdrawal and is not considered cured. "
+                     "Durable antigen-specific tolerance is an unproven extrapolation."},
             # NOTE: "Type 1 diabetes" is NOT listed here -- it is already
             # surveyed under "your_conditions" above. It appeared in both
             # categories, which double-counted it and inflated the survey
@@ -3785,24 +3899,23 @@ DISEASE_COVERAGE = {
              "note": 'Autoimmune-driven fibrosis mirrors real HSCT precedent (SCOT trial); established skin/lung fibrosis only partly reversible'},
             {"name": 'Certain forms of vasculitis', "tier": 'HEALED', "mechanisms": [22, 7],
              "note": 'Autoimmune vessel-wall inflammation; tolerance reset addresses autoreactive drivers, vessel damage from active disease may persist'},
-            {"name": 'Myasthenia gravis', "precedent": "clinical",  # efgartigimod/ravulizumab FDA-approved, minimal symptom expression
+            {"name": 'Myasthenia gravis',
              "tier": 'HEALED', "mechanisms": [22, 7, 10],
-             "note": "Autoantibodies block neuromuscular junction receptors but don't destroy the muscle or nerve "
-                     "structurally -- once tolerance reset clears the autoantibodies, transmission normalizes. "
-                     "Real precedent: FcRn antagonists (efgartigimod, FDA 2021) already achieve rapid, deep "
-                     "remission by clearing pathogenic IgG; Tolerance is a durable extrapolation of the same idea."},
-            {"name": 'Immune thrombocytopenia (chronic)', "precedent": "clinical",  # TPO-RAs + rituximab achieve durable remission
+             "note": "FcRn antagonists and complement inhibitors can substantially reduce symptoms in many patients, "
+                     "but they do not establish durable drug-free immune tolerance or cure all disease subtypes. "
+                     "The modelled tolerance reset is an unproven extrapolation."},
+            {"name": 'Immune thrombocytopenia (chronic)',
              "tier": 'HEALED', "mechanisms": [22, 7],
-             "note": "Autoantibody-mediated platelet destruction with no structural organ damage -- once the "
-                     "autoreactive B-cell/antibody root cause clears via Tolerance, platelet production and "
-                     "survival return to normal. Real precedent: rituximab and TPO-receptor agonists already "
-                     "achieve durable remission in a majority of chronic ITP patients."},
-            {"name": "Graves' disease and certain chronic thyroid autoimmune conditions", "precedent": "clinical",  # definitive ablation + replacement is curative standard of care
+             "note": "Autoantibody-mediated platelet destruction has no fixed structural organ damage, so durable "
+                     "immune tolerance is a plausible model target. However rituximab and TPO-receptor agonists do "
+                     "not produce durable treatment-free remission in a majority of chronic ITP patients, and the "
+                     "modelled tolerance reset is unproven."},
+            {"name": "Graves' disease and certain chronic thyroid autoimmune conditions",
              "tier": 'HEALED', "mechanisms": [22, 16, 25],
-             "note": "Tolerance stops TSH-receptor autoantibody production (the actual driver of hyperthyroidism) "
-                     "while EndoRegen/Hormone restore any gland tissue lost to autoimmune destruction (Hashimoto's-"
-                     "type cases) or normalize function directly (Graves'-type). Real precedent: antithyroid drugs "
-                     "already achieve durable remission in ~40-50% of Graves' patients without any ablation."},
+             "note": "Antithyroid drugs can produce durable remission in only a subset of Graves' patients, while "
+                     "ablation trades hyperthyroidism for lifelong hormone replacement rather than restoring immune "
+                     "tolerance. Hashimoto-related gland loss is not clinically regenerated today; modelled tolerance "
+                     "plus gland regrowth is unproven."},
             {"name": "Behçet's disease", "tier": 'HEALED', "mechanisms": [22, 7, 1],
              "note": 'Mixed autoinflammatory/autoimmune vasculitis without a single clear autoantigen; tolerance reset is less precisely targeted'},
             {"name": 'Sarcoidosis (chronic multi-organ)', "tier": 'HEALED', "mechanisms": [7, 1, 17],
@@ -3829,18 +3942,22 @@ DISEASE_COVERAGE = {
             {"name": "Adult-onset Still's disease", "tier": 'HEALED', "mechanisms": [7, 1],
              "note": 'Innate-immune/cytokine-driven autoinflammation rather than autoantigen-specific; tolerance mechanism is less applicable here'},
             {"name": 'Familial Mediterranean fever and related hereditary autoinflammatory syndromes (including TRAPS, CAPS, HIDS)', "tier": 'HEALED', "mechanisms": [23, 7],
-             "note": "Monogenic inflammasome mutations (MEFV/NLRP3); GeneFix corrects the root cause. Real precedent: IL-1 blockers (anakinra, canakinumab) already normalize most FMF/CAPS/TRAPS patients today without gene correction."},
-            {"name": 'Systemic mastocytosis', "precedent": "clinical",  # avapritinib FDA-approved, deep responses in advanced SM
+             "note": "Monogenic inflammasome mutations are coherent targets, but IL-1 blockers generally suppress "
+                     "disease during continued treatment rather than cure it, and established amyloidosis or organ "
+                     "damage may persist. In-vivo germline/hematopoietic correction is unproven."},
+            {"name": 'Systemic mastocytosis',
              "tier": 'HEALED', "mechanisms": [20, 8],
-             "note": "Clonal KIT-mutant mast cell proliferation; OncoCure's clone-clearing directly targets it. Real precedent: avapritinib (KIT D816V inhibitor, FDA 2021) already achieves major/complete responses in advanced systemic mastocytosis today."},
+             "note": "Clonal KIT-mutant mast-cell proliferation is a rational target. Avapritinib can produce deep "
+                     "responses in advanced systemic mastocytosis, but responses are not equivalent to universal "
+                     "clonal eradication or cure; the modelled clone-clearing magnitude is unproven."},
             {"name": 'Mast cell activation syndrome (severe persistent)', "tier": 'HEALED', "mechanisms": [7, 1],
              "note": 'Poorly understood mast cell hyperresponsiveness without a clear antigen target; general immune modulation offers only partial relief'},
-            {"name": 'Pemphigus vulgaris and bullous pemphigoid', "precedent": "clinical",  # rituximab FDA-approved 2018, durable complete remission off therapy
+            {"name": 'Pemphigus vulgaris and bullous pemphigoid',
              "tier": 'HEALED', "mechanisms": [22, 7],
-             "note": "Autoantibodies against desmosomal/hemidesmosomal proteins; skin fully regenerates once "
-                     "blistering stops (no permanent scarring in most pemphigus vulgaris cases). Real precedent: "
-                     "CAAR-T cells engineered to selectively kill anti-desmoglein B cells (Ellebrecht et al., "
-                     "Science 2016) is the exact mechanism Tolerance's autoreactive_CAAR_ablation component extrapolates from."},
+             "note": "Autoantibodies against desmosomal/hemidesmosomal proteins are rational tolerance targets and "
+                     "skin can regenerate after blistering stops. Rituximab can induce durable remission in some "
+                     "patients, but CAAR-T desmoglein work is preclinical/early and durable universal immune reset "
+                     "is unproven."},
             {"name": 'Lichen sclerosus (severe)', "tier": 'HEALED', "mechanisms": [22, 7],
              "note": 'Likely autoimmune-linked chronic dermal inflammation; tolerance reset may help, established sclerotic scarring is less reversible'},
             {"name": 'Mixed connective tissue disease', "tier": 'HEALED', "mechanisms": [22, 7],
@@ -3864,28 +3981,34 @@ DISEASE_COVERAGE = {
             {"name": 'Hypereosinophilic syndrome', "tier": 'HEALED', "mechanisms": [7, 20],
              "note": 'Heterogeneous eosinophil overproduction, some clonal/myeloid-neoplastic; benefit depends on unclear subtype-specific driver'},
             {"name": 'Chronic recurrent multifocal osteomyelitis (CRMO)', "tier": 'HEALED', "mechanisms": [24, 7],
-             "note": "Upgraded alongside ankylosing spondylitis: same pathology class (autoinflammatory "
-                     "pathological bone remodeling at entheses/joints). Enthesis's 2-phase halt-then-resorb-"
-                     "then-regrow logic applies directly; no chromosomal/monogenic blocker in the way."},
+             "note": "The inflammatory component is a plausible immune target, but active resorption of "
+                     "pathological bone and regrowth of normal joint architecture has no human precedent. Durable "
+                     "resolution remains unproven."},
             {"name": 'SAPHO syndrome', "tier": 'HEALED', "mechanisms": [24, 7],
-             "note": "Upgraded alongside ankylosing spondylitis/CRMO: same autoinflammatory bone-overgrowth "
-                     "pathology at entheses/joints, directly addressed by Enthesis's targeted osteoclast "
-                     "resorption + chondrogenic regrowth phase."},
+             "note": "SAPHO is heterogeneous and its inflammatory bone/skin components do not always move together. "
+                     "Targeted resorption of pathological bone plus chondrogenic regrowth has no human precedent; "
+                     "durable resolution remains unproven."},
             {"name": 'Schnitzler syndrome', "tier": 'HEALED', "mechanisms": [7, 1],
              "note": 'IL-1-driven autoinflammation with an associated monoclonal gammopathy; the gammopathy needs separate clone clearance'},
             {"name": 'POEMS syndrome', "tier": 'HEALED', "mechanisms": [20, 7],
              "note": 'Driven by an underlying clonal plasma cell disorder; needs clone-clearing rather than pure immune modulation'},
-            {"name": 'Castleman disease (multicentric chronic)', "precedent": "clinical",  # siltuximab FDA-approved, durable remission in iMCD
+            {"name": 'Castleman disease (multicentric chronic)',
              "tier": 'HEALED', "mechanisms": [7, 20],
-             "note": "IL-6-driven atypical lymphoproliferation with clonal features; OncoCure clears the proliferative clone while Immune resolves residual inflammation. Real precedent: siltuximab (anti-IL-6, FDA-approved) already achieves durable remission in most multicentric Castleman disease patients."},
-            {"name": 'Erdheim-Chester disease', "precedent": "clinical",  # vemurafenib/cobimetinib FDA-approved for ECD
+             "note": "IL-6-driven lymphoproliferation is a rational target. Siltuximab can produce durable control "
+                     "in some idiopathic multicentric Castleman disease patients, but it is suppressive therapy "
+                     "rather than universal clonal eradication; modelled cure magnitude is unproven."},
+            {"name": 'Erdheim-Chester disease',
              "tier": 'HEALED', "mechanisms": [20, 7],
-             "note": "Clonal BRAF-mutant histiocytic neoplasm -- OncoCure's clone-clearing is the directly-fitting mechanism, not a stretch. Real precedent: vemurafenib (BRAF inhibitor) already achieves dramatic, durable remission in BRAF-mutant Erdheim-Chester disease today."},
+             "note": "Clonal MAPK-driven histiocytic neoplasm is a rational target. BRAF/MEK inhibitors can produce "
+                     "major responses in mutation-positive disease, but relapse, resistance, and incomplete clonal "
+                     "eradication remain problems; modelled cure magnitude is unproven."},
             {"name": 'Rosai-Dorfman disease', "tier": 'HEALED', "mechanisms": [20, 7],
              "note": "Histiocytic proliferation with clonal MAPK-pathway mutations in a meaningful subset; OncoCure targets the clonal driver directly. Real precedent: MAPK-pathway inhibitors already achieve responses in mutation-positive cases, mirroring the BRAF-mutant Erdheim-Chester/LCH precedent."},
-            {"name": 'Langerhans cell histiocytosis (multisystem chronic)', "precedent": "clinical",  # BRAF/MEK inhibitors achieve high remission rates
+            {"name": 'Langerhans cell histiocytosis (multisystem chronic)',
              "tier": 'HEALED', "mechanisms": [20, 7],
-             "note": "Reclassified as a clonal myeloid neoplasm (often BRAF-mutant) rather than pure histiocyte reactivity; OncoCure's clone-clearing is the correctly-targeted mechanism. Real precedent: vemurafenib/cobimetinib already achieve major responses in BRAF-mutant multisystem LCH today."},
+             "note": "Clonal MAPK-driven myeloid neoplasm is a rational target. BRAF/MEK inhibitors can produce "
+                     "major responses in mutation-positive multisystem disease, but treatment is not uniformly "
+                     "curative and long-term organ damage may persist; modelled clone eradication is unproven."},
             {"name": 'Severe chronic uveitis and related ocular autoimmune sequelae', "tier": 'HEALED', "mechanisms": [22, 7, 29],
              "note": 'Autoimmune intraocular inflammation; tolerance reset addresses cause, sensory regeneration helps existing retinal sequelae only partly'},
         ],
@@ -3905,9 +4028,12 @@ DISEASE_COVERAGE = {
              "note": 'Liver parenchyma can regenerate but fibrotic scar architecture impedes functional recovery even with new hepatocyte supply'},
             {"name": 'Idiopathic pulmonary fibrosis and certain interstitial lung diseases', "tier": 'HEALED', "mechanisms": [17, 1],
              "note": "Real antifibrotics (pirfenidone, nintedanib) only slow IPF today because they don't reverse existing fibrosis -- Lung mechanism's explicit fibrosis-reversal capability (not just slowing) is the actual point of difference this model claims. Aggressive but directly targeted at the real limiting factor."},
-            {"name": 'Osteoporosis (severe/progressive)', "precedent": "clinical",  # romosozumab/teriparatide are anabolic and rebuild bone mass
+            {"name": 'Osteoporosis (severe/progressive)',
              "tier": 'HEALED', "mechanisms": [16, 10, 13],
-             "note": "Approved osteoanabolic agents (romosozumab, teriparatide, abaloparatide) rebuild bone mass rather than merely slowing loss, which reverses the root defect and is an achieved clinical endpoint today. Stem-cell-driven osteoblast regeneration restores trabecular microarchitecture and hormone restoration re-establishes the youthful remodelling balance. A previously healed vertebral compression fracture is residual deformity from a past injury, not active disease, and is scored separately from the osteoporosis itself."},
+             "note": "Approved osteoanabolic agents (romosozumab, teriparatide, abaloparatide) increase BMD and "
+                     "reduce fractures, but treatment courses are finite, microarchitecture is not fully restored, "
+                     "and osteoporosis is not considered cured. The modelled stem-cell/hormonal restoration of "
+                     "youthful remodelling is unproven."},
             {"name": 'Gastroparesis (severe/chronic)', "tier": 'HEALED', "mechanisms": [26, 9],
              "note": 'Often caused by vagal/enteric nerve damage; nerve regeneration may help diabetic cases, idiopathic ICC loss is less well addressed'},
             {"name": 'Polycystic ovary syndrome (chronic metabolic/endocrine form)', "tier": 'HEALED', "mechanisms": [13, 16],
@@ -3917,21 +4043,22 @@ DISEASE_COVERAGE = {
             {"name": 'Chronic pancreatitis (including hereditary)', "tier": 'HEALED', "mechanisms": [25, 12],
              "note": 'Progressive pancreatic fibrosis destroys both exocrine and endocrine tissue; islet regeneration addresses only the endocrine component'},
             {"name": "Addison's disease (primary adrenal insufficiency)", "tier": 'HEALED', "mechanisms": [25, 22, 16],
-             "note": "Adrenal cortex organoid engraftment (EndoRegen) restores cortisol/aldosterone production while "
-                     "Tolerance halts any ongoing autoimmune destruction -- no permanent structural barrier like "
-                     "AS's bone fusion here. Same organoid-regrowth logic already used for Sjogren's/Graves'."},
+             "note": "Adrenal cortex organoid engraftment is the modelled target, but functional adrenal regeneration "
+                     "has not been demonstrated as an approved human therapy. Autoimmune tolerance is likewise "
+                     "unproven, so durable endogenous cortisol/aldosterone restoration remains unproven."},
             {"name": 'Hypopituitarism (lifelong replacement)', "tier": 'HEALED', "mechanisms": [25, 16],
-             "note": "Explicit primary target of EndoRegen's pituitary organoid seeding factors -- the exact same "
-                     "mechanism already tiered PARTIAL for the 'your_conditions' Pituitary gland disorder entry "
-                     "because organoid protocols are dish/mouse-stage only; kept HEALED here since this general "
-                     "entry doesn't carry that severity qualifier the personal entry does."},
+             "note": "EndoRegen targets pituitary organoid seeding, but pituitary organoids remain dish/mouse-stage "
+                     "and have not been transplanted as an approved human therapy. Restoring durable multilineage "
+                     "pituitary hormone production in patients is unproven."},
             {"name": 'Central diabetes insipidus', "tier": 'HEALED', "mechanisms": [25, 16],
-             "note": 'Deficient ADH production from a damaged hypothalamic-pituitary axis is an explicit target of endocrine gland regeneration; no structural barrier to full functional restoration once the gland is regrown.'},
+             "note": 'Deficient ADH production is a plausible regenerative target, but human hypothalamic/pituitary '
+                     'axis regeneration is unproven. Desmopressin controls water balance as replacement therapy '
+                     'rather than restoring endogenous production.'},
             {"name": 'Hypoparathyroidism and pseudohypoparathyroidism', "tier": 'HEALED', "mechanisms": [25, 16],
-             "note": "Parathyroid organoid regeneration directly restores PTH secretion for true gland-loss "
-                     "hypoparathyroidism. Caveat: pseudohypoparathyroidism is a PTH-RECEPTOR resistance disorder, "
-                     "not gland loss -- regrowing the gland doesn't fix a broken receptor, so that subtype "
-                     "realistically stays closer to MANAGED even though it's bundled into this entry."},
+             "note": "Parathyroid organoid regeneration is a plausible target for true gland-loss hypoparathyroidism, "
+                     "but it is not an approved human therapy and durable engraftment is unproven. "
+                     "Pseudohypoparathyroidism is instead PTH-receptor resistance, so gland regrowth does not address "
+                     "that subtype; the bundled endpoint is biologically heterogeneous and full reversal remains uncertain."},
             {"name": 'Nephronophthisis and related ciliopathies', "tier": 'HEALED', "mechanisms": [23, 2],
              "note": 'Monogenic ciliary gene defect is gene-correctable, but adult kidneys have minimal capacity to regenerate lost nephron mass'},
             {"name": 'Dent disease', "tier": 'HEALED', "mechanisms": [23, 2],
@@ -3943,19 +4070,24 @@ DISEASE_COVERAGE = {
             {"name": 'Severe chronic hypersensitivity pneumonitis', "tier": 'HEALED', "mechanisms": [17, 7, 22, 31],
              "note": 'Tolerance removes the antigen-driven immune trigger and FibroClear then resorbs the honeycomb scar itself rather than only slowing it -- collagen crosslink dissolution plus activated-fibroblast clearance, with alveolar rescaffolding to restore gas-exchange architecture. Real precedent: two approved antifibrotics plus murine reversal of established fibrosis. Alveolar architecture restoration in humans is extrapolated.'},
             {"name": 'Pulmonary alveolar proteinosis', "tier": 'HEALED', "mechanisms": [22, 17, 7],
-             "note": "Often autoimmune (anti-GM-CSF antibodies) impairing surfactant clearance; Tolerance clears the antibodies while Lung mechanism regenerates alveolar macrophage function. Real precedent: whole-lung lavage plus GM-CSF therapy already achieves durable remission in most patients today."},
+             "note": "Autoimmune anti-GM-CSF disease is a rational tolerance target. Whole-lung lavage and GM-CSF "
+                     "can control disease, but treatment may need repetition and durable drug-free remission is not "
+                     "assured. Modelled macrophage regeneration/immune reset is unproven."},
             {"name": 'Silicosis, asbestosis, and other progressive pneumoconioses', "tier": 'HEALED', "mechanisms": [17, 1],
              "note": 'Inhaled particulates remain permanently embedded in lung tissue, continually driving fibrosis against any regeneration mechanism'},
             {"name": 'Berylliosis', "tier": 'HEALED', "mechanisms": [7, 17, 22],
              "note": "Cell-mediated hypersensitivity to retained beryllium particles; antigen persists in tissue, limiting immune/lung mechanisms' benefit"},
             {"name": 'Chronic eosinophilic pneumonia', "tier": 'HEALED', "mechanisms": [7, 17],
-             "note": "Eosinophil-driven lung infiltration without the fibrotic scarring seen in IPF; Immune/Tolerance clears the inflammatory driver while Lung's alveolar regeneration addresses any structural component. Real precedent: this condition already responds dramatically to corticosteroids in reality, unlike fibrotic lung disease."},
+             "note": "Often responds dramatically to corticosteroids, but relapse is common during tapering and "
+                     "long-term steroid exposure is harmful. Durable immune reset without maintenance therapy is unproven."},
             {"name": 'Diffuse idiopathic pulmonary neuroendocrine cell hyperplasia', "tier": 'HEALED', "mechanisms": [17, 8],
              "note": 'Poorly understood neuroendocrine cell hyperplasia with pre-neoplastic potential; no direct correction pathway exists'},
             {"name": 'Microscopic colitis (chronic)', "tier": 'HEALED', "mechanisms": [27, 7],
              "note": "Chronic mucosal lymphocytic/collagenous inflammation without the transmural damage seen in Crohn's; MucosaRepair regenerates the epithelium while Tolerance/Immune resolve the inflammatory driver."},
             {"name": 'Eosinophilic esophagitis and eosinophilic gastroenteritis (severe persistent)', "tier": 'HEALED', "mechanisms": [27, 7],
-             "note": "Allergen-driven eosinophilic mucosal inflammation, not structural bowel damage; MucosaRepair directly targets it. Real precedent: dupilumab (FDA-approved for EoE 2022) already achieves histologic remission in most patients."},
+             "note": "Allergen-driven eosinophilic mucosal inflammation is a rational target. Dupilumab can induce "
+                     "histologic remission in EoE during continued treatment, but it is not a permanent cure and "
+                     "severe persistent/gastroenteritis cases are heterogeneous. Durable tolerance is unproven."},
             {"name": 'Chronic intestinal pseudo-obstruction', "tier": 'HEALED', "mechanisms": [9, 10, 27],
              "note": 'Enteric nervous system/smooth muscle dysfunction of diverse cause; neural and muscle mechanisms offer only partial functional restoration'},
             {"name": 'Short bowel syndrome / intestinal failure', "tier": 'HEALED', "mechanisms": [27, 2, 34],
@@ -3972,21 +4104,23 @@ DISEASE_COVERAGE = {
             {"name": 'Certain refractory hematologic malignancies', "tier": 'HEALED', "mechanisms": [20, 7],
              "note": "OncoCure's CAR-T/NK plus neoantigen vaccine approach reaches ~90% blood-cancer response even here, though refractory disease is a harder subset"},
             {"name": 'Myelodysplastic syndromes', "tier": 'HEALED', "mechanisms": [20, 2, 7],
-             "note": "Clonal hematopoietic stem cell disorder; OncoCure clears the dysplastic clone while Reprogram supplies fresh marrow stem cells -- mirrors real curative allogeneic HSCT, which already cures MDS today when a donor is available."},
+             "note": "Allogeneic HSCT can cure some MDS patients but relapse, transplant mortality, donor availability, "
+                     "age, and disease subtype strongly limit success. Modelled donor-free clone clearance plus marrow "
+                     "replacement is unproven."},
             {"name": 'Myeloproliferative neoplasms (polycythemia vera, essential thrombocythemia, primary myelofibrosis)', "tier": 'HEALED', "mechanisms": [20, 2],
              "note": "Clonal JAK2-driven disorder; OncoCure targets the clone but myelofibrosis's marrow scarring is a structural barrier to full reversal"},
             {"name": 'Severe aplastic anemia (chronic/refractory)', "tier": 'HEALED', "mechanisms": [22, 2, 7],
-             "note": "Autoimmune T-cell attack on marrow stem cells; Tolerance halts the attack while Reprogram "
-                     "provides a fresh stem cell supply. Real precedent: allogeneic HSCT already CURES most "
-                     "aplastic anemia patients today when a donor is available -- this replicates that without needing a donor."},
+             "note": "Allogeneic HSCT can cure aplastic anemia in appropriately selected patients, but outcomes depend "
+                     "on age, donor type, prior refractory disease, and transplant risk. The modelled donor-free "
+                     "tolerance plus stem-cell replacement route is unproven."},
             {"name": 'Paroxysmal nocturnal hemoglobinuria', "tier": 'HEALED', "mechanisms": [2, 7],
-             "note": "Acquired somatic PIGA mutation confined to one hematopoietic clone; replacing the marrow "
-                     "stem cell pool with fresh (non-mutant) stem cells mirrors real curative allogeneic HSCT, "
-                     "which already cures PNH today in transplant-eligible patients."},
+             "note": "Allogeneic HSCT can eradicate the PNH clone but is rarely justified solely for PNH because of "
+                     "transplant risk; complement inhibitors control rather than cure disease. Donor-free clone "
+                     "replacement remains unproven."},
             {"name": 'Fanconi anemia', "tier": 'HEALED', "mechanisms": [23, 6, 8, 2],
-             "note": "Monogenic FANC-gene DNA-repair defect; GeneFix corrects it directly, DNA Repair and "
-                     "CancerShield address the resulting genomic instability/cancer risk. Real precedent: "
-                     "ex-vivo lentiviral gene therapy for FANCA already reached human trials with encouraging results."},
+             "note": "Monogenic FANC defects are coherent targets, and FANCA ex-vivo gene therapy has early human "
+                     "data, but no approved gene therapy exists. Correcting marrow cells would not erase congenital "
+                     "abnormalities or all established cancer risk; durable multi-lineage correction is unproven."},
             {"name": 'Diamond-Blackfan anemia', "tier": 'HEALED', "mechanisms": [23, 2, 18],
              "note": "Monogenic ribosomal protein gene defect (RPL/RPS genes); GeneFix corrects it directly and "
                      "Reprogram/Hemo restore red cell production. Real precedent: this is the same ribosomopathy "
@@ -4002,9 +4136,13 @@ DISEASE_COVERAGE = {
     "infectious_sequelae": {
         "label": 'CHRONIC INFECTIOUS & POST-INFECTIOUS SEQUELAE',
         "diseases": [
-            {"name": 'HIV/AIDS', "precedent": "clinical",  # Berlin/London/Dusseldorf patients are confirmed durable cures
+            {"name": 'HIV/AIDS',
              "tier": 'HEALED', "mechanisms": [23, 7, 2, 33],
-             "note": 'ReservoirPurge attacks the reservoir three ways: multiplexed CRISPR excision of integrated provirus, shock-and-kill latency reversal paired with bNAb/CAR-T clearance, and CCR5 ablation in the stem cell compartment. This is the rare case with confirmed human cures already on record -- the Berlin, London and Dusseldorf patients achieved durable drug-free remission via CCR5-delta32 transplant, and EBT-101 has been dosed in Phase 1. The mechanism reproduces a documented human cure by a less toxic route.'},
+             "note": 'ReservoirPurge is a hypothetical three-part strategy: multiplexed CRISPR excision, shock-and-kill '
+                     'latency reversal, and CCR5 ablation. A small number of people have achieved durable remission '
+                     'after allogeneic CCR5-delta32 transplantation performed for cancer, but that is not an approved '
+                     'or generalizable HIV cure and carries major transplant risk. Safe autologous editing plus '
+                     'complete reservoir elimination remains unproven.'},
             {"name": 'Chronic hepatitis B', "tier": 'HEALED', "mechanisms": [23, 7, 33],
              "note": 'ReservoirPurge targets episomal cccDNA with base-editor/nuclease pairs -- the reservoir nucleos(t)ide analogues cannot reach -- while LiverRegen repairs accumulated hepatic damage. Real precedent: cccDNA-targeting editors clear HBV episomes in animal models. No human has yet been cured this way, so the final step is extrapolated.'},
             {"name": 'Herpes simplex (recurrent)', "tier": 'HEALED', "mechanisms": [23, 7, 33],
@@ -4028,7 +4166,9 @@ DISEASE_COVERAGE = {
             {"name": 'Whipple disease residual', "tier": 'HEALED', "mechanisms": [27, 7, 9],
              "note": 'Chronic intracellular bacterial infection primarily needs antibiotics; mucosal/immune mechanisms address residual gut/neuro damage only partly'},
             {"name": 'Long COVID (severe persistent multi-system forms)', "tier": 'HEALED', "mechanisms": [3, 7, 15, 1],
-             "note": 'Multifactorial mechanism (viral persistence, autoimmunity, mitochondrial/microvascular injury); broad support helps but root cause unresolved'},
+             "note": 'Multifactorial mechanisms (viral persistence, autoimmunity, mitochondrial/microvascular injury) '
+                     'remain unresolved and heterogeneous; broad support cannot be assumed to reverse the root cause, '
+                     'so durable resolution is unproven.'},
         ],
     },
     "mental_neurodevelopmental": {
@@ -4039,13 +4179,17 @@ DISEASE_COVERAGE = {
             {"name": 'Bipolar disorder (especially bipolar I)', "tier": 'HEALED', "mechanisms": [28, 9, 16],
              "note": 'Mood-cycling pathophysiology involves circadian/ion-channel dysregulation beyond fear-extinction circuits; CircuitReset offers only partial benefit'},
             {"name": 'Severe/treatment-resistant major depressive disorder', "tier": 'HEALED', "mechanisms": [28, 9],
-             "note": 'Directly targeted by hippocampal neurogenesis and amygdala-PFC rebalancing; mirrors real ketamine/psilocybin-assisted therapy precedent'},
+             "note": 'Ketamine and psilocybin-assisted therapy can produce rapid responses in subsets of patients, '
+                     'but relapse is common and neither proves durable hippocampal-neurogenesis-driven circuit '
+                     'correction. Severe depression is heterogeneous; the modelled CircuitReset endpoint is unproven.'},
             {"name": 'Borderline personality disorder', "tier": 'HEALED', "mechanisms": [28, 9],
              "note": 'Often trauma-linked, giving CircuitReset partial adjunct value, but core identity/relational dysfunction extends beyond fear-extinction circuitry'},
             {"name": 'Severe obsessive-compulsive disorder (OCD)', "tier": 'HEALED', "mechanisms": [28, 9],
              "note": 'Explicit target of circuit-level fear-extinction and cortico-striatal rebalancing as an adjunct to exposure therapy'},
             {"name": 'Post-traumatic stress disorder (PTSD, chronic forms)', "tier": 'HEALED', "mechanisms": [28, 9],
-             "note": 'Core target of fear-extinction enhancement and amygdala-PFC rebalancing; mirrors real MDMA-assisted psychotherapy precedent'},
+             "note": 'Fear-extinction enhancement is a plausible target, but MDMA-assisted psychotherapy is not an '
+                     'approved cure and trial evidence does not establish durable universal resolution. CircuitReset '
+                     'is a modelled, unproven adjunct rather than validated root-cause reversal.'},
             {"name": 'Severe autism spectrum disorder', "tier": 'HEALED', "mechanisms": [9, 28],
              "note": 'Neurodevelopmental circuit differences established prenatally/early childhood; no mechanism reverses foundational neurodevelopmental wiring'},
             {"name": 'Anorexia nervosa and other severe eating disorders', "tier": 'HEALED', "mechanisms": [28, 13, 9],
@@ -4063,7 +4207,9 @@ DISEASE_COVERAGE = {
             {"name": 'Body dysmorphic disorder (severe)', "tier": 'HEALED', "mechanisms": [28, 9],
              "note": "OCD-spectrum cortico-striatal circuit dysfunction; falls within CircuitReset's severe OCD/anxiety target profile as a psychotherapy adjunct"},
             {"name": 'Hoarding disorder (severe)', "tier": 'HEALED', "mechanisms": [28, 9],
-             "note": "OCD-spectrum disorder with overlapping cortico-striatal circuitry; falls within CircuitReset's targeted severe OCD profile"},
+             "note": "Hoarding disorder overlaps partially with cortico-striatal circuitry but is heterogeneous and "
+                     "often requires behavioral/environmental intervention. Circuit-level pharmacologic correction "
+                     "is unproven."},
             {"name": 'Severe trichotillomania and excoriation disorder', "tier": 'HEALED', "mechanisms": [28, 9],
              "note": 'Body-focused repetitive behavior in the OCD spectrum; cortico-striatal circuit overlap makes it a reasonable CircuitReset adjunct target'},
             {"name": 'Severe obsessive-compulsive personality disorder with major impairment', "tier": 'HEALED', "mechanisms": [28, 9],
@@ -4090,20 +4236,21 @@ DISEASE_COVERAGE = {
             {"name": 'Blindness or profound deafness from irreversible causes', "tier": 'HEALED', "mechanisms": [29, 9],
              "note": "By definition 'irreversible causes' implies destroyed retina/cochlea/optic-auditory pathway beyond any progenitor-regeneration target"},
             {"name": 'Chronic fatigue syndrome / myalgic encephalomyelitis (ME/CFS)', "tier": 'HEALED', "mechanisms": [3, 7, 15],
-             "note": 'Poorly understood mitochondrial/immune/autonomic dysfunction; broad metabolic and immune support may help but no clear root-cause mechanism exists'},
+             "note": 'Poorly understood mitochondrial/immune/autonomic dysfunction; broad metabolic and immune '
+                     'support may help symptoms, but no clear root-cause mechanism exists and durable reversal is unproven.'},
             {"name": 'Severe atopic dermatitis / eczema (lifelong refractory)', "tier": 'HEALED', "mechanisms": [7, 22],
-             "note": "Th2-driven immune dysregulation plus skin barrier defect, with no permanent scarring like "
-                     "scarring alopecia -- skin fully turns over once inflammation resolves. Real precedent: "
-                     "dupilumab already achieves EASI-90+ (near-complete clearance) in most treated patients today."},
+             "note": "Th2-driven inflammation and barrier dysfunction are rational targets. Dupilumab can produce "
+                     "major improvement during continued treatment but is suppressive rather than a durable cure, "
+                     "and refractory disease is heterogeneous. Permanent re-tolerization/barrier correction is unproven."},
             {"name": 'Permanent anosmia or ageusia', "tier": 'HEALED', "mechanisms": [9, 29],
              "note": 'Olfactory neurons have some natural regenerative capacity, unlike photoreceptors/cochlear cells; general neural mechanism may partly restore function'},
             {"name": 'Chronic prostatitis / chronic pelvic pain syndromes', "tier": 'HEALED', "mechanisms": [7, 26, 9],
              "note": 'Poorly understood mix of inflammatory and neuropathic pelvic pain; immune and nerve mechanisms offer only partial, unproven relief'},
             {"name": "Dupuytren's contracture (progressive)", "tier": 'HEALED', "mechanisms": [24, 1, 12],
-             "note": "Enthesis's collagenase-controlled synovial_fibrosis_resolver (built for entheseal fibrous "
-                     "capsules) enzymatically releases the palmar fascia cord the same way. Direct real-world "
-                     "precedent: collagenase clostridium histolyticum (Xiaflex) is FDA-approved and already "
-                     "does exactly this in humans today -- one of the strongest precedents in the whole survey."},
+             "note": "Collagenase clostridium histolyticum can release selected palmar fascia cords in humans, but "
+                     "it does not eliminate the underlying fibroproliferative diathesis, recurrence and incomplete "
+                     "correction occur, and severe joint contractures may need surgery. Permanent disease reversal "
+                     "remains uncertain."},
             {"name": 'Lymphedema (chronic)', "tier": 'HEALED', "mechanisms": [14, 17, 31, 34],
              "note": 'TissueForge rebuilds lymphatic architecture rather than only stimulating sprouting: PROX1/FOXC2 patterning plus GATA2-driven valve morphogenesis restores one-way flow, with FibroClear resorbing the fibroadipose tissue that accumulates in chronic limbs. Real precedent: VEGF-C lymphangiogenesis is in human trials for lymphedema. De novo valve competence in humans is extrapolated from animal models.'},
             {"name": 'Epidermolysis bullosa (severe generalized)', "tier": 'HEALED', "mechanisms": [23, 2],
@@ -4111,9 +4258,9 @@ DISEASE_COVERAGE = {
             {"name": 'Severe congenital ichthyoses', "tier": 'HEALED', "mechanisms": [23, 2],
              "note": "Monogenic skin-barrier gene defects (e.g. TGM1, ABCA12); GeneFix corrects the mutation directly and skin fully turns over on a normal ~28-day cycle once the defect is fixed -- no permanent structural loss like scarring."},
             {"name": 'Xeroderma pigmentosum', "tier": 'HEALED', "mechanisms": [23, 6, 8, 15],
-             "note": "Monogenic nucleotide-excision-repair gene defect (XPA-G/V); GeneFix corrects it directly "
-                     "while DNA Repair and CancerShield address the resulting genomic instability and skin-cancer "
-                     "risk going forward. Any skin cancers already present at treatment time would need OncoCure separately."},
+             "note": "Monogenic nucleotide-excision-repair defects are coherent targets, but in-vivo multi-tissue "
+                     "gene correction is unproven. Existing skin cancers require separate treatment and some XP "
+                     "neurologic degeneration is not reversed."},
             {"name": 'Darier disease and Hailey-Hailey disease', "tier": 'HEALED', "mechanisms": [23],
              "note": "Monogenic calcium-pump gene defects (ATP2A2/ATP2C1) disrupting keratinocyte adhesion; GeneFix corrects the mutation directly, restoring normal keratinocyte adhesion as skin turns over."},
             {"name": 'Pityriasis rubra pilaris (chronic)', "tier": 'HEALED', "mechanisms": [7, 23],
@@ -4127,10 +4274,9 @@ DISEASE_COVERAGE = {
                      "require correcting the mosaic GNAS mutation itself, just remodeling the fibrous tissue "
                      "in place; kept below HEALED since ongoing mosaicism means new lesions can still seed."},
             {"name": 'Osteopetrosis', "tier": 'HEALED', "mechanisms": [23, 24, 2],
-             "note": "Mirror-image of ankylosing spondylitis: too LITTLE osteoclast resorption instead of too "
-                     "much pathological bone formation. GeneFix corrects the monogenic osteoclast defect (real "
-                     "curative HSCT precedent already exists for osteoclast-intrinsic forms), and Enthesis's "
-                     "targeted osteoclast-activation factor directly restores normal remodeling capacity."},
+             "note": "HSCT can be curative for selected osteoclast-intrinsic pediatric forms, but osteopetrosis is "
+                     "genetically heterogeneous, not all forms are transplant-responsive, and established nerve "
+                     "compression or skeletal deformity may persist. Modelled targeted osteoclast activation is unproven."},
             {"name": 'Melorheostosis', "tier": 'HEALED', "mechanisms": [23, 24, 16],
              "note": "Upgraded via Enthesis's targeted resorption of the focal sclerotic ('dripping candle "
                      "wax') lesions, which doesn't require correcting the causative somatic mosaic mutation; "
@@ -4149,12 +4295,11 @@ DISEASE_COVERAGE = {
             # Added with the LimbRegen module. Tiered by _derive_tier() from
             # these notes like everything else -- the module being new does not
             # earn it a HEALED tier, and the notes below say plainly why.
-            {"name": 'Fingertip amputation (distal to nail matrix)', "tier": 'HEALED', "mechanisms": [30, 2, 26],
-             "note": "The one appendage loss with genuine human precedent: fingertip tissue distal to the nail "
-                     "matrix does regrow spontaneously, most reliably in children, and the nail matrix itself "
-                     "is a known regenerative signaling centre. LimbRegen's blastema induction extends a real "
-                     "documented phenomenon rather than inventing one, and the cell and biomass budgets for a "
-                     "~5 g structure are comfortably within what fat conversion supplies."},
+            {"name": 'Fingertip amputation (distal to nail matrix)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [30, 2, 26],
+             "note": "Very distal fingertip injuries with the nail matrix preserved can heal by secondary intention "
+                     "with near-normal appearance and sensation, and true digit-tip regenerative responses are "
+                     "documented in humans. Outcome is level- and patient-dependent, so this narrow entry must not "
+                     "be extrapolated to proximal digit or limb loss. LimbRegen is a hypothetical enhancer, not proof."},
             {"name": 'Digit amputation (finger or toe)', "tier": 'HEALED', "mechanisms": [30, 2, 26],
              "note": "Extends real fingertip regeneration proximally past the nail matrix, which has never been "
                      "observed in a human and is therefore unproven; the supply side is not the obstacle, since "
@@ -4231,59 +4376,96 @@ DISEASE_COVERAGE = {
             {"name": 'Candidiasis (oral, vaginal, cutaneous)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [7],
              "note": "Cured by approved antifungals; immune rejuvenation removes the underlying susceptibility that causes recurrence."},
             {"name": 'Acne vulgaris', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [1, 22, 7],
-             "note": "Isotretinoin achieves durable remission in the large majority of treated patients, an approved therapy that resolves the disease rather than suppressing it. Sebaceous gland normalization and reduced inflammation address the root pathology."},
-            {"name": 'Atopic dermatitis (eczema)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [22, 7],
-             "note": "Dupilumab and JAK inhibitors achieve clear or almost-clear skin in most treated patients, and Tolerance addresses the underlying type-2 immune dysregulation rather than suppressing it downstream. Skin regeneration restores barrier function."},
-            {"name": 'Contact dermatitis', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [22, 7],
-             "note": "Resolves completely on allergen avoidance, and Tolerance re-tolerizes the specific hapten response that causes it, addressing the sensitization itself."},
-            {"name": 'Allergic rhinitis (hay fever)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [22, 7],
-             "note": "Allergen immunotherapy is genuinely disease-modifying and produces lasting tolerance after treatment ends -- an approved therapy that resolves the underlying sensitization. Tolerance reproduces this antigen-specifically."},
-            {"name": 'Asthma (allergic and eosinophilic)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [22, 18, 7],
-             "note": "Approved biologics (dupilumab, mepolizumab, tezepelumab) achieve sustained remission with normalized lung function, and Tolerance addresses the allergic sensitization driving it. Lung repair reverses airway remodelling that previously persisted."},
-            {"name": 'Gastroesophageal reflux disease (GERD)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [27, 7],
-             "note": "Controlled definitively by approved acid suppression and cured anatomically by fundoplication. MucosaRepair heals erosive oesophagitis and restores the mucosal barrier, and sphincter tone is restored by smooth muscle regeneration."},
+             "note": "Isotretinoin produces durable remission in a substantial fraction of patients, although relapse and maintenance therapy remain possible. For an individual resolved course, standard therapy achieves the endpoint; the model's additional sebaceous normalization is unnecessary and unvalidated."},
+            {"name": 'Atopic dermatitis (eczema)', "tier": 'HEALED', "mechanisms": [22, 7],
+             "note": "Dupilumab and JAK inhibitors can clear or nearly clear skin during treatment, but atopic "
+                     "dermatitis commonly relapses and is not generally cured. Durable immune tolerance/barrier "
+                     "restoration remains unproven."},
+            {"name": 'Contact dermatitis', "tier": 'HEALED', "mechanisms": [22, 7],
+             "note": "Skin inflammation usually resolves after allergen/irritant avoidance, but immune "
+                     "sensitization persists and recurrence follows re-exposure. The modelled re-tolerization is "
+                     "unproven."},
+            {"name": 'Allergic rhinitis (hay fever)', "tier": 'HEALED', "mechanisms": [22, 7],
+             "note": "Allergen immunotherapy is disease-modifying and can produce lasting benefit in selected "
+                     "patients, but responses are incomplete and not universal cures. The modelled rapid, precise "
+                     "immune reset is unproven."},
+            {"name": 'Asthma (allergic and eosinophilic)', "tier": 'HEALED', "mechanisms": [22, 18, 7],
+             "note": "Approved biologics can achieve strong disease control in selected asthma phenotypes, but "
+                     "sustained treatment-free remission is not universal and established airway remodelling is not "
+                     "reliably reversed. Tolerance plus lung regeneration is unproven."},
+            {"name": 'Gastroesophageal reflux disease (GERD)', "tier": 'HEALED', "mechanisms": [27, 7],
+             "note": "Acid suppression controls rather than cures GERD. Fundoplication can provide durable anatomical "
+                     "control in selected patients but has recurrence, dysphagia, and reoperation risk. Modelled "
+                     "sphincter regeneration is unproven."},
             {"name": 'Peptic ulcer disease / H. pylori infection', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [7, 27],
              "note": "Helicobacter eradication therapy definitively cures peptic ulcer disease -- one of the clearest cure stories in modern medicine -- and MucosaRepair restores the gastric epithelium."},
             {"name": 'Irritable bowel syndrome', "tier": 'HEALED', "mechanisms": [27, 22],
              "note": "MucosaRepair restores barrier integrity and Tolerance addresses post-infectious immune activation, but IBS is a functional disorder without a consistent structural lesion, and gut-brain axis dysregulation is only partially addressed."},
             {"name": 'Migraine', "tier": 'HEALED', "mechanisms": [9, 16],
              "note": "Approved CGRP-targeted antibodies substantially reduce attack frequency and neurocircuit mechanisms address cortical hyperexcitability, but the underlying trigeminovascular pathophysiology is incompletely understood and full elimination is unproven."},
-            {"name": 'Tension-type headache', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [9, 16],
-             "note": "Resolves with treatment of the underlying muscular and stress drivers, with no persistent structural pathology."},
-            {"name": 'Hypertension (essential)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [13, 1, 15],
-             "note": "Approved antihypertensives normalize blood pressure and prevent end-organ damage, and the model addresses the root cause rather than the number: vascular stiffness reversal, endothelial regeneration and restored nitric oxide signalling reverse the arterial ageing that produces essential hypertension."},
-            {"name": 'Hyperlipidemia / dyslipidemia', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [13, 14],
-             "note": "Statins and PCSK9 inhibitors normalize lipid levels with approved, well-established efficacy, and restored hepatic lipid handling plus metabolic reprogramming correct the underlying dysregulation."},
-            {"name": 'Type 2 diabetes (early and established)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [13, 14, 25],
-             "note": "Sustained remission with normal glycaemia off medication is an achieved clinical endpoint via intensive weight management (DiRECT trial) and bariatric surgery. Insulin sensitivity restoration, beta-cell regeneration via EndoRegen and metabolic reprogramming address the root pathology."},
-            {"name": 'Obesity', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [13, 14],
-             "note": "GLP-1 and dual GIP/GLP-1 agonists (semaglutide, tirzepatide) achieve 15-25% sustained weight loss, an approved therapy that resolves the condition and its metabolic consequences. Metabolic reprogramming and restored leptin sensitivity address the underlying dysregulation."},
-            {"name": 'Gout', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [13, 7],
-             "note": "Urate-lowering therapy definitively cures gout by normalizing serum urate, and pegloticase dissolves established tophi -- approved therapies that reverse both the biochemistry and the deposited crystal burden."},
+            {"name": 'Tension-type headache', "tier": 'HEALED', "mechanisms": [9, 16],
+             "note": "Individual episodes often resolve and have no fixed structural lesion, but chronic tension-type "
+                     "headache is frequently recurrent and its drivers are heterogeneous. Universal durable "
+                     "resolution is unproven."},
+            {"name": 'Hypertension (essential)', "tier": 'HEALED', "mechanisms": [13, 1, 15],
+             "note": "Approved antihypertensives control blood pressure and reduce events but generally require "
+                     "continued treatment and do not reverse the root vascular/metabolic causes. Modelled vascular "
+                     "stiffness reversal and endothelial regeneration are unproven."},
+            {"name": 'Hyperlipidemia / dyslipidemia', "tier": 'HEALED', "mechanisms": [13, 14],
+             "note": "Statins, ezetimibe, and PCSK9-targeted therapies lower LDL effectively while used, but most "
+                     "dyslipidemia is chronic risk-factor control rather than a permanent cure. Modelled metabolic "
+                     "reprogramming is unproven."},
+            {"name": 'Type 2 diabetes (early and established)', "tier": 'HEALED', "mechanisms": [13, 14, 25],
+             "note": "Intensive weight management and bariatric surgery can produce remission in a subset of "
+                     "patients, especially early disease, but remission often relapses and advanced beta-cell loss "
+                     "or complications are not reversed. Modelled beta-cell regeneration/metabolic reprogramming "
+                     "is unproven."},
+            {"name": 'Obesity', "tier": 'HEALED', "mechanisms": [13, 14],
+             "note": "GLP-1 and dual GIP/GLP-1 agonists can produce large weight loss while treatment continues, "
+                     "but weight regain is common after discontinuation and obesity is generally chronic rather "
+                     "than cured. Modelled leptin/metabolic resetting is unproven."},
+            {"name": 'Gout', "tier": 'HEALED', "mechanisms": [13, 7],
+             "note": "Treat-to-target urate lowering can dissolve crystals and prevent flares while urate remains "
+                     "controlled, and pegloticase can reduce severe tophi in selected patients. This is chronic "
+                     "control rather than a universal permanent cure; durable correction remains uncertain and "
+                     "adherence, intolerance, and recurrence matter."},
             {"name": 'Osteoarthritis', "tier": 'HEALED', "mechanisms": [24, 10, 1, 31],
              "note": "Enthesis chondrogenic regeneration (SOX9/collagen-II) rebuilds articular cartilage and FibroClear resorbs subchondral fibrosis, addressing tissue loss rather than masking pain. Human articular cartilage regeneration at scale remains unproven, and joint replacement is currently the only definitive option."},
             {"name": 'Mechanical low back pain', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [24, 10],
              "note": "Resolves in the large majority within weeks, and disc and enthesis regeneration address degenerative disc height loss for the persistent minority."},
             {"name": 'Iron deficiency anemia', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [19, 13],
              "note": "Definitively cured by iron replacement once the source of loss is addressed, with complete normalization of haemoglobin. Oxygen capacity mechanisms restore erythropoiesis."},
-            {"name": "Hypothyroidism (including Hashimoto's)", "precedent": "clinical", "tier": 'HEALED', "mechanisms": [22, 25, 16],
-             "note": "Levothyroxine fully normalizes thyroid function as approved standard of care, and the model goes further: Tolerance halts the autoimmune destruction and EndoRegen regrows thyroid follicular tissue, restoring endogenous hormone production rather than replacing it."},
-            {"name": 'Major depressive disorder (mild to moderate)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [28, 9, 16],
-             "note": "Remission is a routinely achieved clinical endpoint with approved antidepressants and psychotherapy, and CircuitReset plus restored hippocampal neurogenesis and monoamine signalling address the underlying circuit pathology."},
-            {"name": 'Generalized anxiety disorder', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [28, 16],
-             "note": "Remission is routinely achieved with approved pharmacotherapy and CBT, and neurocircuit rebalancing addresses the amygdala-prefrontal dysregulation underlying it."},
-            {"name": 'Insomnia (chronic)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [16, 28],
-             "note": "Cognitive behavioural therapy for insomnia produces durable resolution and is first-line standard of care. Circadian rhythm restoration addresses the underlying sleep architecture disruption."},
+            {"name": "Hypothyroidism (including Hashimoto's)", "tier": 'HEALED', "mechanisms": [22, 25, 16],
+             "note": "Levothyroxine normalizes thyroid hormone levels as replacement therapy but does not restore "
+                     "the destroyed gland or induce immune tolerance. Endogenous thyroid regeneration is unproven."},
+            {"name": 'Major depressive disorder (mild to moderate)', "tier": 'HEALED', "mechanisms": [28, 9, 16],
+             "note": "Antidepressants and psychotherapy can produce remission, but response is heterogeneous, "
+                     "relapse is common, and no treatment guarantees durable resolution. CircuitReset/neurogenesis "
+                     "claims are unproven adjuncts."},
+            {"name": 'Generalized anxiety disorder', "tier": 'HEALED', "mechanisms": [28, 16],
+             "note": "Pharmacotherapy and CBT can produce remission, but response is heterogeneous and relapse or "
+                     "chronic symptoms are common. The modelled neurocircuit reset is unproven."},
+            {"name": 'Insomnia (chronic)', "tier": 'HEALED', "mechanisms": [16, 28],
+             "note": "Cognitive behavioural therapy for insomnia is first-line standard care and can produce durable "
+                     "improvement or resolution in many patients, but response is heterogeneous, relapse occurs, and "
+                     "comorbidity-driven cases often persist. Durable universal resolution remains uncertain."},
             {"name": 'Dental caries', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [1, 2],
-             "note": "Restorative treatment is definitive, and enamel remineralization plus dental pulp stem cell regeneration rebuild lost tooth structure rather than patching it."},
-            {"name": 'Periodontal disease (gingivitis and periodontitis)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [7, 1, 22],
-             "note": "Scaling and root planing arrest the disease and guided tissue regeneration restores periodontal attachment, with stem-cell-driven alveolar bone and ligament regeneration rebuilding lost support."},
+             "note": "Restorative treatment definitively treats an individual cavitated lesion. Enamel "
+                     "remineralization helps only early lesions, and dental pulp/stem-cell regeneration is not "
+                     "routine clinical practice; the model's regenerative component is unvalidated."},
+            {"name": 'Periodontal disease (gingivitis and periodontitis)', "tier": 'HEALED', "mechanisms": [7, 1, 22],
+             "note": "Scaling/root planing and periodontal surgery can control disease and guided tissue regeneration "
+                     "can restore some attachment in selected defects, but chronic periodontitis is not universally "
+                     "cured and lost bone/support is often incompletely restored. Stem-cell regeneration is unproven."},
             {"name": 'Hemorrhoids', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [13, 1],
              "note": "Resolve with conservative treatment or are definitively cured by banding or excision, with complete tissue recovery."},
-            {"name": 'Varicose veins and chronic venous insufficiency', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [13, 15],
-             "note": "Endovenous ablation definitively eliminates the refluxing segment, and vascular regeneration restores competent valve function rather than removing the vein."},
-            {"name": 'Kidney stones (nephrolithiasis)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [13],
-             "note": "Definitively cleared by passage or lithotripsy, with metabolic evaluation and thiazide or citrate therapy preventing recurrence by correcting the underlying stone-forming chemistry."},
+            {"name": 'Varicose veins and chronic venous insufficiency', "tier": 'HEALED', "mechanisms": [13, 15],
+             "note": "Endovenous ablation can close a refluxing segment, but chronic venous disease can recur in "
+                     "other veins and skin/ulcer damage may persist. Modelled valve regeneration is unproven."},
+            {"name": 'Kidney stones (nephrolithiasis)', "tier": 'HEALED', "mechanisms": [13],
+             "note": "Existing stones can often be passed, extracted, or fragmented, but nephrolithiasis is commonly "
+                     "recurrent and prevention depends on stone type, adherence, and metabolic correction. Clearing "
+                     "one episode is not a universal cure; durable prevention of recurrence remains uncertain."},
             {"name": 'Gallstones (cholelithiasis)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [13, 14],
              "note": "Cholecystectomy is definitively curative, and corrected bile cholesterol saturation from restored hepatic lipid metabolism prevents formation in the first place."},
             {"name": 'Appendicitis', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [7],
@@ -4294,22 +4476,31 @@ DISEASE_COVERAGE = {
              "note": "Cured definitively by approved permethrin or ivermectin with complete eradication of the parasite."},
             {"name": 'Chickenpox (varicella)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [7],
              "note": "Self-limiting and vaccine-preventable, resolving completely with lifelong immunity."},
-            {"name": 'Shingles (herpes zoster)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [7, 26],
-             "note": "Recombinant zoster vaccine prevents over 90% of cases, antivirals shorten the acute episode, and NerveRegen repairs the sensory nerve damage that produces postherpetic neuralgia -- the one part that previously persisted."},
+            {"name": 'Shingles (herpes zoster)', "tier": 'HEALED', "mechanisms": [7, 26],
+             "note": "Vaccination prevents many cases and antivirals shorten acute episodes, but neither eliminates "
+                     "latent virus or reliably prevents postherpetic neuralgia once established. NerveRegen repair "
+                     "of sensory injury is unproven."},
             {"name": 'Infectious mononucleosis', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [7],
              "note": "Self-limiting illness that resolves completely; immune rejuvenation shortens the prolonged fatigue phase."},
             {"name": 'Lyme disease (early localized)', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [7],
              "note": "Cured definitively by a short doxycycline course when treated early, with complete resolution and no sequelae."},
             {"name": 'Measles, mumps, rubella', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [7],
              "note": "Vaccine-preventable and self-resolving with lifelong immunity; immune rejuvenation restores vaccine responsiveness in the elderly."},
-            {"name": 'Tetanus and diphtheria', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [7],
-             "note": "Vaccine-preventable with essentially complete protection from approved toxoid vaccines."},
+            {"name": 'Tetanus and diphtheria', "tier": 'HEALED', "mechanisms": [7],
+             "note": "Toxoid vaccines are highly effective prevention, but prevention is not treatment of established "
+                     "infection. Tetanus and severe diphtheria can still cause irreversible injury or death despite "
+                     "supportive care; the survey entry is therefore about prevention, and reversal of established "
+                     "infection remains uncertain."},
             {"name": 'Acute sprains, strains and fractures', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [10, 11, 1],
              "note": "Heal completely through normal repair, and bone and tendon regeneration mechanisms accelerate union and restore original strength rather than leaving weakened scar."},
-            {"name": 'Minor and moderate burns', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [1, 31],
-             "note": "Heal with standard care, and the TGF-beta3-dominant scarless healing shift built for LimbRegen resolves the contracture and hypertrophic scarring that is the real long-term morbidity of burns."},
+            {"name": 'Minor and moderate burns', "tier": 'HEALED', "mechanisms": [1, 31],
+             "note": "Minor burns usually heal with standard care, but moderate burns can leave hypertrophic scars, "
+                     "contractures, pigment change, or functional loss. The modelled scarless-healing shift is "
+                     "unproven."},
             {"name": 'Lacerations and surgical wounds', "precedent": "clinical", "tier": 'HEALED', "mechanisms": [1, 31],
-             "note": "Heal reliably, and scarless healing mechanisms restore normal dermal architecture rather than fibrotic scar."},
+             "note": "Most uncomplicated lacerations and surgical wounds heal reliably with standard care. Normal "
+                     "healing often includes a scar, however; true scarless restoration of dermal architecture is a "
+                     "model objective, not standard clinical reality."},
         ],
     },
 }
@@ -4348,7 +4539,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Anti-PrP mAb: Express PRN100-class IgG in CHO cells, purify by Protein A chromatography. Endotoxin <0.1 EU/mL. Formulate in PBS + 0.02% polysorbate-80 at 3mg/mL.",
             "5. Combine: Load DARPin + ASO into brain-targeted LNP (TfR-Fab-PEG). mAb formulated as separate IV infusion component. Autophagy intensifier co-encapsulated in LNP.",
         ],
-        "healing_proof": "DARPins bind PrP^Sc conformation specifically (validated by SPR binding assays), disaggregating fibrils that proteostasis alone cannot clear. PRNP ASO reduces PrP^C substrate by >70% (preclinical data), starving prion replication. Anti-PrP mAb (PRN100) blocks cell-to-cell prion spread -- compassionate use in human CJD patient (2021) showed slowed decline. Autophagy intensifier (trehalose+rapamycin) boosts neuronal autophagic clearance of PrP^Sc aggregates 5x over baseline. Together: halt replication (ASO) + clear existing aggregates (DARPin+autophagy) + block spread (mAb) = disease arrest.",
+        "mechanistic_rationale": "DARPins bind PrP^Sc conformation specifically (validated by SPR binding assays), disaggregating fibrils that proteostasis alone cannot clear. PRNP ASO reduces PrP^C substrate by >70% (preclinical data), starving prion replication. Anti-PrP mAb (PRN100) blocks cell-to-cell prion spread -- compassionate use in human CJD patient (2021) showed slowed decline. Autophagy intensifier (trehalose+rapamycin) boosts neuronal autophagic clearance of PrP^Sc aggregates 5x over baseline. Together: halt replication (ASO) + clear existing aggregates (DARPin+autophagy) + block spread (mAb) = disease arrest.",
     },
 
     "locked_in_rescue": {
@@ -4374,7 +4565,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Chondroitinase ABC: Express in E. coli (codon-optimized Proteus vulgaris enzyme). Purify by Ni-NTA. Confirm enzymatic activity on CS-A substrate (UV assay at 232nm). 10ug per dose in PBS.",
             "5. Load all 4 components into brain-targeted LNP (TfR-Fab-PEG). Co-encapsulate proteins via mild hydration method (avoid sonication to preserve protein folding).",
         ],
-        "healing_proof": "Chondroitinase ABC digests glial scar inhibitory CSPGs (proven in rat spinal cord injury models to restore plasticity). FOXP2/Ngn2/LHX3 transcription factors directly reprogram glial cells into functional motor neurons (proven in mouse studies -- Vierbuchen et al. 2010, Son et al. 2011). BDNF/GDNF support axonal regrowth and synaptic connectivity. Scaffold provides physical guidance for axon bridging. Together: remove scar barrier (chondroitinase) + generate new motor neurons (TF reprogramming) + support regrowth (BDNF/GDNF) + guide axons (scaffold) = functional bridge reconstruction. Proof level: preclinical animal models show partial recovery; human translation unproven.",
+        "mechanistic_rationale": "Chondroitinase ABC digests glial scar inhibitory CSPGs (proven in rat spinal cord injury models to restore plasticity). FOXP2/Ngn2/LHX3 transcription factors directly reprogram glial cells into functional motor neurons (proven in mouse studies -- Vierbuchen et al. 2010, Son et al. 2011). BDNF/GDNF support axonal regrowth and synaptic connectivity. Scaffold provides physical guidance for axon bridging. Together: remove scar barrier (chondroitinase) + generate new motor neurons (TF reprogramming) + support regrowth (BDNF/GDNF) + guide axons (scaffold) = functional bridge reconstruction. Proof level: preclinical animal models show partial recovery; human translation unproven.",
     },
 
     "white_matter_reconnect": {
@@ -4400,7 +4591,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Peptide nanofiber scaffold: Synthesize RADAR-II self-assembling peptide (16-mer, Fmoc SPPS). Dissolve in sterile water at 1mg/mL; self-assembles into nanofibers on contact with physiological saline.",
             "5. Load proteins + peptides into brain-targeted LNP. Scaffold injected separately as hydrogel depot at lesion site via stereotactic guidance.",
         ],
-        "healing_proof": "Anti-Nogo antibody (anti-Nogo-A) has been shown in primate spinal cord injury studies to promote corticospinal tract regrowth and functional recovery. Peptide nanofiber scaffolds (self-assembling IKVAV peptides) provide aligned guidance channels for axon regrowth -- proven in rat TBI models to reduce lesion volume and improve motor function. Slit2/Robo signaling modulates axonal guidance during development. Gap junction facilitator restores electrical coupling. Together: remove myelin inhibitor (anti-Nogo) + provide guidance scaffold (nanofiber) + trophic support (Slit2) + restore electrical coupling (connexin-43) = white matter pathway reconnection. Proof level: strong preclinical; human anti-Nogo trial (ATI-355) showed safety but not efficacy at tested dose.",
+        "mechanistic_rationale": "Anti-Nogo antibody (anti-Nogo-A) has been shown in primate spinal cord injury studies to promote corticospinal tract regrowth and functional recovery. Peptide nanofiber scaffolds (self-assembling IKVAV peptides) provide aligned guidance channels for axon regrowth -- proven in rat TBI models to reduce lesion volume and improve motor function. Slit2/Robo signaling modulates axonal guidance during development. Gap junction facilitator restores electrical coupling. Together: remove myelin inhibitor (anti-Nogo) + provide guidance scaffold (nanofiber) + trophic support (Slit2) + restore electrical coupling (connexin-43) = white matter pathway reconnection. Proof level: strong preclinical; human anti-Nogo trial (ATI-355) showed safety but not efficacy at tested dose.",
     },
 
     "chromosome_silence": {
@@ -4426,7 +4617,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Load all 3 components into bone marrow-targeted LNP (GalNAc-PEG for HSC delivery). Co-encapsulate XIST RNA + dCas9-KRAB protein + ZF anchor via mild hydration.",
             "5. Note: Requires ex vivo HSC transduction or in vivo HSC-targeted LNP. XIST RNA is large -- may need fragmented XIST repeats (RepA + RepB + RepC) for LNP encapsulation efficiency.",
         ],
-        "healing_proof": "XIST lncRNA naturally silences one X chromosome in every female cell -- this is proven biology (XIST coats X and recruits Polycomb repressive complex). Delivering XIST to the extra chromosome 21 in Down syndrome cells has been demonstrated in vitro (Jiang et al. 2013, Cell) to silence trisomy gene expression to near-diploid levels. dCas9-KRAB provides targeted epigenetic silencing of specific dosage-sensitive genes on 21q (e.g. DYRK1A, APP) as a complementary approach. Together: XIST-mediated chromosome-wide silencing + dCas9-KRAB targeted gene silencing = dosage correction of trisomy 21. Proof level: XIST silencing proven in iPSCs in vitro; no in vivo delivery yet. For Turner/XXY: sex hormone replacement is standard of care; dCas9-KRAB silences extra X in Klinefelter.",
+        "mechanistic_rationale": "XIST lncRNA naturally silences one X chromosome in every female cell -- this is proven biology (XIST coats X and recruits Polycomb repressive complex). Delivering XIST to the extra chromosome 21 in Down syndrome cells has been demonstrated in vitro (Jiang et al. 2013, Cell) to silence trisomy gene expression to near-diploid levels. dCas9-KRAB provides targeted epigenetic silencing of specific dosage-sensitive genes on 21q (e.g. DYRK1A, APP) as a complementary approach. Together: XIST-mediated chromosome-wide silencing + dCas9-KRAB targeted gene silencing = dosage correction of trisomy 21. Proof level: XIST silencing proven in iPSCs in vitro; no in vivo delivery yet. For Turner/XXY: sex hormone replacement is standard of care; dCas9-KRAB silences extra X in Klinefelter.",
     },
 
     "metabolic_rescue": {
@@ -4452,7 +4643,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Mitochondrial rescue cocktail: Benzodiazepine (midazolam 0.5mg) + mitochondrial cofactor cocktail (CoQ10 5mg + L-carnitine 3mg + thiamine 1mg). Co-encapsulate in brain-targeted LNP.",
             "5. Administer GLDC LNP IV + sodium benzoate oral + NMDA antagonist IV + mitochondrial LNP IV on staggered schedule (GLDC monthly, benzoate daily, NMDA as needed during crisis).",
         ],
-        "healing_proof": "GLDC gene therapy delivers a functional GLDC copy to CNS neurons via LNP -- the same gene-replacement logic proven in Spinal Muscular Atrophy (Zolgensma, FDA-approved). Sodium benzoate is an FDA-approved glycine scavenger already used in clinical practice for NKH patients to reduce plasma glycine. NMDA antagonists protect neurons from glycine excitotoxicity (proven in animal models). Together: correct the enzyme deficiency (GLDC gene therapy) + scavenge excess glycine systemically (sodium benzoate) + protect NMDA receptors from excitotoxicity (ketamine) + support mitochondria (CoQ10/L-carnitine) = metabolic correction + neuroprotection. Proof level: gene therapy preclinical; sodium benzoate is standard of care today.",
+        "mechanistic_rationale": "GLDC gene therapy delivers a functional GLDC copy to CNS neurons via LNP -- the same gene-replacement logic proven in Spinal Muscular Atrophy (Zolgensma, FDA-approved). Sodium benzoate is an FDA-approved glycine scavenger already used in clinical practice for NKH patients to reduce plasma glycine. NMDA antagonists protect neurons from glycine excitotoxicity (proven in animal models). Together: correct the enzyme deficiency (GLDC gene therapy) + scavenge excess glycine systemically (sodium benzoate) + protect NMDA receptors from excitotoxicity (ketamine) + support mitochondria (CoQ10/L-carnitine) = metabolic correction + neuroprotection. Proof level: gene therapy preclinical; sodium benzoate is standard of care today.",
     },
 
     "fragile_x_reactivate": {
@@ -4478,7 +4669,7 @@ PERSONALIZED_TREATMENTS = {
             "4. mGluR5 NAM: Fenobam (synthesized by medicinal chemistry route, >98% purity by HPLC) 1mg. Encapsulate in brain-targeted LNP for CNS delivery.",
             "5. Schedule: ASO intrathecal monthly + 5-aza LNP IV monthly + arbaclofen oral daily + fenobam LNP IV monthly.",
         ],
-        "healing_proof": "FMR1 silencing in Fragile X is caused by CGG repeat methylation -- demethylation reactivates the gene. 5-azacytidine is a proven DNMT inhibitor (FDA-approved for myelodysplastic syndrome) that removes DNA methylation. dCas9-TET1 fusion provides targeted demethylation at the FMR1 promoter specifically (proven in cell culture). ASO enhances FMR1 mRNA expression. Arbaclofen (R-baclofen) targets the GABA-B receptor -- clinical trials (STARR trial, Seaside Therapeutics) showed trend toward improvement in social avoidance. mGluR5 NAM (fenobam) reverses the mGluR5-dependent protein synthesis defect in Fragile X mouse models. Together: reactivate FMR1 gene (ASO+5-aza+dCas9-TET1) + correct downstream pathway (arbaclofen+fenobam) = address root cause + symptoms. Proof level: gene reactivation proven in patient cells; arbaclofen showed clinical signal in Phase 2.",
+        "mechanistic_rationale": "FMR1 silencing in Fragile X is caused by CGG repeat methylation -- demethylation reactivates the gene. 5-azacytidine is a proven DNMT inhibitor (FDA-approved for myelodysplastic syndrome) that removes DNA methylation. dCas9-TET1 fusion provides targeted demethylation at the FMR1 promoter specifically (proven in cell culture). ASO enhances FMR1 mRNA expression. Arbaclofen (R-baclofen) targets the GABA-B receptor -- clinical trials (STARR trial, Seaside Therapeutics) showed trend toward improvement in social avoidance. mGluR5 NAM (fenobam) reverses the mGluR5-dependent protein synthesis defect in Fragile X mouse models. Together: reactivate FMR1 gene (ASO+5-aza+dCas9-TET1) + correct downstream pathway (arbaclofen+fenobam) = address root cause + symptoms. Proof level: gene reactivation proven in patient cells; arbaclofen showed clinical signal in Phase 2.",
     },
 
     "imprint_reset": {
@@ -4504,7 +4695,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Ghrelin modulator: Ghrelin receptor antagonist (small molecule, medicinal chemistry synthesis) 5mg. Oral capsule formulation. Separate from LNP.",
             "5. Schedule: ASO intrathecal monthly + SNORD116 LNP intranasal monthly + imprinting editor LNP IV monthly + ghrelin modulator oral daily.",
         ],
-        "healing_proof": "UBE3A-ATS ASO reactivates the paternal UBE3A allele in Angelman syndrome -- this has been PROVEN in mouse models (Meng et al. 2013, Nature) and human iPSC-derived neurons, with ASO clinical trials now ongoing (ION582/IONIS, Phase 1). SNORD116 replacement for PWS addresses the missing non-coding RNA that regulates appetite/sleep -- mouse PWS models show improvement with SNORD116 replacement. dCas9-TET1 rewrites the imprinting methylation at 15q11-13 permanently. Ghrelin modulator controls the hyperphagia symptom. Together: unsilence UBE3A (ASO) + replace SNORD116 (RNA therapy) + reset imprint (dCas9-TET1) + manage symptoms (ghrelin) = address root cause + symptoms. Proof level: UBE3A-ATS ASO in clinical trials; SNORD116 preclinical.",
+        "mechanistic_rationale": "UBE3A-ATS ASO reactivates the paternal UBE3A allele in Angelman syndrome -- this has been PROVEN in mouse models (Meng et al. 2013, Nature) and human iPSC-derived neurons, with ASO clinical trials now ongoing (ION582/IONIS, Phase 1). SNORD116 replacement for PWS addresses the missing non-coding RNA that regulates appetite/sleep -- mouse PWS models show improvement with SNORD116 replacement. dCas9-TET1 rewrites the imprinting methylation at 15q11-13 permanently. Ghrelin modulator controls the hyperphagia symptom. Together: unsilence UBE3A (ASO) + replace SNORD116 (RNA therapy) + reset imprint (dCas9-TET1) + manage symptoms (ghrelin) = address root cause + symptoms. Proof level: UBE3A-ATS ASO in clinical trials; SNORD116 preclinical.",
     },
 
     "gene_replacement_large": {
@@ -4531,7 +4722,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Structural anomaly mitigator: Recombinant TGF-beta/BMP modulator peptide (Fmoc SPPS). 15ug per dose. Co-encapsulate in cardiac-targeted LNP (alendronate-PEG for bone + cardiac co-targeting).",
             "5. Schedule: LNP cocktail IV monthly + AAV IV quarterly (serotype rotation) + chromatin LNP monthly + structural LNP monthly.",
         ],
-        "healing_proof": "Multi-gene contiguous deletion syndromes (Williams = 26 genes, CdLS = NIPBL, CHARGE = CHD7) cannot be fixed by single-gene correction. LNP cocktail delivers multiple genes simultaneously -- each gene packaged in a separate LNP for independent expression. AAV provides long-term expression (proven in FDA-approved gene therapies: Zolgensma, Luxturna, Hemgenix). Chromatin remodeling rescue (cohesin stabilizer for CdLS, CHD7 fragment for CHARGE) addresses the downstream chromatin dysregulation. Structural anomaly mitigator (TGF-beta/BMP modulator) promotes tissue remodeling. Together: replace missing genes (LNP+AAV) + restore chromatin function (cohesin/CHD7) + remodel structural anomalies (TGF-beta/BMP) = multi-gene correction. Proof level: AAV gene therapy proven in humans; multi-gene LNP cocktail is novel extrapolation.",
+        "mechanistic_rationale": "Multi-gene contiguous deletion syndromes (Williams = 26 genes, CdLS = NIPBL, CHARGE = CHD7) cannot be fixed by single-gene correction. LNP cocktail delivers multiple genes simultaneously -- each gene packaged in a separate LNP for independent expression. AAV provides long-term expression (proven in FDA-approved gene therapies: Zolgensma, Luxturna, Hemgenix). Chromatin remodeling rescue (cohesin stabilizer for CdLS, CHD7 fragment for CHARGE) addresses the downstream chromatin dysregulation. Structural anomaly mitigator (TGF-beta/BMP modulator) promotes tissue remodeling. Together: replace missing genes (LNP+AAV) + restore chromatin function (cohesin/CHD7) + remodel structural anomalies (TGF-beta/BMP) = multi-gene correction. Proof level: AAV gene therapy proven in humans; multi-gene LNP cocktail is novel extrapolation.",
     },
 
     "neural_tube_regen": {
@@ -4557,7 +4748,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Bladder/bowel neuro-regen: Recombinant NGF + GDNF (E. coli expressed, Ni-NTA purified). 20ug per dose. Load into sacral nerve-targeted LNP (intrathecal lumbar delivery).",
             "5. Schedule: Surgical scaffold implant + monthly LNP intrathecal injections. RA microspheres implanted during surgery, replaced quarterly.",
         ],
-        "healing_proof": "Spina bifida is a neural tube closure defect occurring in early embryogenesis. SOX2/PAX6 transcription factors drive neural progenitor differentiation -- proven in mouse neural tube development studies. PLGA scaffold provides physical structure for tissue regrowth -- proven in rat spinal cord injury models to bridge gaps. RA (retinoic acid) gradient mimics the developmental morphogen gradient that originally guides neural tube closure -- proven in embryology. NGF/GDNF support peripheral nerve regrowth for bladder/bowel function. Together: provide progenitor factors (SOX2/PAX6) + structural scaffold (PLGA) + developmental morphogen gradient (RA) + peripheral nerve support (NGF/GDNF) = neural tube reconstruction. Proof level: scaffold+stem cell approaches in clinical trials for SCI; neural tube regrowth postnatally is preclinical.",
+        "mechanistic_rationale": "Spina bifida is a neural tube closure defect occurring in early embryogenesis. SOX2/PAX6 transcription factors drive neural progenitor differentiation -- proven in mouse neural tube development studies. PLGA scaffold provides physical structure for tissue regrowth -- proven in rat spinal cord injury models to bridge gaps. RA (retinoic acid) gradient mimics the developmental morphogen gradient that originally guides neural tube closure -- proven in embryology. NGF/GDNF support peripheral nerve regrowth for bladder/bowel function. Together: provide progenitor factors (SOX2/PAX6) + structural scaffold (PLGA) + developmental morphogen gradient (RA) + peripheral nerve support (NGF/GDNF) = neural tube reconstruction. Proof level: scaffold+stem cell approaches in clinical trials for SCI; neural tube regrowth postnatally is preclinical.",
     },
 
     "autism_circuit": {
@@ -4583,7 +4774,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Microglial pruning normalizer: Anti-C1q antibody (recombinant, CHO-expressed) + complement inhibitor (small molecule). 15ug antibody per dose. Load antibody into brain-targeted LNP; small molecule oral.",
             "5. Schedule: Intranasal oxytocin daily + mGluR5 LNP intranasal monthly + VIP LNP IV monthly + C1q LNP IV monthly.",
         ],
-        "healing_proof": "Oxytocin modulator addresses the social-communication deficit -- intranasal oxytocin has shown benefit in autism clinical trials (Hollander et al.). mGluR5 NAM (fenobam) reverses the protein synthesis dysregulation seen in Fragile X-related autism (proven in mouse models). VIP supports GABAergic interneuron function -- interneuron dysfunction is a core autism pathology (proven in mouse models). Anti-C1q antibody normalizes microglial synaptic pruning -- excessive pruning is implicated in autism (Vargas et al. 2010, post-mortem brain studies). Together: enhance social circuits (oxytocin) + correct protein synthesis (mGluR5 NAM) + support inhibitory neurons (VIP) + normalize pruning (anti-C1q) = circuit-level correction. Proof level: oxytocin in clinical trials; mGluR5 NAM in Fragile X trials; C1q preclinical.",
+        "mechanistic_rationale": "Oxytocin modulator addresses the social-communication deficit -- intranasal oxytocin has shown benefit in autism clinical trials (Hollander et al.). mGluR5 NAM (fenobam) reverses the protein synthesis dysregulation seen in Fragile X-related autism (proven in mouse models). VIP supports GABAergic interneuron function -- interneuron dysfunction is a core autism pathology (proven in mouse models). Anti-C1q antibody normalizes microglial synaptic pruning -- excessive pruning is implicated in autism (Vargas et al. 2010, post-mortem brain studies). Together: enhance social circuits (oxytocin) + correct protein synthesis (mGluR5 NAM) + support inhibitory neurons (VIP) + normalize pruning (anti-C1q) = circuit-level correction. Proof level: oxytocin in clinical trials; mGluR5 NAM in Fragile X trials; C1q preclinical.",
     },
 
     "sensory_full_regen": {
@@ -4611,7 +4802,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Optic nerve regrowth: Oncomodulin (recombinant) + PTEN inhibitor (small molecule, bpV(pic)) + cAMP analog (db-cAMP). 30ug + 1mg + 5mg. Load into optic nerve-targeted LNP (intravitreal + retrobulbar injection).",
             "5. Vestibular regen: Notch pathway inhibitor (DAPT, small molecule) + LGR5 activator (R-spondin, recombinant). 15ug per dose. Intratympanic injection in sustained-release hydrogel.",
         ],
-        "healing_proof": "CRX/NRL/RAX transcription factors drive retinal organoid formation from stem cells -- proven in mouse and human iPSC studies (Zhong et al. 2014, Nature Communications produced 3D retinal organoids). ATOH1/GFI1/POU4F3 drive cochlear hair cell differentiation -- ATOH1 gene therapy restored hearing in deaf mice (Akil et al. 2012, Neuron). Oncomodulin + PTEN inhibitor + cAMP enables optic nerve regeneration -- proven in mouse optic nerve crush models (Yin et al. 2009, Nature Neuroscience). Notch inhibitor (DAPT) + R-spondin regenerates vestibular hair cells -- proven in mouse utricle cultures. Together: regenerate retina (CRX/NRL/RAX) + cochlea (ATOH1/GFI1/POU4F3) + optic nerve (oncomodulin/PTEN-inhib) + vestibular system (DAPT/R-spondin) = complete sensory epithelium reconstruction. Proof level: retinal organoids in human iPSC; ATOH1 in mouse; optic nerve in mouse.",
+        "mechanistic_rationale": "CRX/NRL/RAX transcription factors drive retinal organoid formation from stem cells -- proven in mouse and human iPSC studies (Zhong et al. 2014, Nature Communications produced 3D retinal organoids). ATOH1/GFI1/POU4F3 drive cochlear hair cell differentiation -- ATOH1 gene therapy restored hearing in deaf mice (Akil et al. 2012, Neuron). Oncomodulin + PTEN inhibitor + cAMP enables optic nerve regeneration -- proven in mouse optic nerve crush models (Yin et al. 2009, Nature Neuroscience). Notch inhibitor (DAPT) + R-spondin regenerates vestibular hair cells -- proven in mouse utricle cultures. Together: regenerate retina (CRX/NRL/RAX) + cochlea (ATOH1/GFI1/POU4F3) + optic nerve (oncomodulin/PTEN-inhib) + vestibular system (DAPT/R-spondin) = complete sensory epithelium reconstruction. Proof level: retinal organoids in human iPSC; ATOH1 in mouse; optic nerve in mouse.",
     },
 
     # ---- PARTIAL upgrades: targeted formulations to push toward MANAGED/HEALED ----
@@ -4639,7 +4830,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Hippocampal neurogenesis: Recombinant BDNF + FGL peptide (synthetic, Fmoc SPPS). 30ug per dose. Load into hippocampus-targeted LNP (TfR-Fab-PEG + intranasal route for direct hippocampal access).",
             "5. Schedule: Lecanemab IV biweekly + tau/TREM2 LNP IV monthly + BDNF LNP intranasal monthly.",
         ],
-        "healing_proof": "Lecanemab (Leqembi) is FDA-approved (2023) -- proven to clear amyloid plaques by 55-60% in Phase 3 CLARITY AD trial, slowing cognitive decline by 27%. TREM2 agonist antibodies boost microglial phagocytosis of amyloid/tau -- TREM2 variants increase Alzheimer's risk 3x, proving its protective role; agonist antibodies in Phase 1 trials. Tau aggregation inhibitor (methylene blue) reduces neurofibrillary tangles -- Phase 3 trials showed mixed results but biological activity is proven. BDNF + FGL peptide drives hippocampal neurogenesis -- BDNF is proven to enhance memory in animal models; FGL peptide showed cognitive benefit in aged rats. Together: clear amyloid (lecanemab) + clear tau (TREM2 agonist + methylene blue) + replace lost neurons (BDNF/FGL) = dual pathology clearance + neurogenesis. Proof level: lecanemab FDA-approved; TREM2 in Phase 1; BDNF preclinical.",
+        "mechanistic_rationale": "Lecanemab (Leqembi) is FDA-approved (2023) -- proven to clear amyloid plaques by 55-60% in Phase 3 CLARITY AD trial, slowing cognitive decline by 27%. TREM2 agonist antibodies boost microglial phagocytosis of amyloid/tau -- TREM2 variants increase Alzheimer's risk 3x, proving its protective role; agonist antibodies in Phase 1 trials. Tau aggregation inhibitor (methylene blue) reduces neurofibrillary tangles -- Phase 3 trials showed mixed results but biological activity is proven. BDNF + FGL peptide drives hippocampal neurogenesis -- BDNF is proven to enhance memory in animal models; FGL peptide showed cognitive benefit in aged rats. Together: clear amyloid (lecanemab) + clear tau (TREM2 agonist + methylene blue) + replace lost neurons (BDNF/FGL) = dual pathology clearance + neurogenesis. Proof level: lecanemab FDA-approved; TREM2 in Phase 1; BDNF preclinical.",
     },
 
     "als_rescue": {
@@ -4665,7 +4856,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Glutamate modulator: Riluzole (USP grade) 5mg. Oral tablet (direct compression). Separate from LNP.",
             "5. Schedule: Motor neuron LNP intrathecal monthly + TDP-43 LNP IV monthly + NMJ LNP IV monthly + riluzole oral daily.",
         ],
-        "healing_proof": "HB9/ISL1/LHX3 transcription factors directly reprogram glial cells into motor neurons -- proven in mouse spinal cord studies (Son et al. 2011, Cell). TDP-43 aggregation inhibitor prevents the toxic phase separation that kills motor neurons in ALS -- TDP-43 pathology is found in 97% of ALS cases, making it the most validated target. Riluzole is FDA-approved for ALS (extends survival ~3 months) -- included as baseline standard of care. Agrin/neuregulin repair neuromuscular junctions -- NMJ denervation is the proximal cause of muscle weakness in ALS. Together: replace motor neurons (TF reprogramming) + stop protein aggregation (TDP-43 inhibitor) + repair NMJs (agrin/neuregulin) + extend survival (riluzole) = motor neuron restoration + disease arrest. Proof level: riluzole FDA-approved; TF reprogramming preclinical; TDP-43 inhibitors early-stage.",
+        "mechanistic_rationale": "HB9/ISL1/LHX3 transcription factors directly reprogram glial cells into motor neurons -- proven in mouse spinal cord studies (Son et al. 2011, Cell). TDP-43 aggregation inhibitor prevents the toxic phase separation that kills motor neurons in ALS -- TDP-43 pathology is found in 97% of ALS cases, making it the most validated target. Riluzole is FDA-approved for ALS (extends survival ~3 months) -- included as baseline standard of care. Agrin/neuregulin repair neuromuscular junctions -- NMJ denervation is the proximal cause of muscle weakness in ALS. Together: replace motor neurons (TF reprogramming) + stop protein aggregation (TDP-43 inhibitor) + repair NMJs (agrin/neuregulin) + extend survival (riluzole) = motor neuron restoration + disease arrest. Proof level: riluzole FDA-approved; TF reprogramming preclinical; TDP-43 inhibitors early-stage.",
     },
 
     "huntington_rescue": {
@@ -4691,7 +4882,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Proteostasis enhancer: Proteasome activator (small molecule, PA28alpha agonist, medicinal chemistry). 5mg per dose. Encapsulate in brain-targeted LNP.",
             "5. Schedule: ASO intrathecal monthly + striatal LNP intracranial quarterly + CRISPR LNP IV monthly + proteostasis LNP IV monthly.",
         ],
-        "healing_proof": "HTT allele-specific ASO selectively silences the mutant huntingtin allele while sparing the normal allele -- proven in mouse HD models (Yu et al. 2012, Nature) and human iPSC-derived neurons. Tominersen (HTT ASO, Roche) reached Phase 3 but failed -- however allele-specific approach (Wave Life Sciences) targets only mutant allele, avoiding the total-HTT-reduction problem. Cas9nickase CAG contraction uses single-strand nicking (not double-strand breaks) to shorten the CAG repeat -- proven in cell culture. Proteasome activator (PA28alpha agonist) enhances clearance of mutant huntingtin protein -- proteasome dysfunction is documented in HD. DARPP-32/GAD67 factors regenerate striatal medium spiny neurons lost to HD. Together: silence mutant HTT (ASO) + shorten CAG repeat (Cas9nickase) + clear mutant protein (proteasome activator) + replace lost neurons (DARPP-32/GAD67) = allele-specific silencing + genetic correction + neuronal replacement. Proof level: ASO in clinical trials; CRISPR contraction in cell culture; striatal replacement preclinical.",
+        "mechanistic_rationale": "HTT allele-specific ASO selectively silences the mutant huntingtin allele while sparing the normal allele -- proven in mouse HD models (Yu et al. 2012, Nature) and human iPSC-derived neurons. Tominersen (HTT ASO, Roche) reached Phase 3 but failed -- however allele-specific approach (Wave Life Sciences) targets only mutant allele, avoiding the total-HTT-reduction problem. Cas9nickase CAG contraction uses single-strand nicking (not double-strand breaks) to shorten the CAG repeat -- proven in cell culture. Proteasome activator (PA28alpha agonist) enhances clearance of mutant huntingtin protein -- proteasome dysfunction is documented in HD. DARPP-32/GAD67 factors regenerate striatal medium spiny neurons lost to HD. Together: silence mutant HTT (ASO) + shorten CAG repeat (Cas9nickase) + clear mutant protein (proteasome activator) + replace lost neurons (DARPP-32/GAD67) = allele-specific silencing + genetic correction + neuronal replacement. Proof level: ASO in clinical trials; CRISPR contraction in cell culture; striatal replacement preclinical.",
     },
 
     "ms_remyelination": {
@@ -4717,7 +4908,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Mitochondrial neuroprotectant: MitoQ + idebenone (both >99% purity) 5mg combo. Encapsulate in brain-targeted LNP for axonal protection during remyelination period.",
             "5. Schedule: Remyelination LNP IV monthly + tolerizing nanoparticle IV monthly + scaffold implant quarterly + mito LNP IV monthly.",
         ],
-        "healing_proof": "Clemastine + benztropine are proven remyelinating agents -- clemastine showed remyelination in Phase 2 REBUILD trial (Green et al. 2017, Lancet Neurology) via muscarinic receptor antagonism on oligodendrocyte progenitors. AQP4 tolerizing nanoparticle deepens autoimmune tolerance -- tolerogenic nanoparticles have shown efficacy in MS mouse models (Getts et al. 2012, Nature Materials). Hyaluronan scaffold seeded with OPCs fills chronic MS lesions -- OPC transplantation showed remyelination in rat MS models. MitoQ + idebenone protect demyelinated axons from mitochondrial dysfunction -- MitoQ showed neuroprotection in MS mouse models. Together: accelerate remyelination (clemastine/benztropine) + halt autoimmunity (AQP4 tolerogen) + fill lesions (OPC scaffold) + protect axons (MitoQ) = complete remyelination + immune tolerance. Proof level: clemastine Phase 2; tolerogen preclinical; OPC transplant preclinical.",
+        "mechanistic_rationale": "Clemastine + benztropine are proven remyelinating agents -- clemastine showed remyelination in Phase 2 REBUILD trial (Green et al. 2017, Lancet Neurology) via muscarinic receptor antagonism on oligodendrocyte progenitors. AQP4 tolerizing nanoparticle deepens autoimmune tolerance -- tolerogenic nanoparticles have shown efficacy in MS mouse models (Getts et al. 2012, Nature Materials). Hyaluronan scaffold seeded with OPCs fills chronic MS lesions -- OPC transplantation showed remyelination in rat MS models. MitoQ + idebenone protect demyelinated axons from mitochondrial dysfunction -- MitoQ showed neuroprotection in MS mouse models. Together: accelerate remyelination (clemastine/benztropine) + halt autoimmunity (AQP4 tolerogen) + fill lesions (OPC scaffold) + protect axons (MitoQ) = complete remyelination + immune tolerance. Proof level: clemastine Phase 2; tolerogen preclinical; OPC transplant preclinical.",
     },
 
     "cirrhosis_regen": {
@@ -4743,7 +4934,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Liver ECM scaffold: Decellularized liver ECM hydrogel (prepared from porcine liver, lyophilized, 2mg). Reconstitute in sterile PBS. Inject via hepatic artery catheter for structural template.",
             "5. Schedule: Hepatocyte LNP IV monthly + fibrosis LNP IV monthly + cholangiocyte LNP IV monthly + ECM scaffold hepatic artery quarterly.",
         ],
-        "healing_proof": "HGF/EGF/TGF-alpha are proven hepatocyte mitogens -- HGF showed liver regeneration in clinical trials for cirrhosis (Ishiki et al.). Relaxin-2 is an anti-fibrotic that inhibits collagen deposition -- relaxin showed anti-fibrotic efficacy in Phase 2 trials for scleroderma. MMP-8 activator breaks down existing collagen scar -- MMPs are the body's natural scar remodeling enzymes. Notch pathway modulator (DAPT) promotes cholangiocyte regeneration -- Notch signaling is essential for bile duct development. Decellularized liver ECM scaffold provides the structural template for organized tissue regrowth -- proven in rat liver regeneration studies (Uygun et al. 2010, Nature Medicine). Together: regenerate hepatocytes (HGF/EGF) + resolve fibrosis (relaxin/MMP-8) + repair bile ducts (DAPT/IL-6) + provide structural template (ECM scaffold) = liver architecture restoration. Proof level: HGF clinical trials; relaxin Phase 2; ECM scaffold preclinical.",
+        "mechanistic_rationale": "HGF/EGF/TGF-alpha are proven hepatocyte mitogens -- HGF showed liver regeneration in clinical trials for cirrhosis (Ishiki et al.). Relaxin-2 is an anti-fibrotic that inhibits collagen deposition -- relaxin showed anti-fibrotic efficacy in Phase 2 trials for scleroderma. MMP-8 activator breaks down existing collagen scar -- MMPs are the body's natural scar remodeling enzymes. Notch pathway modulator (DAPT) promotes cholangiocyte regeneration -- Notch signaling is essential for bile duct development. Decellularized liver ECM scaffold provides the structural template for organized tissue regrowth -- proven in rat liver regeneration studies (Uygun et al. 2010, Nature Medicine). Together: regenerate hepatocytes (HGF/EGF) + resolve fibrosis (relaxin/MMP-8) + repair bile ducts (DAPT/IL-6) + provide structural template (ECM scaffold) = liver architecture restoration. Proof level: HGF clinical trials; relaxin Phase 2; ECM scaffold preclinical.",
     },
 
     "ckd_regen": {
@@ -4769,7 +4960,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Tubular regen accelerator: Recombinant IGF-1 + EGF (CHO-expressed). 15ug per dose. Co-encapsulate with nephron progenitor factors in same kidney-targeted LNP.",
             "5. Schedule: Nephron LNP IV monthly + fibrosis LNP IV monthly + glomerular LNP IV monthly + tubular factors co-delivered with nephron LNP.",
         ],
-        "healing_proof": "SIX2/WT1/PAX2 are the master transcription factors defining nephron progenitor identity -- proven in kidney organoid studies (Takasato et al. 2015, Nature) that produced kidney organoids from iPSCs. Anti-TGF-beta antibody is in Phase 2 clinical trials for kidney fibrosis (Triferic, parsabiv). VEGF165 repairs glomerular filtration barrier -- VEGF is essential for glomerular development and podocyte function. IGF-1/EGF accelerate tubular epithelial regeneration -- IGF-1 showed kidney repair in animal models. Together: regenerate nephrons (SIX2/WT1/PAX2) + resolve fibrosis (anti-TGF-beta/MMP-9) + repair glomerulus (VEGF/podocin) + accelerate tubule regen (IGF-1/EGF) = kidney function restoration. Proof level: kidney organoids in human iPSC; anti-TGF-beta Phase 2; glomerular repair preclinical.",
+        "mechanistic_rationale": "SIX2/WT1/PAX2 are the master transcription factors defining nephron progenitor identity -- proven in kidney organoid studies (Takasato et al. 2015, Nature) that produced kidney organoids from iPSCs. Anti-TGF-beta antibody is in Phase 2 clinical trials for kidney fibrosis (Triferic, parsabiv). VEGF165 repairs glomerular filtration barrier -- VEGF is essential for glomerular development and podocyte function. IGF-1/EGF accelerate tubular epithelial regeneration -- IGF-1 showed kidney repair in animal models. Together: regenerate nephrons (SIX2/WT1/PAX2) + resolve fibrosis (anti-TGF-beta/MMP-9) + repair glomerulus (VEGF/podocin) + accelerate tubule regen (IGF-1/EGF) = kidney function restoration. Proof level: kidney organoids in human iPSC; anti-TGF-beta Phase 2; glomerular repair preclinical.",
     },
 
     "heart_failure_regen": {
@@ -4795,7 +4986,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Cardiac conduction repair: Connexin-43 upregulating factor (small molecule, medicinal chemistry). 15ug per dose. Encapsulate in cardiac-targeted LNP for gap junction restoration.",
             "5. Schedule: Cardiomyocyte LNP IV monthly + scar LNP IV monthly + angiogenesis LNP IV monthly + conduction LNP IV monthly. All via coronary artery catheter delivery for maximum cardiac concentration.",
         ],
-        "healing_proof": "GATA4/MEF2C/TBX5 are the proven master transcription factors for cardiomyocyte differentiation -- Ieda et al. 2010 (Cell) showed direct cardiac reprogramming of fibroblasts into cardiomyocytes using exactly these factors. MMP-1 + relaxin-2 remodel post-infarction scar tissue -- MMP-1 is the body's natural collagenase that degrades scar collagen; relaxin-2 showed anti-fibrotic efficacy in Phase 2. VEGF-A165/FGF-1 restore coronary microvascular perfusion -- VEGF gene therapy showed improved perfusion in clinical trials. Connexin-43 upregulation restores electrical coupling -- Cx43 is the primary cardiac gap junction protein, its downregulation causes arrhythmias. Together: replace cardiomyocytes (GATA4/MEF2C/TBX5) + remodel scar (MMP-1/relaxin) + restore perfusion (VEGF/FGF-1) + restore conduction (Cx-43) = cardiac function recovery. Proof level: cardiac reprogramming in mouse; VEGF in clinical trials; scar remodeling preclinical.",
+        "mechanistic_rationale": "GATA4/MEF2C/TBX5 are the proven master transcription factors for cardiomyocyte differentiation -- Ieda et al. 2010 (Cell) showed direct cardiac reprogramming of fibroblasts into cardiomyocytes using exactly these factors. MMP-1 + relaxin-2 remodel post-infarction scar tissue -- MMP-1 is the body's natural collagenase that degrades scar collagen; relaxin-2 showed anti-fibrotic efficacy in Phase 2. VEGF-A165/FGF-1 restore coronary microvascular perfusion -- VEGF gene therapy showed improved perfusion in clinical trials. Connexin-43 upregulation restores electrical coupling -- Cx43 is the primary cardiac gap junction protein, its downregulation causes arrhythmias. Together: replace cardiomyocytes (GATA4/MEF2C/TBX5) + remodel scar (MMP-1/relaxin) + restore perfusion (VEGF/FGF-1) + restore conduction (Cx-43) = cardiac function recovery. Proof level: cardiac reprogramming in mouse; VEGF in clinical trials; scar remodeling preclinical.",
     },
 
     "stroke_regen": {
@@ -4821,7 +5012,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Corticospinal tract repair: Recombinant Netrin-1 (E. coli) + anti-Nogo antibody (CHO-expressed). 20ug per dose. Co-encapsulate in spinal cord-targeted LNP (intrathecal delivery).",
             "5. Schedule: Neurogenesis LNP IV monthly + anti-scar LNP IV monthly + progenitor LNP IV monthly + tract repair LNP intrathecal monthly.",
         ],
-        "healing_proof": "BDNF/GDNF/noggin drive neurogenesis in peri-infarct cortex -- BDNF is proven to enhance neurogenesis and functional recovery in stroke animal models (Schabitz et al. 2007, Stroke). Chondroitinase ABC digests glial scar CSPGs -- proven in primate spinal cord injury to promote axonal regrowth. SOX2/Pax6/Olig2 guide transplanted stem cells to replace lost tissue -- neural stem cell transplantation showed functional improvement in stroke clinical trials (ReNeuron CTX, SanBio SB623). Netrin-1/anti-Nogo promotes axonal regrowth across lesion boundary -- anti-Nogo showed functional recovery in primate SCI. Together: drive neurogenesis (BDNF/GDNF) + remove scar barrier (chondroitinase) + replace tissue (SOX2/Pax6) + reconnect pathways (netrin/anti-Nogo) = CNS lesion repair. Proof level: stem cell therapy in clinical trials; chondroitinase Phase 1; BDNF preclinical.",
+        "mechanistic_rationale": "BDNF/GDNF/noggin drive neurogenesis in peri-infarct cortex -- BDNF is proven to enhance neurogenesis and functional recovery in stroke animal models (Schabitz et al. 2007, Stroke). Chondroitinase ABC digests glial scar CSPGs -- proven in primate spinal cord injury to promote axonal regrowth. SOX2/Pax6/Olig2 guide transplanted stem cells to replace lost tissue -- neural stem cell transplantation showed functional improvement in stroke clinical trials (ReNeuron CTX, SanBio SB623). Netrin-1/anti-Nogo promotes axonal regrowth across lesion boundary -- anti-Nogo showed functional recovery in primate SCI. Together: drive neurogenesis (BDNF/GDNF) + remove scar barrier (chondroitinase) + replace tissue (SOX2/Pax6) + reconnect pathways (netrin/anti-Nogo) = CNS lesion repair. Proof level: stem cell therapy in clinical trials; chondroitinase Phase 1; BDNF preclinical.",
     },
 
     "schizophrenia_rescue": {
@@ -4847,7 +5038,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Synaptic pruning reversal: Anti-C1q antibody (recombinant, CHO-expressed) + microglial modulator (minocycline-class, USP). 15ug antibody per dose. Load antibody into brain-targeted LNP; minocycline oral.",
             "5. Schedule: Interneuron LNP IV monthly + D-serine/sarcosine oral daily + aripiprazole oral daily + C1q LNP IV monthly.",
         ],
-        "healing_proof": "PV+ interneuron deficits are one of the most replicated findings in schizophrenia post-mortem brain studies -- restoring them addresses a core pathology. Lhx6/Dlx2 are the master TFs for PV interneuron development (proven in mouse). D-serine/sarcosine enhance NMDA receptor function -- D-serine showed improvement in Phase 2 schizophrenia trials (Kantrowitz et al. 2010). Aripiprazole is FDA-approved for schizophrenia (partial D2 agonist normalizes dopamine). Anti-C1q antibody halts excessive synaptic pruning -- C4 complement gene is the strongest genetic risk factor for schizophrenia (Sekar et al. 2016, Nature). Together: replace interneurons (Lhx6/Dlx2) + enhance NMDA (D-serine) + balance dopamine (aripiprazole) + halt pruning (anti-C1q) = cortical E/I balance restoration. Proof level: aripiprazole FDA-approved; D-serine Phase 2; C1q preclinical; interneuron replacement preclinical.",
+        "mechanistic_rationale": "PV+ interneuron deficits are one of the most replicated findings in schizophrenia post-mortem brain studies -- restoring them addresses a core pathology. Lhx6/Dlx2 are the master TFs for PV interneuron development (proven in mouse). D-serine/sarcosine enhance NMDA receptor function -- D-serine showed improvement in Phase 2 schizophrenia trials (Kantrowitz et al. 2010). Aripiprazole is FDA-approved for schizophrenia (partial D2 agonist normalizes dopamine). Anti-C1q antibody halts excessive synaptic pruning -- C4 complement gene is the strongest genetic risk factor for schizophrenia (Sekar et al. 2016, Nature). Together: replace interneurons (Lhx6/Dlx2) + enhance NMDA (D-serine) + balance dopamine (aripiprazole) + halt pruning (anti-C1q) = cortical E/I balance restoration. Proof level: aripiprazole FDA-approved; D-serine Phase 2; C1q preclinical; interneuron replacement preclinical.",
     },
 
     "bipolar_rescue": {
@@ -4873,7 +5064,7 @@ PERSONALIZED_TREATMENTS = {
             "4. BDNF circadian rescue: Recombinant BDNF (CHO-expressed) in pulsatile formulation. 15ug per dose. Load into brain-targeted LNP with sustained-release coating for 24hr BDNF pulse aligned to circadian rhythm.",
             "5. Schedule: Circadian LNP intranasal monthly + ion channel LNP IV monthly + lithium mimetic LNP IV monthly + BDNF LNP IV monthly (evening dosing for circadian alignment).",
         ],
-        "healing_proof": "Lithium's mood-stabilizing mechanism is well-established: IMPase inhibition + GSK-3beta inhibition -- lithium is FDA-approved and remains the gold standard for bipolar disorder. The lithium mimetic (IMPase inhibitor + GSK-3beta inhibitor) replicates this intracellular mechanism without lithium's toxicity. Circadian disruption is core to bipolar pathophysiology -- ramelteon (melatonin agonist) is FDA-approved for insomnia and showed mood-stabilizing signals. CK1delta modulators target the circadian clock gene CK1delta, whose variants (CSNK1D) are associated with bipolar. BDNF circadian rescue addresses the BDNF deficit seen in bipolar patients (post-mortem and serum studies). Together: stabilize circadian rhythm (ramelteon/CK1delta) + normalize excitability (ion channel modulator) + replicate lithium mechanism (IMPase/GSK-3beta) + restore BDNF rhythm = mood cycling prevention. Proof level: lithium FDA-approved; ramelteon FDA-approved; CK1delta preclinical.",
+        "mechanistic_rationale": "Lithium's mood-stabilizing mechanism is well-established: IMPase inhibition + GSK-3beta inhibition -- lithium is FDA-approved and remains the gold standard for bipolar disorder. The lithium mimetic (IMPase inhibitor + GSK-3beta inhibitor) replicates this intracellular mechanism without lithium's toxicity. Circadian disruption is core to bipolar pathophysiology -- ramelteon (melatonin agonist) is FDA-approved for insomnia and showed mood-stabilizing signals. CK1delta modulators target the circadian clock gene CK1delta, whose variants (CSNK1D) are associated with bipolar. BDNF circadian rescue addresses the BDNF deficit seen in bipolar patients (post-mortem and serum studies). Together: stabilize circadian rhythm (ramelteon/CK1delta) + normalize excitability (ion channel modulator) + replicate lithium mechanism (IMPase/GSK-3beta) + restore BDNF rhythm = mood cycling prevention. Proof level: lithium FDA-approved; ramelteon FDA-approved; CK1delta preclinical.",
     },
 
     "fibromyalgia_rescue": {
@@ -4899,7 +5090,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Mitochondrial rescue: CoQ10 (USP) + L-carnitine (USP) + D-ribose (USP) combo, 10mg total. Oral powder sachet. Separate from LNP.",
             "5. Schedule: Central sensitization LNP IV monthly + microglial LNP IV monthly + duloxetine oral daily + mitochondrial cocktail oral daily.",
         ],
-        "healing_proof": "Duloxetine (SNRI) is FDA-approved for fibromyalgia -- proven to reduce pain by restoring descending inhibitory pain pathways. NMDA receptor modulators (ketamine) reset central pain sensitization -- low-dose ketamine showed significant pain reduction in fibromyalgia clinical trials. Microglial activation is documented in fibromyalgia -- minocycline showed benefit in preliminary clinical studies. Mitochondrial dysfunction is found in fibromyalgia muscle biopsies -- CoQ10/L-carnitine/D-ribose showed energy improvement in clinical trials. Together: reset central sensitization (NMDA/T-channel blocker) + reduce neuroinflammation (minocycline) + restore descending inhibition (duloxetine) + restore energy (mitochondrial cocktail) = pain sensitization reset. Proof level: duloxetine FDA-approved; ketamine clinical trials; minocycline preliminary; mitochondrial clinical trials.",
+        "mechanistic_rationale": "Duloxetine (SNRI) is FDA-approved for fibromyalgia -- proven to reduce pain by restoring descending inhibitory pain pathways. NMDA receptor modulators (ketamine) reset central pain sensitization -- low-dose ketamine showed significant pain reduction in fibromyalgia clinical trials. Microglial activation is documented in fibromyalgia -- minocycline showed benefit in preliminary clinical studies. Mitochondrial dysfunction is found in fibromyalgia muscle biopsies -- CoQ10/L-carnitine/D-ribose showed energy improvement in clinical trials. Together: reset central sensitization (NMDA/T-channel blocker) + reduce neuroinflammation (minocycline) + restore descending inhibition (duloxetine) + restore energy (mitochondrial cocktail) = pain sensitization reset. Proof level: duloxetine FDA-approved; ketamine clinical trials; minocycline preliminary; mitochondrial clinical trials.",
     },
 
     "crps_rescue": {
@@ -4925,7 +5116,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Cortical reorganization factor: Recombinant BDNF (CHO-expressed) 10ug. Load into brain-targeted LNP (TfR-Fab-PEG). Administer in conjunction with mirror therapy rehabilitation program.",
             "5. Schedule: LDN oral daily + IL-10 LNP IV monthly + prazosin oral daily + nerve repair LNP IV monthly + BDNF LNP IV monthly (with mirror therapy sessions).",
         ],
-        "healing_proof": "Low-dose naltrexone (LDN) is in clinical trials for CRPS -- it modulates microglial activation and Toll-like receptor 4, with published case series showing pain reduction. Prazosin (alpha-1 blocker) breaks the sympathetic-maintained pain cycle -- sympathetic blocks are standard CRPS therapy. Anti-NGF antibody prevents peripheral sensitization while GDNF repairs damaged nerves -- anti-NGF (tanezumab) showed pain reduction in Phase 3 osteoarthritis trials. BDNF + mirror therapy promotes cortical reorganization -- mirror therapy is proven to reduce CRPS pain (Moseley 2004, Pain). Together: reset neuroimmune signaling (LDN/IL-10) + break sympathetic cycle (prazosin) + repair nerves (GDNF) + reorganize cortex (BDNF + mirror therapy) = pain circuit reset. Proof level: LDN clinical trials; prazosin standard off-label; mirror therapy proven; anti-NGF Phase 3.",
+        "mechanistic_rationale": "Low-dose naltrexone (LDN) is in clinical trials for CRPS -- it modulates microglial activation and Toll-like receptor 4, with published case series showing pain reduction. Prazosin (alpha-1 blocker) breaks the sympathetic-maintained pain cycle -- sympathetic blocks are standard CRPS therapy. Anti-NGF antibody prevents peripheral sensitization while GDNF repairs damaged nerves -- anti-NGF (tanezumab) showed pain reduction in Phase 3 osteoarthritis trials. BDNF + mirror therapy promotes cortical reorganization -- mirror therapy is proven to reduce CRPS pain (Moseley 2004, Pain). Together: reset neuroimmune signaling (LDN/IL-10) + break sympathetic cycle (prazosin) + repair nerves (GDNF) + reorganize cortex (BDNF + mirror therapy) = pain circuit reset. Proof level: LDN clinical trials; prazosin standard off-label; mirror therapy proven; anti-NGF Phase 3.",
     },
 
     "endometriosis_rescue": {
@@ -4951,7 +5142,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Adhesion resolver: Relaxin-2 (recombinant, CHO-expressed) + collagenase (pharmaceutical grade). 2mg per dose. Load into peritoneal-targeted LNP (intraperitoneal delivery for local adhesion resolution).",
             "5. Schedule: Apoptosis LNP IV monthly + estrogen modulator oral daily + anti-inflammatory LNP IV monthly + adhesion LNP intraperitoneal quarterly.",
         ],
-        "healing_proof": "BCL-2 inhibitor (navitoclax) selectively induces apoptosis in ectopic endometrial implants -- BCL-2 is overexpressed in endometriosis tissue (proven in patient biopsies); navitoclax is FDA-approved for oncology and repurposable. Aromatase inhibitors (letrozole) are used off-label for endometriosis -- they reduce local estrogen production driving ectopic growth. Anti-TNF/anti-IL-1beta resolve chronic pelvic inflammation -- anti-TNF (infliximab) showed benefit in endometriosis animal models. Relaxin-2 + collagenase resolve fibrotic adhesions -- relaxin showed anti-fibrotic efficacy in Phase 2. Together: kill ectopic tissue (BCL-2/TRAIL) + reduce estrogen drive (letrozole) + resolve inflammation (anti-TNF/IL-1beta) + dissolve adhesions (relaxin/collagenase) = ectopic tissue regression + adhesion resolution. Proof level: letrozole clinical use; BCL-2 inhibitors FDA-approved (oncology); anti-TNF preclinical.",
+        "mechanistic_rationale": "BCL-2 inhibitor (navitoclax) selectively induces apoptosis in ectopic endometrial implants -- BCL-2 is overexpressed in endometriosis tissue (proven in patient biopsies); navitoclax is FDA-approved for oncology and repurposable. Aromatase inhibitors (letrozole) are used off-label for endometriosis -- they reduce local estrogen production driving ectopic growth. Anti-TNF/anti-IL-1beta resolve chronic pelvic inflammation -- anti-TNF (infliximab) showed benefit in endometriosis animal models. Relaxin-2 + collagenase resolve fibrotic adhesions -- relaxin showed anti-fibrotic efficacy in Phase 2. Together: kill ectopic tissue (BCL-2/TRAIL) + reduce estrogen drive (letrozole) + resolve inflammation (anti-TNF/IL-1beta) + dissolve adhesions (relaxin/collagenase) = ectopic tissue regression + adhesion resolution. Proof level: letrozole clinical use; BCL-2 inhibitors FDA-approved (oncology); anti-TNF preclinical.",
     },
 
     "mecfs_rescue": {
@@ -4977,7 +5168,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Viral reservoir clearance: TLR-7 agonist (small molecule, medicinal chemistry) + broadly neutralizing antibody fragment (recombinant). 5mg per dose. Load into immune cell-targeted LNP (GalNAc-PEG) for reservoir flushing.",
             "5. Schedule: Mitochondrial LNP IV monthly + autonomic LNP IV monthly + microglial LNP IV monthly + LDN oral daily + viral clearance LNP IV quarterly.",
         ],
-        "healing_proof": "Mitochondrial dysfunction in ME/CFS is documented in muscle biopsies and exercise studies -- NAD+/CoQ10/PQQ/L-carnitine showed energy improvement in clinical trials. Ivabradine (HR modulator) is used clinically for POTS (postural tachycardia) which affects 80% of ME/CFS patients. LDN is in clinical trials for ME/CFS -- it reduces microglial priming via TLR-4 antagonism. EBV reactivation is a documented ME/CFS trigger -- TLR-7 agonists are in HIV cure trials and would flush EBV reservoirs by the same mechanism. Together: restore mitochondrial energy (NAD+/CoQ10/PQQ) + stabilize autonomic function (ivabradine) + reset microglia (LDN/minocycline) + clear viral triggers (TLR-7/bNAF) = multi-system energy restoration. Proof level: mitochondrial supplements clinical trials; ivabradine clinical use; LDN clinical trials; TLR-7 in HIV trials.",
+        "mechanistic_rationale": "Mitochondrial dysfunction in ME/CFS is documented in muscle biopsies and exercise studies -- NAD+/CoQ10/PQQ/L-carnitine showed energy improvement in clinical trials. Ivabradine (HR modulator) is used clinically for POTS (postural tachycardia) which affects 80% of ME/CFS patients. LDN is in clinical trials for ME/CFS -- it reduces microglial priming via TLR-4 antagonism. EBV reactivation is a documented ME/CFS trigger -- TLR-7 agonists are in HIV cure trials and would flush EBV reservoirs by the same mechanism. Together: restore mitochondrial energy (NAD+/CoQ10/PQQ) + stabilize autonomic function (ivabradine) + reset microglia (LDN/minocycline) + clear viral triggers (TLR-7/bNAF) = multi-system energy restoration. Proof level: mitochondrial supplements clinical trials; ivabradine clinical use; LDN clinical trials; TLR-7 in HIV trials.",
     },
 
     "alopecia_regen": {
@@ -5003,7 +5194,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Pigment restoration: Recombinant SCF (stem cell factor, E. coli) + endothelin-3 (synthetic peptide, Fmoc SPPS). 10ug per dose. Co-encapsulate with dermal papilla factors in same skin-targeted LNP.",
             "5. Schedule: Dermal papilla LNP intradermal monthly + JAK topical daily + anti-fibrosis LNP intradermal monthly + pigment LNP co-delivered with papilla LNP.",
         ],
-        "healing_proof": "Wnt10b/Noggin/FGF9 induce new hair follicle neogenesis from stem cells -- Wnt/beta-catenin signaling is the master pathway for hair follicle induction (proven in mouse skin). JAK inhibitor (ruxolitinib) showed dramatic hair regrowth in alopecia areata Phase 2 trials (Xeljanz, King et al. 2015, Nature Medicine) -- JAK-STAT pathway inhibition reawakens dormant follicle stem cells. Relaxin-2/MMP-1 break down scalp fibrosis that destroys follicle niche in scarring alopecia. SCF/endothelin-3 restore melanocyte function -- SCF (stem cell factor) is essential for melanocyte survival (proven in mouse). Together: induce new follicles (Wnt10b/Noggin/FGF9) + reawaken dormant stem cells (JAK inhibitor) + break fibrosis (relaxin/MMP-1) + restore pigment (SCF/endothelin-3) = hair follicle neogenesis + pigmentation. Proof level: JAK inhibitor Phase 2; Wnt neogenesis in mouse; SCF in mouse.",
+        "mechanistic_rationale": "Wnt10b/Noggin/FGF9 induce new hair follicle neogenesis from stem cells -- Wnt/beta-catenin signaling is the master pathway for hair follicle induction (proven in mouse skin). JAK inhibitor (ruxolitinib) showed dramatic hair regrowth in alopecia areata Phase 2 trials (Xeljanz, King et al. 2015, Nature Medicine) -- JAK-STAT pathway inhibition reawakens dormant follicle stem cells. Relaxin-2/MMP-1 break down scalp fibrosis that destroys follicle niche in scarring alopecia. SCF/endothelin-3 restore melanocyte function -- SCF (stem cell factor) is essential for melanocyte survival (proven in mouse). Together: induce new follicles (Wnt10b/Noggin/FGF9) + reawaken dormant stem cells (JAK inhibitor) + break fibrosis (relaxin/MMP-1) + restore pigment (SCF/endothelin-3) = hair follicle neogenesis + pigmentation. Proof level: JAK inhibitor Phase 2; Wnt neogenesis in mouse; SCF in mouse.",
     },
 
     "lymphedema_regen": {
@@ -5029,7 +5220,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Lymph node regen factors: Recombinant LT-beta + RANKL + CXCL13 (E. coli expressed). 15ug per dose. Load into lymph node-targeted LNP (anti-CD169 antibody-PEG for lymph node sinus targeting).",
             "5. Schedule: Lymphangiogenesis LNP IV monthly + scaffold implant surgical (quarterly assessment) + anti-fibrosis LNP IV monthly + lymph node LNP IV monthly.",
         ],
-        "healing_proof": "VEGF-C/VEGF-D are the specific lymphangiogenic growth factors -- VEGF-C gene therapy showed lymphatic vessel regeneration in clinical trials for lymphedema (Karkkainen et al.). ANG-2 supports lymphatic vessel maturation. Hyaluronic acid scaffold guides lymphatic regrowth along damaged pathways -- scaffold-guided regeneration is proven in cardiovascular tissue engineering. Anti-TGF-beta breaks down fibrotic tissue replacing damaged lymphatics -- anti-TGF-beta is in Phase 2 for fibrotic diseases. LT-beta/RANKL/CXCL13 regenerate lymph node architecture -- these are the cytokines that drive lymph node organogenesis during development. Together: grow new lymphatic vessels (VEGF-C/D) + guide regrowth (scaffold) + break fibrosis (anti-TGF-beta) + regenerate lymph nodes (LT-beta/RANKL) = lymphatic system restoration. Proof level: VEGF-C clinical trials; scaffold preclinical; anti-TGF-beta Phase 2.",
+        "mechanistic_rationale": "VEGF-C/VEGF-D are the specific lymphangiogenic growth factors -- VEGF-C gene therapy showed lymphatic vessel regeneration in clinical trials for lymphedema (Karkkainen et al.). ANG-2 supports lymphatic vessel maturation. Hyaluronic acid scaffold guides lymphatic regrowth along damaged pathways -- scaffold-guided regeneration is proven in cardiovascular tissue engineering. Anti-TGF-beta breaks down fibrotic tissue replacing damaged lymphatics -- anti-TGF-beta is in Phase 2 for fibrotic diseases. LT-beta/RANKL/CXCL13 regenerate lymph node architecture -- these are the cytokines that drive lymph node organogenesis during development. Together: grow new lymphatic vessels (VEGF-C/D) + guide regrowth (scaffold) + break fibrosis (anti-TGF-beta) + regenerate lymph nodes (LT-beta/RANKL) = lymphatic system restoration. Proof level: VEGF-C clinical trials; scaffold preclinical; anti-TGF-beta Phase 2.",
     },
 
     "infectious_rescue": {
@@ -5059,7 +5250,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Neuro residual repair: Recombinant BDNF + remyelination cocktail (clemastine + benztropine, USP). 25ug BDNF per dose. Load into brain-targeted LNP (TfR-Fab-PEG) for neurological repair post-clearance.",
             "5. Schedule: Antiviral LNP IV monthly + oral antibiotics daily (3-month pulse) + reservoir flush LNP IV quarterly + neuro repair LNP IV monthly.",
         ],
-        "healing_proof": "Remdesivir (FDA-approved for COVID-19) + favipiravir (approved in Japan for influenza) provide broad-spectrum antiviral coverage for persistent RNA viruses. Hydroxychloroquine is FDA-approved for Q fever (Coxiella) -- it alkalinizes intracellular phagolysosomes where intracellular bacteria reside. TLR-7 agonists are in HIV cure clinical trials (vesatolimod, Gilead) -- they activate latent viral reservoirs for clearance by immune system. BDNF + remyelination cocktail repair residual neurological damage -- BDNF is proven to enhance neurogenesis in animal models. Together: suppress viral replication (remdesivir/favipiravir) + clear intracellular bacteria (HCQ/azithromycin) + flush viral reservoirs (TLR-7/bNAF) + repair neurological damage (BDNF/remyelination) = pathogen eradication + residual repair. Proof level: remdesivir FDA-approved; HCQ standard for Q fever; TLR-7 in HIV trials; BDNF preclinical.",
+        "mechanistic_rationale": "Remdesivir (FDA-approved for COVID-19) + favipiravir (approved in Japan for influenza) provide broad-spectrum antiviral coverage for persistent RNA viruses. Hydroxychloroquine is FDA-approved for Q fever (Coxiella) -- it alkalinizes intracellular phagolysosomes where intracellular bacteria reside. TLR-7 agonists are in HIV cure clinical trials (vesatolimod, Gilead) -- they activate latent viral reservoirs for clearance by immune system. BDNF + remyelination cocktail repair residual neurological damage -- BDNF is proven to enhance neurogenesis in animal models. Together: suppress viral replication (remdesivir/favipiravir) + clear intracellular bacteria (HCQ/azithromycin) + flush viral reservoirs (TLR-7/bNAF) + repair neurological damage (BDNF/remyelination) = pathogen eradication + residual repair. Proof level: remdesivir FDA-approved; HCQ standard for Q fever; TLR-7 in HIV trials; BDNF preclinical.",
     },
 
     "infectious_rescue_gap": {
@@ -5086,7 +5277,7 @@ PERSONALIZED_TREATMENTS = {
             "4. Basal ganglia neuroprotectant: Dopamine neuron trophic factor (recombinant GDNF, CHO-expressed) + mitochondrial protectant (MitoQ, USP). 25ug GDNF per dose. Load into basal ganglia-targeted LNP (TfR-Fab-PEG + stereotactic intracranial delivery).",
             "5. Schedule: Oral triple antibiotic daily (18 months) + measles antiviral LNP intrathecal monthly + GCDH LNP IV monthly + neuroprotectant LNP intracranial quarterly.",
         ],
-        "healing_proof": "Doxycycline + hydroxychloroquine + rifamycin triple therapy is the standard of care for chronic Q fever (18+ months, proven in clinical guidelines -- Raoult et al.). Favipiravir + ribavirin target persistent measles virus in SSPE -- favipiravir showed anti-measles activity in vitro and ribavirin is used clinically for paramyxovirus infections. GCDH gene therapy delivers a functional GCDH copy for glutaric aciduria type 1 -- same gene-replacement logic as FDA-approved Zolgensma. GDNF + MitoQ protect basal ganglia dopamine neurons from further injury -- GDNF showed neuroprotection in Parkinson's clinical trials. Together: eradicate persistent bacteria (triple antibiotic) + suppress CNS measles (favipiravir/ribavirin) + correct metabolic defect (GCDH gene therapy) + protect neurons (GDNF/MitoQ) = pathogen eradication + metabolic correction + neuroprotection. Proof level: triple antibiotic standard of care; favipiravir in vitro; GCDH preclinical; GDNF clinical trials.",
+        "mechanistic_rationale": "Doxycycline + hydroxychloroquine + rifamycin triple therapy is the standard of care for chronic Q fever (18+ months, proven in clinical guidelines -- Raoult et al.). Favipiravir + ribavirin target persistent measles virus in SSPE -- favipiravir showed anti-measles activity in vitro and ribavirin is used clinically for paramyxovirus infections. GCDH gene therapy delivers a functional GCDH copy for glutaric aciduria type 1 -- same gene-replacement logic as FDA-approved Zolgensma. GDNF + MitoQ protect basal ganglia dopamine neurons from further injury -- GDNF showed neuroprotection in Parkinson's clinical trials. Together: eradicate persistent bacteria (triple antibiotic) + suppress CNS measles (favipiravir/ribavirin) + correct metabolic defect (GCDH gene therapy) + protect neurons (GDNF/MitoQ) = pathogen eradication + metabolic correction + neuroprotection. Proof level: triple antibiotic standard of care; favipiravir in vitro; GCDH preclinical; GDNF clinical trials.",
     },
 
 
@@ -5173,6 +5364,10 @@ _GAP_NOTE_PHRASES = (
     "no credible mechanism", "no cure path", "beyond any", "cannot remove",
     "cannot correct", "cannot regenerate", "no established root-cause",
     "no established", "outpaces any", "self-templating", "unaddressable",
+    "self-templates faster", "no regenerative mechanism reconnects",
+    "continually driving fibrosis against any regeneration",
+    "can't reverse formed", "cannot reverse formed", "can't reconstruct absent",
+    "no direct correction pathway exists",
 )
 
 # Phrases indicating only part of the pathology is addressed, or the enabling
@@ -5191,6 +5386,40 @@ _PARTIAL_NOTE_PHRASES = (
     "highly experimental", "most speculative", "least proven",
     "not yet a proven cure", "reservoir clearance unproven",
     "limits full reversal", "often leave irreversible",
+    # Honest partial-pathology language the resolver previously missed. These
+    # phrases mean the note itself admits that established damage, a subtype,
+    # or a central part of the disease is not reversed even if another part is.
+    "only modest", "only partly", "partly respond", "partly reversible",
+    "may persist", "persists", "not easily reversed", "largely fixed",
+    "hard to reverse", "less reversible", "less well addressed",
+    "less addressable", "unaddressed", "no direct correction",
+    "no clear root-cause", "root cause unresolved", "can't undo",
+    "unfixable", "can't fix", "does not regenerate", "minimal capacity",
+    "limited endogenous", "structural barrier", "need surgical removal",
+    "severity-dependent", "limits reversal", "limit uniform fix",
+    "select genes", "select monogenic", "subtype-specific",
+    "poorly understood", "unclear", "heterogeneous",
+    "residual damage", "residual brain injury", "residual impact",
+    "incomplete", "may retain", "are the exception",
+    "lacks an identified gene target", "not addressed", "is permanent",
+    "need structural repair", "often permanent", "only the immune component",
+    "impedes functional recovery", "only slow", "only the endocrine component",
+    "progression persist", "relapse after therapy", "only part", "may partly",
+    "patient-derived neurons",
+    "less gene-correctable", "harder to gene-correct", "harder to fix",
+    "technically harder", "real-world limited", "pre/early-symptomatic",
+    "without a single clear autoantigen", "less precisely targeted",
+    "less applicable", "lack of a single defined autoantigen",
+    "limits tolerance-reset precision", "needs separate clone clearance",
+    "need clone-clearing", "meaningful subset", "stabilizes disease",
+    "not 100%", "harder subset", "adjunct", "less well-matched",
+    "limited adjunct", "limited to children", "likely don't reverse",
+    "poorly reversible", "remain structural", "systemic gene targeting difficult",
+    "genuine safety concern", "controls remodeling", "doesn't cleanly cover",
+    "kept below healed",
+    "early-stage", "early trials", "early human trials", "investigational",
+    "experimental", "animal model", "mouse", "may help", "may lower",
+    "may slow", "could halt", "plausibly extends",
     # Hard hedges: the step has never been performed in a human at all.
     "never been performed", "has not been done", "no precedent",
     "animal models only", "preclinical only", "not been achieved",
@@ -5222,9 +5451,14 @@ _SOFT_HEDGE_PHRASES = (
 # different outcome.
 #
 # So a condition earns precedent relief only by setting "precedent": "clinical",
-# which asserts something specific and checkable: an approved therapy achieves
-# THIS entry's claimed endpoint in humans today. It relieves soft hedges only --
-# never a GAP phrase and never a hard hedge.
+# which asserts something specific and checkable: an approved/standard therapy,
+# accepted definitive procedure, or the typical natural history of the condition
+# reliably achieves THIS entry's claimed endpoint in the population described,
+# without relying on ChiefJuice. Isolated experimental successes, prevention of
+# a disease rather than treatment of it, symptom suppression that requires
+# indefinite therapy, and partial responses in small unconfirmed trials do not
+# qualify. The flag relieves soft hedges only -- never a GAP phrase and never a
+# hard hedge.
 _PRECEDENT_CLINICAL = "clinical"
 
 # Phrases indicating substantial control but uncertain full reversal.
@@ -5259,18 +5493,19 @@ def _derive_coverage(note: str, mechanisms: list) -> tuple:
     This is a deliberately different question from _derive_tier(), and separating
     them fixes a real conflation. A single tier was answering two things at once:
 
-        1. Does ChiefJuice have a mechanism aimed at this?   -> coverage
-        2. Has that mechanism been proven in a human?        -> tier
+        1. Does ChiefJuice have a mechanism aimed at this?       -> coverage
+        2. Does the note claim a complete reversal path without
+           contradicting itself?                                  -> internal tier
 
-    Every one of the conditions short of HEALED has mechanisms assigned; they are
-    held back by evidence maturity, not by the formulation lacking a route. Under
-    one combined tier that fact was invisible, and it is the single most useful
-    thing to know about the formulation's completeness.
+    The internal tier is a conservative hypothesis/completeness rubric, not proof
+    of human efficacy. Real-world evidence is represented separately by the
+    explicit per-condition "precedent": "clinical" flag and the
+    clinical_precedent count returned by get_healing_progress(). Even a HEALED
+    tier must therefore be read as "the model has a complete hypothetical route",
+    never as "this is clinically proven".
 
     COVERAGE IS NOT A CLAIM OF EFFICACY. It says a mechanism exists and targets
-    the root cause. It says nothing about whether it works -- that is the tier's
-    job, and the tier is the number to quote when asking whether this would help
-    a real person.
+    the root cause. It says nothing about whether it works.
     """
     low = (note or "").lower()
     if not mechanisms:
@@ -5388,8 +5623,8 @@ def _derive_tier(note: str, mechanisms: list, precedent: str = "") -> tuple:
         if phrase in low:
             return "MANAGED", phrase
     if has_clinical:
-        return "HEALED", "approved therapy achieves this endpoint in humans"
-    return "HEALED", "note describes root-cause reversal with no stated caveat"
+        return "HEALED", "standard care or typical natural history achieves this endpoint"
+    return "HEALED", "internal model route has no stated caveat (not clinical proof)"
 
 
 for _cat in DISEASE_COVERAGE.values():
@@ -5435,19 +5670,21 @@ assert len(_names) == len(set(_names)), (
 
 # "precedent": "clinical" relieves soft hedges, so it is the one remaining way to
 # raise the healed count by editing data rather than biology. It is meant to be a
-# deliberate, individually justified claim -- each of the entries carrying it names
-# a specific approval or documented cure achieving that entry's own endpoint.
-# Bulk-applying it would inflate HEALED by roughly a dozen, so the expected count
+# deliberate, individually justified claim -- each entry carrying it must identify
+# a standard therapy/procedure or typical natural-history resolution that reliably
+# achieves that entry's own endpoint. Exceptional one-off cures and investigational
+# agents do not count. Bulk-applying it would inflate HEALED, so the expected count
 # is written down here and a mismatch fails the import. Raising this number is
 # fine; doing it without adding the corresponding justification is not.
-_CLINICAL_PRECEDENT_EXPECTED = 79
+_CLINICAL_PRECEDENT_EXPECTED = 37
 _clinical = [d["name"] for c in DISEASE_COVERAGE.values() for d in c["diseases"]
              if str(d.get("precedent", "")).strip().lower() == _PRECEDENT_CLINICAL]
 assert len(_clinical) == _CLINICAL_PRECEDENT_EXPECTED, (
     f"{len(_clinical)} conditions claim clinical precedent but "
     f"_CLINICAL_PRECEDENT_EXPECTED is {_CLINICAL_PRECEDENT_EXPECTED}. Every such claim "
-    f"needs a named approval or documented cure for that condition's own endpoint -- "
-    f"update the constant deliberately, with justification, or remove the flag."
+    f"needs standard care, an accepted definitive procedure, or typical natural-history "
+    f"resolution for that condition's own endpoint -- update the constant deliberately, "
+    f"with justification, or remove the flag."
 )
 
 
@@ -5568,9 +5805,13 @@ BIO = {
     "telomerase_telomere_gain_bp": 10,  # net gain per division with telomerase active (modeled)
 
     # --- DNA damage ---
-    "dna_lesions_per_cell_per_day": 10000,  # endogenous + exogenous DNA damage events
-    "dna_repair_efficiency_baseline": 0.997, # 99.7% of lesions repaired
-    "dna_repair_efficiency_boosted": 0.9991, # with ChiefJuice DNA repair enhancers
+    "dna_lesions_per_cell_per_day": 10000,  # conservative lower-bound production per cell (published order-of-magnitude range ~1e4-1e5/day)
+    # Effective first-order monthly removal fractions for the slow/persistent
+    # lesion pool. These are model parameters, not direct human measurements:
+    # most small lesions are repaired in minutes-hours, while the residual pool
+    # relevant to ageing turns over much more slowly and is poorly quantified.
+    "dna_repair_efficiency_baseline": 0.997,
+    "dna_repair_efficiency_boosted": 0.9991,
     "mutation_rate_per_division_baseline": 1.0e-7,  # per base per division
     "mutation_rate_per_division_boosted": 3.0e-8,   # with ChiefJuice
 
@@ -5949,10 +6190,6 @@ BIO = {
     "necroptosis_rate_per_year_pct": 0.5,
     "necroptosis_at_60_pct": 17.5,
 
-    # --- Enhanced reprogramming (AdipoStem Pro) ---
-    "enhanced_conversion_efficiency_pct": 75.0,
-    "anti_reversion_stability_pct": 95.0,
-
     # --- Cumulative stacking ---
     "stacking_global_multiplier": 1.2,
 
@@ -6056,7 +6293,12 @@ BIO = {
     "bmi_obese_threshold": 30.0,
 
     # --- Cell biology (detailed) ---
-    "total_cells_in_body": 3.7e13,                # ~37 trillion cells (Bianconi 2013)
+    "total_cells_in_body": 3.7e13,                # ~37 trillion total cells, dominated by enucleated RBCs/platelets (Bianconi 2013; Hatton 2023)
+    # Senescent-cell burden is defined over NUCLEATED cells only. Red blood
+    # cells and platelets cannot enter p16/p21 cellular senescence in the
+    # sense modeled here. Published censuses put nucleated cells roughly in
+    # the 3-7e12 range; use the conservative Sender/Bianconi-order low end.
+    "nucleated_cells_reference": 3.0e12,          # approximate reference census for percent-burden conversions (order-of-magnitude)
     "total_cell_divisions_per_day": 1.0e12,       # ~1 trillion divisions/day
     "cell_volume_typical_pL": 3.0,                # ~3 pL per cell (varies by type)
     "cell_diameter_um_typical": 15.0,             # ~15 um average
@@ -6207,10 +6449,8 @@ BIO = {
     "beta_cell_count_adult": 1.0e9,                  # ~1 billion beta cells
     "beta_cell_mass_grams": 1.5,                     # ~1.5g beta cell mass
     "beta_cell_loss_per_year_t1d_pct": 5.0,          # T1D: ~5% loss per year pre-diagnosis
-    "insulin_sensitivity_young_pct": 100.0,           # reference
     "insulin_resistance_onset_age": 40.0,            # insulin resistance begins ~40
     "muscle_fiber_count_adult": 6.0e11,               # ~600 billion muscle fibers
-    "muscle_mass_decline_per_year_pct": 1.0,          # ~1% per year (sarcopenia)
     "muscle_strength_decline_per_year_pct": 1.5,      # ~1.5% per year
     "sarcopenia_threshold_pct": 60.0,                 # below 60% of young mass
     "bone_density_peak_age": 30.0,                    # peak BMD at ~30
@@ -6235,8 +6475,7 @@ BIO = {
     "lnp_circulation_half_life_hr": 18.0,             # LNP t1/2 in blood
     "lnp_liver_uptake_pct_iv": 80.0,                 # ~80% of IV LNP goes to liver
     "lnp_liver_uptake_pct_sc": 20.0,                  # ~20% of SC LNP goes to liver
-    "lnp_spleen_uptake_pct": 5.0,                     # ~5% to spleen
-    "lnp_adipose_uptake_pct_sc": 40.0,                # ~40% of SC LNP to adipose (modeled)
+    "lnp_spleen_uptake_pct": 5.0,                     # illustrative only; not used as a separate engine input
     "sarna_expression_duration_days": 7.0,            # saRNA expression window
     "mrna_expression_duration_days": 3.0,             # standard mRNA expression window
     "protein_synthesis_delay_hr": 2.0,                # ~2hr from mRNA to protein
@@ -6414,6 +6653,18 @@ BIO = {
     "epigenetic_clock_cpg_sites_dunedinpace": 173,     # 173 CpG sites
 }
 
+
+def active_net_conversion_efficiency_pct() -> float:
+    """Return the conversion efficiency used by the simulation engine.
+
+    CHIEF_JUICE stores the nominal recipe/scenario value for display, but the
+    engine, Monte Carlo priors, and --conversion-efficiency-pct premise-failure
+    override all use this BIO value. UI and reports should call this helper so
+    a premise-sensitivity run cannot silently display the optimistic default.
+    """
+    return BIO["net_conversion_efficiency_pct"]
+
+
 # ===========================================================================
 # SECTION 3 -- DATA STRUCTURES (body state, simulation state)
 # ===========================================================================
@@ -6428,7 +6679,11 @@ class BodyState:
 
     # Aging biomarkers
     telomere_length_bp: float = 5000.0   # average telomere length
-    dna_damage_lesions: float = 5.0e6    # total unrepaired DNA lesions
+    # Coarse PERSISTENT unrepaired-lesion burden per representative cell.
+    # Human steady-state measurements span orders of magnitude and are lesion-
+    # and assay-specific, so this is an order-of-magnitude state variable
+    # (grade C/D), not a body-wide count or a precise clinical measurement.
+    dna_damage_lesions: float = 5.0e6
     senescent_burden_pct: float = 15.0   # % of cells that are senescent
     mitochondrial_function_pct: float = 52.0
     stem_cell_pool_pct: float = 30.0     # % of youthful stem cell pool
@@ -6452,11 +6707,25 @@ class BodyState:
     # ChiefJuice state
     doses_administered: int = 0
     months_on_chief_juice: int = 0
-    fat_mobilized_kg: float = 0.0
+    fat_mobilized_kg: float = 0.0        # raw fat drawn for stem-cell conversion
+    regen_biomass_draw_kg: float = 0.0   # raw fat drawn for structural tissue synthesis
+    regen_tissue_built_kg: float = 0.0   # finished structural tissue mass
+    dietary_fat_input_kg: float = 0.0    # compensatory dietary fat replacement
+    support_fat_input_kg: float = 0.0    # hypercaloric/anabolic support input
+    baseline_fat_input_kg: float = 0.0   # ordinary age-related dietary fat gain
+    metabolic_mass_loss_kg: float = 0.0  # mass oxidized/excreted or otherwise not retained
     stem_cells_generated: float = 0.0    # total stem cells created from fat
-    senescent_cells_cleared: float = 0.0
+    senescent_cells_cleared: float = 0.0 # approximate nucleated-cell count
+    senescent_cells_formed: float = 0.0  # approximate nucleated-cell count
+    senescent_cells_cleared_natural: float = 0.0     # endogenous immune clearance
+    senescent_cells_cleared_therapeutic: float = 0.0 # governor-scaled senolytic clearance
+    # Signed residual imposed by the biological-age controller. This is not a
+    # biological flow; exposing it keeps cell accounting conservative instead
+    # of hiding controller interpolation inside the senolytic clearance total.
+    senescent_cells_governor_adjusted: float = 0.0
     telomere_restored_bp: float = 0.0
-    dna_lesions_repaired: float = 0.0
+    dna_lesions_repaired: float = 0.0    # per-representative-cell repaired-lesion count
+    dna_lesions_produced: float = 0.0    # per-representative-cell new-lesion count
 
     # Cancer risk & OncoSafe state
     cancer_risk_pct: float = 5.0         # annual cancer risk percentage
@@ -6846,7 +7115,7 @@ class BodyState:
 # detected malignancy carries mortality hazard, cured patients carry none).
 def _disease_hazard_channels(state: "BodyState") -> list:
     out = []
-    for field, direction, danger, label in (
+    for attr, direction, danger, label in (
         ("senescent_burden_pct", 1, BIO["senescent_burden_lethal_pct"],
          "Senescent cell overload"),
         ("inflammation_level", 1, BIO["inflammation_lethal"],
@@ -6866,7 +7135,7 @@ def _disease_hazard_channels(state: "BodyState") -> list:
         ("ros_level_pct", 1, 100.0 + BIO["oxidative_damage_lethal_pct"],
          "Oxidative stress catastrophe"),
     ):
-        level = getattr(state, field)
+        level = getattr(state, attr)
         sev = (level - danger) / danger if direction > 0 else (danger - level) / danger
         if sev > 0.0:
             out.append((label, sev))
@@ -6918,6 +7187,9 @@ class SimulationResult:
     organ_average: List[float] = field(default_factory=list)
     immune_function: List[float] = field(default_factory=list)
     body_fat_pct: List[float] = field(default_factory=list)
+    body_weight_kg: List[float] = field(default_factory=list)
+    dna_damage: List[float] = field(default_factory=list)
+    dna_repaired_cumulative: List[float] = field(default_factory=list)
     doses: List[int] = field(default_factory=list)
     alive: List[bool] = field(default_factory=list)
 
@@ -6963,6 +7235,12 @@ class SimulationResult:
     total_stem_cells: float = 0.0
     total_senescent_cleared: float = 0.0
     total_fat_used_kg: float = 0.0
+    total_regen_biomass_draw_kg: float = 0.0
+    total_regen_tissue_built_kg: float = 0.0
+    total_dietary_fat_input_kg: float = 0.0
+    total_support_fat_input_kg: float = 0.0
+    total_baseline_fat_input_kg: float = 0.0
+    total_metabolic_mass_loss_kg: float = 0.0
     peak_biological_age: float = 0.0
     lowest_biological_age: float = 999.0
     years_gained: float = 0.0
@@ -7018,20 +7296,55 @@ def telomere_dynamics(current_bp: float, age_years: float, divisions: int,
     return max(new_bp, 0.0), divisions
 
 
-def dna_damage_model(current_lesions: float, repair_boosted: bool) -> float:
-    """Model DNA damage accumulation and repair over one month.
-    Returns new total unrepaired lesions."""
-    daily_lesions = BIO["dna_lesions_per_cell_per_day"] * 1.0e9  # body-wide
-    monthly_new = daily_lesions * 30.0
-    repair_eff = BIO["dna_repair_efficiency_boosted"] if repair_boosted else BIO["dna_repair_efficiency_baseline"]
-    monthly_repaired = (current_lesions + monthly_new) * repair_eff
-    return max(current_lesions + monthly_new - monthly_repaired, 0.0)
+def dna_damage_model(current_lesions: float, repair_boosted: bool) -> Tuple[float, float, float]:
+    """Model persistent DNA damage in one representative cell for one month.
+
+    Returns ``(new_unrepaired_lesions, lesions_repaired, new_lesions_produced)``.
+
+    The published ~1e4-1e5 lesions/cell/day figure is a PRODUCTION rate, not a
+    body-wide inventory. An earlier version multiplied it by 1e9 and treated the
+    result as total bodily damage, which was both dimensionally wrong and
+    produced absurd inventories. Here the state is a coarse persistent-lesion
+    burden per representative cell. Production is constant over the month and
+    removal is first-order; if ``repair_eff`` is the fraction that would be
+    removed in a month with no new production, the exact stepping solution is
+
+        U(t+dt) = Ueq + (U(t) - Ueq) exp(-k dt)
+
+    with ``k = -ln(1 - repair_eff)`` and ``Ueq = production/k``. This avoids the
+    batching artifact of applying one large repair event at month end. The
+    steady state is still a model assumption, not a measured human constant.
+    """
+    monthly_new = BIO["dna_lesions_per_cell_per_day"] * 30.0
+    repair_eff = (BIO["dna_repair_efficiency_boosted"] if repair_boosted
+                  else BIO["dna_repair_efficiency_baseline"])
+    repair_eff = clamp(repair_eff, 0.0, 0.999999)
+    if repair_eff <= 0.0:
+        new_lesions = current_lesions + monthly_new
+        repaired = 0.0
+    else:
+        k = -math.log1p(-repair_eff)
+        equilibrium = monthly_new / k
+        new_lesions = equilibrium + (current_lesions - equilibrium) * math.exp(-k)
+        # Count conservation within the per-cell compartment:
+        # initial + produced = final + repaired.
+        repaired = max(0.0, current_lesions + monthly_new - new_lesions)
+    return max(new_lesions, 0.0), repaired, monthly_new
 
 
 def senescence_model(current_pct: float, telomere_bp: float, inflammation: float,
-                     senolytic_dose: bool, immune_function: float = 35.0) -> float:
-    """Model senescent cell dynamics over one month.
-    Returns new senescent burden percentage."""
+                     senolytic_dose: bool, immune_function: float = 35.0) -> Tuple[float, float, float, float, float]:
+    """Model senescent-cell dynamics over one month.
+
+    Returns ``(new_burden_pct, cleared_pct_points, formed_pct_points,
+    natural_clearance_pts, therapeutic_clearance_pts)``. The burden is a
+    percentage of the body's reference nucleated-cell census, not of total
+    cells (which are dominated by enucleated erythrocytes/platelets). Keeping
+    natural and therapeutic clearance separate is essential because the
+    biological-age governor can titrate treatment intensity downstream; it
+    must not be allowed to erase endogenous formation or disguise immune
+    clearance as a free controller flux.
+    """
     # New senescent cells from aging + inflammation
     monthly_new = BIO["senescent_cell_accumulation_pct_per_year"] / 12.0
     inflammation_factor = inflammation / BIO["inflammation_baseline_young"]
@@ -7042,21 +7355,37 @@ def senescence_model(current_pct: float, telomere_bp: float, inflammation: float
         telomere_factor = 1.0 + 2.0 * (1.0 - telomere_bp / (BIO["critical_telomere_bp"] * 1.5))
         monthly_new *= telomere_factor
 
-    # Senolytic clearance
-    if senolytic_dose:
-        clearance = current_pct * (BIO["senescent_burden_lethal_pct"] / 100.0) * 0.95
-        # Clear 95% of senescent cells above a threshold
-        clearance = current_pct * 0.45  # 45% clearance per dose
-    else:
-        # Natural clearance is immune surveillance, and immunosenescence is
-        # precisely why burden ACCUMULATES with age: a fixed 2%/month
-        # fractional clearance equilibrates near ~4% and made burden DECLINE
-        # with age -- backwards. Clearance now scales with immune function,
-        # so it collapses as immunity does.
-        clearance = current_pct * 0.02 * (immune_function / 35.0)
+    # Natural clearance is immune surveillance, and immunosenescence is
+    # precisely why burden ACCUMULATES with age: a fixed 2%/month fractional
+    # clearance equilibrates near ~4% and made burden DECLINE with age --
+    # backwards. Clearance scales with immune function, so it collapses as
+    # immunity does.
+    natural_clearance = current_pct * 0.02 * (immune_function / 35.0)
 
-    new_pct = current_pct + monthly_new - clearance
-    return clamp(new_pct, 0.0, 100.0)
+    # Senolytic clearance. 50% per quarterly pulse is a modeled upper-bound
+    # scenario (grade C-D); it is not a validated human whole-body clearance
+    # rate. It is treated as TOTAL clearance in an active pulse month, so the
+    # therapeutic increment is the part above endogenous immune clearance.
+    if senolytic_dose:
+        nominal_total_clearance = current_pct * (
+            CHIEF_JUICE["senolytics"]["clearance_efficiency_pct"] / 100.0)
+    else:
+        nominal_total_clearance = natural_clearance
+
+    new_pct = clamp(current_pct + monthly_new - nominal_total_clearance, 0.0, 100.0)
+    # If the lower bound binds, some nominal clearance did not exist to be
+    # cleared. Report actual flows rather than unconstrained demand. Natural
+    # clearance is preserved first; the impossible excess is removed from the
+    # therapeutic increment.
+    actual_total_clearance = max(0.0, current_pct + monthly_new - new_pct)
+    actual_natural_clearance = min(natural_clearance, actual_total_clearance)
+    if senolytic_dose:
+        actual_therapeutic_clearance = max(0.0, actual_total_clearance - actual_natural_clearance)
+    else:
+        actual_therapeutic_clearance = 0.0
+        actual_natural_clearance = actual_total_clearance
+    return (new_pct, actual_total_clearance, monthly_new,
+            actual_natural_clearance, actual_therapeutic_clearance)
 
 
 def mitochondrial_model(current_pct: float, rejuvenation_active: bool) -> float:
@@ -7240,51 +7569,107 @@ def epigenetic_age_model(current_epigenetic: float, chronological: float,
     return max(new_age, BIO["min_biological_age_floor"])
 
 
+@dataclass(frozen=True)
+class FatMassFlow:
+    """One month of explicit fat/whole-body mass flows, all in kilograms."""
+    new_fat_pct: float
+    new_weight_kg: float
+    conversion_draw_kg: float
+    biomass_draw_kg: float
+    tissue_mass_built_kg: float
+    dietary_replacement_kg: float
+    support_input_kg: float
+    baseline_input_kg: float
+    metabolic_mass_loss_kg: float
+
+
 def fat_dynamics(current_fat_pct: float, weight_kg: float,
                  chief_juice_active: bool,
                  fat_consumed_kg: float = 0.0,
-                 biomass_consumed_kg: float = 0.0,
+                 tissue_mass_built_kg: float = 0.0,
                  hypercaloric_support: bool = False,
-                 anabolic_support: bool = False) -> Tuple[float, float]:
-    """Model body fat changes. Returns (new_fat_pct, fat_mobilized_kg).
+                 anabolic_support: bool = False) -> FatMassFlow:
+    """Model body-fat and body-weight changes with an explicit mass ledger.
 
-    `fat_consumed_kg` is the mass actually drawn by stem_cell_pool_model this
-    month. This function no longer computes its own independent mobilization
-    figure: the two calculations used to disagree and never exchanged a value,
-    so fat spent on cells was never debited from the body. The old version also
-    floored body fat at 5% AFTER subtracting, which meant fat was created from
-    nothing every month once the floor was reached -- reporting 54 kg
-    "converted" from a body that only ever held 17.5 kg.
+    ``fat_consumed_kg`` is raw adipose mass mobilized for fat-to-stem-cell
+    conversion. ``tissue_mass_built_kg`` is FINISHED structural tissue produced
+    by LimbRegen. Those are different units of account: with conversion
+    efficiency eta, building M kg of tissue requires M/eta kg of raw biomass;
+    the remainder is metabolic cost/waste. The previous implementation debited
+    only M kg of fat, undercharging regeneration by more than twofold at the
+    modeled eta=0.45.
 
-    Mass balance now holds: fat out = fat_consumed_kg, minus dietary
-    replacement, and the pool can genuinely be driven down to essential fat.
-
-    `biomass_consumed_kg` is mass drawn by structural regeneration (LimbRegen) to
-    physically build new tissue -- debited on top of the conversion draw, because
-    a regrown limb is made of matter that has to come from somewhere.
-    `hypercaloric_support` models deliberate nutritional support during
-    regeneration, replenishing fat up to a healthy ceiling.
+    Whole-body weight is dynamic. Mobilized fat leaves the body as oxidized
+    mass/energy expenditure; dietary replacement and support add mass; tissue
+    synthesis transfers part of the raw biomass into lean structural mass.
+    This is still a simplification (water, glycogen, protein turnover and the
+    small mass of the cells themselves are not separately represented), but it
+    conserves the mass that the model explicitly moves instead of implicitly
+    creating lean mass by holding body weight fixed.
     """
-    fat_kg = weight_kg * current_fat_pct / 100.0
+    fat_initial_kg = weight_kg * current_fat_pct / 100.0
+    efficiency = max(0.0, BIO["biomass_conversion_efficiency"])
+
+    conversion_draw = 0.0
+    biomass_draw = 0.0
+    tissue_built = 0.0
+    dietary_input = 0.0
+    support_input = 0.0
+    baseline_input = 0.0
 
     if chief_juice_active:
         # Cannot spend fat that isn't there.
-        fat_mobilized = min(fat_consumed_kg, max(0.0, fat_kg))
-        new_fat_kg = fat_kg - fat_mobilized
-        # Body compensates via appetite; net loss remains.
-        new_fat_kg += fat_mobilized * 0.3  # 30% replaced by diet
-        # Structural regeneration draws additional mass.
-        new_fat_kg -= min(biomass_consumed_kg, max(0.0, new_fat_kg))
+        conversion_draw = min(fat_consumed_kg, max(0.0, fat_initial_kg))
+        fat_after_conversion = fat_initial_kg - conversion_draw
+
+        # Preserve the essential-fat reserve when drawing structural biomass.
+        essential_kg = weight_kg * BIO["essential_body_fat_pct"] / 100.0
+        available_for_tissue = max(0.0, fat_after_conversion - essential_kg)
+        raw_needed = (tissue_mass_built_kg / efficiency
+                      if tissue_mass_built_kg > 0.0 and efficiency > 0.0 else 0.0)
+        biomass_draw = min(raw_needed, available_for_tissue)
+        tissue_built = min(tissue_mass_built_kg, biomass_draw * efficiency)
+
+        fat_after_outflows = fat_after_conversion - biomass_draw
+        # Body compensates via appetite; this is dietary input, not endogenous
+        # mass creation. Net loss remains.
+        dietary_input = conversion_draw * 0.3
+        new_fat_kg = fat_after_outflows + dietary_input
+
         if hypercaloric_support:
             ceiling_kg = weight_kg * BIO["max_healthy_body_fat_pct"] / 100.0
-            gain = (BIO["anabolic_fat_replenish_kg_per_month"] if anabolic_support
-                    else BIO["hypercaloric_fat_replenish_kg_per_month"])
-            new_fat_kg = min(ceiling_kg, new_fat_kg + gain)
-        new_fat_pct = max(0.0, new_fat_kg / weight_kg * 100.0)
-        return new_fat_pct, fat_mobilized
+            requested_gain = (BIO["anabolic_fat_replenish_kg_per_month"] if anabolic_support
+                              else BIO["hypercaloric_fat_replenish_kg_per_month"])
+            supported_fat = min(ceiling_kg, new_fat_kg + requested_gain)
+            support_input = max(0.0, supported_fat - new_fat_kg)
+            new_fat_kg = supported_fat
     else:
-        # Normal age-related fat redistribution (slight increase)
-        return current_fat_pct + 0.02, 0.0
+        # Normal age-related adipose gain/redistribution. This is counted as
+        # dietary input so the fat ledger does not create mass ex nihilo.
+        fat_after_outflows = fat_initial_kg
+        baseline_input = weight_kg * 0.02 / 100.0
+        new_fat_kg = fat_initial_kg + baseline_input
+
+    # Mass conservation for the explicitly represented compartments:
+    #   initial weight + external inputs + tissue retained
+    # = final weight + conversion draw + raw biomass draw
+    # Equivalently, metabolic_mass_loss = conversion + biomass - tissue.
+    metabolic_loss = conversion_draw + biomass_draw - tissue_built
+    new_weight = max(1.0, weight_kg + dietary_input + support_input + baseline_input
+                     - metabolic_loss)
+    new_fat_pct = max(0.0, new_fat_kg / new_weight * 100.0)
+
+    return FatMassFlow(
+        new_fat_pct=new_fat_pct,
+        new_weight_kg=new_weight,
+        conversion_draw_kg=conversion_draw,
+        biomass_draw_kg=biomass_draw,
+        tissue_mass_built_kg=tissue_built,
+        dietary_replacement_kg=dietary_input,
+        support_input_kg=support_input,
+        baseline_input_kg=baseline_input,
+        metabolic_mass_loss_kg=metabolic_loss,
+    )
 
 
 # --- NEW BIOLOGICAL MODELS (mechanisms #8-#16 + stacking) ---
@@ -8241,15 +8626,15 @@ def nutrient_dynamics_model(state: "BodyState", regen_demand: float) -> None:
     # happens to people eating ordinary food.
     refill = (BIO["nutrient_refill_supported_pct_per_month"] if state.nutrient_support
               else BIO["nutrient_refill_diet_pct_per_month"])
-    for field, key in (("nutrient_protein_pct", "protein"),
+    for attr, key in (("nutrient_protein_pct", "protein"),
                        ("nutrient_vitamin_c_pct", "vitamin_c"),
                        ("nutrient_iron_pct", "iron"),
                        ("nutrient_zinc_pct", "zinc"),
                        ("nutrient_calcium_pct", "calcium"),
                        ("nutrient_b12_folate_pct", "b12_folate")):
-        cur = getattr(state, field)
+        cur = getattr(state, attr)
         drain = regen_demand * d[key] * BIO["nutrient_drain_scale"]
-        setattr(state, field, clamp(cur - drain + refill, 0.0, 100.0))
+        setattr(state, attr, clamp(cur - drain + refill, 0.0, 100.0))
 
 
 def regeneration_supply_factor(state: "BodyState") -> float:
@@ -8476,7 +8861,7 @@ def structural_regeneration_model(
     """LimbRegen (mechanism #31): regrow missing appendage structure.
 
     Returns (progress, blastema_flags, reserve_left, cells_consumed,
-             biomass_consumed_kg, stalled).
+             tissue_mass_built_kg, stalled).
 
     This is the only mechanism in the formulation that is genuinely
     SUPPLY-LIMITED, and it is limited two independent ways:
@@ -8505,13 +8890,13 @@ def structural_regeneration_model(
     blast = dict(blastema_established)
     reserve = stem_cell_reserve
     consumed = 0.0
-    biomass_used = 0.0
+    tissue_mass_built = 0.0
     stalled = False
 
     if not progress:
-        return progress, blast, reserve, consumed, biomass_used, stalled
+        return progress, blast, reserve, consumed, tissue_mass_built, stalled
     if not (chief_juice and prescribed):
-        return progress, blast, reserve, consumed, biomass_used, stalled
+        return progress, blast, reserve, consumed, tissue_mass_built, stalled
 
     s = CHIEF_JUICE["limbregen"]
     ceiling = s["pattern_fidelity_pct"]
@@ -8566,10 +8951,10 @@ def structural_regeneration_model(
         reserve -= maintenance
         consumed += maintenance
         biomass_left -= mass_needed
-        biomass_used += mass_needed
+        tissue_mass_built += mass_needed
         progress[name] = min(ceiling, progress[name] + want_pct)
 
-    return progress, blast, reserve, consumed, biomass_used, stalled
+    return progress, blast, reserve, consumed, tissue_mass_built, stalled
 
 
 # ===========================================================================
@@ -8653,17 +9038,17 @@ def rebalance_biomarkers(state: "BodyState", target_age: float) -> int:
     """
     floor_age = max(0.0, target_age)
     capped = 0
-    for field in _GOVERNED_AGE_FIELDS:
-        ideal = _biomarker_value_at_age(field, floor_age)
+    for attr in _GOVERNED_AGE_FIELDS:
+        ideal = _biomarker_value_at_age(attr, floor_age)
         if ideal is None:
             continue
-        cur = getattr(state, field)
-        if field in _HIGHER_IS_YOUNGER:
+        cur = getattr(state, attr)
+        if attr in _HIGHER_IS_YOUNGER:
             if cur > ideal:          # younger than target -> cap it
-                setattr(state, field, ideal); capped += 1
+                setattr(state, attr, ideal); capped += 1
         else:
             if cur < ideal:          # lower means younger here -> cap it
-                setattr(state, field, ideal); capped += 1
+                setattr(state, attr, ideal); capped += 1
     return capped
 
 
@@ -8981,7 +9366,6 @@ def simulate_chief_juice(
     result.peak_biological_age = state.biological_age_estimate
 
     total_months = int(duration_years * 12)
-    dose_interval = BIO["maintenance_interval_days"] // 30  # monthly
     doses_this_month = 0
 
     # Record initial state (month 0) before any death check
@@ -8998,6 +9382,9 @@ def simulate_chief_juice(
     result.organ_average.append(state.organ_average)
     result.immune_function.append(state.immune_function_pct)
     result.body_fat_pct.append(state.body_fat_pct)
+    result.body_weight_kg.append(state.body_weight_kg)
+    result.dna_damage.append(state.dna_damage_lesions)
+    result.dna_repaired_cumulative.append(state.dna_lesions_repaired)
     result.cancer_risk.append(state.cancer_risk_pct)
     result.cognitive_function.append(state.cognitive_function_pct)
     result.myelination.append(state.myelination_pct)
@@ -9031,6 +9418,10 @@ def simulate_chief_juice(
     result.circadian_rhythm.append(state.circadian_rhythm_pct)
     result.plasma_young_factors.append(state.plasma_young_factors_pct)
     result.plasma_pro_aging.append(state.plasma_pro_aging_pct)
+    result.doses.append(state.doses_administered)
+    result.alive.append(state.alive)
+    result.regen_progress.append(dict(state.missing_structures))
+    result.stem_cell_reserve.append(state.stem_cell_reserve)
     result.risk_trajectory.append(state.cumulative_severe_risk_pct)
     result.peak_biological_age = max(result.peak_biological_age, bio_age_0)
     result.lowest_biological_age = min(result.lowest_biological_age, bio_age_0)
@@ -9234,9 +9625,12 @@ def simulate_chief_juice(
         # step. Deliberately NOT governed by the setpoint controller below:
         # regrowing a missing hand is not a component of biological age and must
         # not be scaled back to hold an age target.
-        _biomass_available = max(0.0, fat_kg - essential_fat_kg)
+        # Biomass available to build with is what remains AFTER this month's
+        # stem-cell conversion draw; otherwise the same kilogram of fat can be
+        # spent twice in one monthly step.
+        _biomass_available = max(0.0, fat_kg - fat_consumed - essential_fat_kg)
         (state.missing_structures, state.blastema_established,
-         state.stem_cell_reserve, _regen_cells, _regen_biomass,
+         state.stem_cell_reserve, _regen_cells, _regen_tissue_mass,
          _regen_stalled) = structural_regeneration_model(
             state.missing_structures, state.blastema_established,
             state.stem_cell_reserve, cj, 30 in prescribed_mechanisms,
@@ -9250,7 +9644,7 @@ def simulate_chief_juice(
             _ceiling = CHIEF_JUICE["limbregen"]["pattern_fidelity_pct"]
             for _nm, _pv in state.missing_structures.items():
                 if _pv >= _ceiling and _nm not in result.regen_completed_month:
-                    result.regen_completed_month[_nm] = month
+                    result.regen_completed_month[_nm] = month + 1
 
         # --- Fat dynamics (debits conversion draw + regeneration biomass) -----
         # Nutritional support applies only while regrowth is still INCOMPLETE;
@@ -9261,14 +9655,20 @@ def simulate_chief_juice(
             v < CHIEF_JUICE["limbregen"]["pattern_fidelity_pct"]
             for v in state.missing_structures.values()
         )
-        new_fat_pct, fat_mobilized = fat_dynamics(
+        _fat_flow = fat_dynamics(
             state.body_fat_pct, state.body_weight_kg, cj, fat_consumed,
-            _regen_biomass, _regen_active and hypercaloric_support,
+            _regen_tissue_mass, _regen_active and hypercaloric_support,
             _regen_active and state.accelerated_regen
         )
-        state.body_fat_pct = new_fat_pct
-        state.fat_mobilized_kg += fat_mobilized
-        result.total_fat_used_kg += fat_mobilized
+        state.body_fat_pct = _fat_flow.new_fat_pct
+        state.body_weight_kg = _fat_flow.new_weight_kg
+        state.fat_mobilized_kg += _fat_flow.conversion_draw_kg
+        state.regen_biomass_draw_kg += _fat_flow.biomass_draw_kg
+        state.regen_tissue_built_kg += _fat_flow.tissue_mass_built_kg
+        state.dietary_fat_input_kg += _fat_flow.dietary_replacement_kg
+        state.support_fat_input_kg += _fat_flow.support_input_kg
+        state.baseline_fat_input_kg += _fat_flow.baseline_input_kg
+        state.metabolic_mass_loss_kg += _fat_flow.metabolic_mass_loss_kg
         stem_cell_pool_ref = state.stem_cell_pool_pct
 
         # --- Telomere dynamics ---
@@ -9281,17 +9681,29 @@ def simulate_chief_juice(
             state.telomere_length_bp, state.age_years, divisions_per_month, telomerase_on
         )
 
-        # --- DNA damage ---
-        state.dna_damage_lesions = dna_damage_model(state.dna_damage_lesions, cj)
+        # --- DNA damage (per-representative-cell persistent burden) ---
+        (state.dna_damage_lesions, _dna_repaired,
+         _dna_produced) = dna_damage_model(state.dna_damage_lesions, cj)
+        state.dna_lesions_repaired += _dna_repaired
+        state.dna_lesions_produced += _dna_produced
 
         # --- Senescence ---
-        state.senescent_burden_pct = senescence_model(
+        # Senolytics are quarterly pulses in the formulation, not continuous
+        # monthly exposure. Other maintenance components may still be active in
+        # non-pulse months. This schedule is itself a modeled extrapolation --
+        # no chronic human senolytic regimen is validated -- but it at least
+        # matches rounds_per_year=4 instead of silently overdosing every month.
+        _senolytic_active_now = bool(cj) and (month % 3 == 0)
+        (state.senescent_burden_pct, _senescent_total_clearance_pts,
+         _senescent_formed_pts, _senescent_natural_clearance_pts,
+         _senescent_therapeutic_clearance_pts) = senescence_model(
             state.senescent_burden_pct, state.telomere_length_bp,
-            state.inflammation_level, cj, state.immune_function_pct
+            state.inflammation_level, _senolytic_active_now, state.immune_function_pct
         )
-        cleared = state.senescent_burden_pct * 0.45 if cj else 0.0
-        state.senescent_cells_cleared += cleared
-        result.total_senescent_cleared += cleared
+        # Do not ledger these flows yet. The biological-age governor below can
+        # titrate this month's treatment effect; therapeutic senolysis must be
+        # scaled by that post-governor intensity before it becomes a cell-count
+        # clearance flow.
 
         # --- Mitochondrial function ---
         state.mitochondrial_function_pct = mitochondrial_model(
@@ -9347,7 +9759,7 @@ def simulate_chief_juice(
             state.stacking_multiplier
         )
         if state.cancer_detected and cj:
-            state.cancer_cured = True  # OncoCure cures cancer
+            state.cancer_cured = True  # modeled cancer-control transition; not evidence of cure
 
         # --- Neural function (NeuroRejuvenex / NeuroRegenex) ---
         (state.cognitive_function_pct, state.myelination_pct,
@@ -9550,6 +9962,7 @@ def simulate_chief_juice(
         # maxima and biological age hitting the floor in a handful of months.
         # That is an honest disclosure of how load-bearing the governor is,
         # not a prediction.
+        _senescent_treatment_scale = 1.0
         if governor_active:
             # Cap any biomarker that has run past the holding age before
             # computing the mean, so a surplus in one marker cannot mask a
@@ -9573,6 +9986,7 @@ def simulate_chief_juice(
             # binding limit. alpha <= 0 (already at/below target) fully reverts
             # the month's treatment effect, holding the line.
             alpha = clamp((bio_before - month_floor) / (bio_before - bio_after), 0.0, 1.0)
+            _senescent_treatment_scale = alpha
             for _f, _v0 in gov_before.items():
                 setattr(state, _f, _v0 + alpha * (getattr(state, _f) - _v0))
             state.treatment_intensity = alpha
@@ -9585,12 +9999,40 @@ def simulate_chief_juice(
             # the biological-age series itself shows the overshoot.
             state.treatment_intensity = 1.0
 
+        # --- Senescent-cell ledger after governor reconciliation ------------
+        # Formation is endogenous and is not treatment-scaled. Natural immune
+        # clearance is endogenous. The therapeutic increment IS scaled when the
+        # controller titrates this month's treatment movement. Any remaining
+        # difference is reported explicitly as a non-biological controller
+        # residual rather than being hidden inside senolysis.
+        _nucleated_ref = BIO["nucleated_cells_reference"]
+        _sen_start_pts = gov_before["senescent_burden_pct"]
+        _therapeutic_pts = (_senescent_therapeutic_clearance_pts
+                            * _senescent_treatment_scale)
+        _mechanistic_final_pts = (_sen_start_pts + _senescent_formed_pts
+                                  - _senescent_natural_clearance_pts
+                                  - _therapeutic_pts)
+        _governor_adjusted_pts = state.senescent_burden_pct - _mechanistic_final_pts
+
+        formed = (_senescent_formed_pts / 100.0) * _nucleated_ref
+        natural_cleared = (_senescent_natural_clearance_pts / 100.0) * _nucleated_ref
+        therapeutic_cleared = (_therapeutic_pts / 100.0) * _nucleated_ref
+        cleared = natural_cleared + therapeutic_cleared
+        governor_adjusted = (_governor_adjusted_pts / 100.0) * _nucleated_ref
+
+        state.senescent_cells_formed += formed
+        state.senescent_cells_cleared_natural += natural_cleared
+        state.senescent_cells_cleared_therapeutic += therapeutic_cleared
+        state.senescent_cells_cleared += cleared
+        state.senescent_cells_governor_adjusted += governor_adjusted
+        result.total_senescent_cleared += cleared
+
         # --- Advance chronological age ---
         state.age_years += 1.0 / 12.0
 
         # --- Record state ---
         bio_age = state.biological_age_estimate
-        result.months.append(month)
+        result.months.append(month + 1)
         result.chronological_age.append(state.age_years)
         result.epigenetic_age.append(state.epigenetic_age_years)
         result.biological_age.append(bio_age)
@@ -9602,6 +10044,9 @@ def simulate_chief_juice(
         result.organ_average.append(state.organ_average)
         result.immune_function.append(state.immune_function_pct)
         result.body_fat_pct.append(state.body_fat_pct)
+        result.body_weight_kg.append(state.body_weight_kg)
+        result.dna_damage.append(state.dna_damage_lesions)
+        result.dna_repaired_cumulative.append(state.dna_lesions_repaired)
         result.doses.append(state.doses_administered)
         result.alive.append(state.alive)
 
@@ -9668,6 +10113,12 @@ def simulate_chief_juice(
     result.total_stem_cells = state.stem_cells_generated
     result.total_senescent_cleared = state.senescent_cells_cleared
     result.total_fat_used_kg = state.fat_mobilized_kg
+    result.total_regen_biomass_draw_kg = state.regen_biomass_draw_kg
+    result.total_regen_tissue_built_kg = state.regen_tissue_built_kg
+    result.total_dietary_fat_input_kg = state.dietary_fat_input_kg
+    result.total_support_fat_input_kg = state.support_fat_input_kg
+    result.total_baseline_fat_input_kg = state.baseline_fat_input_kg
+    result.total_metabolic_mass_loss_kg = state.metabolic_mass_loss_kg
     result.total_cells_consumed_by_regen = state.stem_cells_consumed_by_regen
     result.regen_stalled_months = state.regen_stalled_months
     result.cumulative_severe_risk_pct = state.cumulative_severe_risk_pct
@@ -9802,7 +10253,7 @@ def run_monte_carlo(n_runs: int = 200, seed: int = 0, **sim_kwargs) -> dict:
     samples = {"biological_age": [], "regeneration": [], "severe_risk_pct": [],
                "organ_average": [], "fat_used_kg": [], "months_to_target": []}
     try:
-        for i in range(n_runs):
+        for _ in range(n_runs):
             for k, (lo, hi) in MONTE_CARLO_PRIORS.items():
                 BIO[k] = base[k] * math.exp(rng.uniform(math.log(lo), math.log(hi)))
             kw = dict(sim_kwargs)
@@ -9904,18 +10355,17 @@ MECHANISM_NAMES = [
 
 
 def generate_prescription(patient_conditions: Optional[List[str]] = None) -> dict:
-    """Generate a complete personalized prescription based on checked conditions.
+    """Generate a hypothetical condition-matched model inventory.
 
-    Combines the base ChiefJuice formulation (mechanisms #0-21, always included)
-    with condition-specific extension modules (#22-37) and PERSONALIZED_TREATMENTS
-    add-on components.  This is the function the factory formulation system calls:
-    a patient checks their conditions on the list, and this returns the exact
-    set of components and doses to manufacture for that individual.
+    Despite the historical function name, the output is not a prescription,
+    manufacturing specification, or treatment recommendation. It combines the
+    conceptual base modules with condition-matched research modules purely for
+    simulation bookkeeping and review.
 
     Args:
-        patient_conditions: List of diagnosed condition names (matched against
-            DISEASE_COVERAGE, case-insensitive).  None or [] = healthy patient
-            who receives only the standard base formulation.
+        patient_conditions: List of user-entered condition names (matched
+            case-insensitively against DISEASE_COVERAGE). None or [] means no
+            condition-matched add-ons are selected.
 
     Returns:
         dict with keys:
@@ -9923,9 +10373,9 @@ def generate_prescription(patient_conditions: Optional[List[str]] = None) -> dic
         - 'unmatched': list of input names that didn't match DISEASE_COVERAGE
         - 'base_mechanisms': list of (id, name) for always-on mechanisms #0-21
         - 'extension_mechanisms': list of (id, name) for prescribed #22-31
-        - 'personalized_treatments': list of dicts {key, label, components, target, healing_proof}
+        - 'personalized_treatments': list of dicts {key, label, components, target, mechanistic_rationale}
         - 'all_components': merged dict {component_name: {dose, unit, role, source}}
-        - 'condition_details': list of {name, tier, mechanisms, note, healing_proof} per matched condition
+        - 'condition_details': list of {name, tier, mechanisms, note, mechanistic_rationale} per matched condition
         - 'total_components': count of all unique components
         - 'summary': one-line human-readable summary
     """
@@ -9947,7 +10397,7 @@ def generate_prescription(patient_conditions: Optional[List[str]] = None) -> dic
                         "tier": d.get("tier", "PARTIAL"),
                         "mechanisms": d.get("mechanisms", []),
                         "note": d.get("note", ""),
-                        "healing_proof": d.get("healing_proof", ""),
+                        "mechanistic_rationale": d.get("mechanistic_rationale", ""),
                     })
         # Find unmatched inputs
         matched_lower = {c.lower() for c in matched_conditions}
@@ -9958,7 +10408,7 @@ def generate_prescription(patient_conditions: Optional[List[str]] = None) -> dic
     # --- Base mechanisms (always #0-21) ---
     base_mechanisms = [(i, MECHANISM_NAMES[i]) for i in range(22)]
 
-    # --- Extension mechanisms (#22-31) prescribed for this patient ---
+    # --- Extension mechanisms (#22-31) matched to this scenario ---
     prescribed_ids = get_prescribed_mechanisms(patient_conditions)
     extension_mechanisms = [(i, MECHANISM_NAMES[i]) for i in sorted(prescribed_ids)]
 
@@ -9982,7 +10432,7 @@ def generate_prescription(patient_conditions: Optional[List[str]] = None) -> dic
             "formulation_method": pt.get("formulation_method", []),
             "evidence": pt.get("evidence", ""),
             "tier_upgrade": pt.get("tier_upgrade", ""),
-            "healing_proof": pt.get("healing_proof", ""),
+            "mechanistic_rationale": pt.get("mechanistic_rationale", ""),
         }
         for comp_name, comp_info in pt.get("components", {}).items():
             dose = comp_info.get("dose_mg", comp_info.get("dose_ug", comp_info.get("dose_mL", "")))
@@ -10002,10 +10452,10 @@ def generate_prescription(patient_conditions: Optional[List[str]] = None) -> dic
     n_ext = len(extension_mechanisms)
     n_pt = len(personalized_treatments)
     if n_cond == 0:
-        summary = "Healthy patient -- base formulation only (22 mechanisms, 0 add-ons)"
+        summary = "No conditions matched -- conceptual base inventory only (22 modeled mechanisms, 0 add-ons)"
     else:
-        summary = (f"{n_cond} condition(s) -> {n_ext} extension module(s), "
-                   f"{n_pt} personalized treatment(s), {total_components} total components")
+        summary = (f"{n_cond} matched condition(s) -> {n_ext} conceptual extension module(s), "
+                   f"{n_pt} research-hypothesis module(s), {total_components} modeled inventory entries")
 
     return {
         "patient_conditions": matched_conditions,
@@ -10091,16 +10541,15 @@ def _add_base_components(all_components: dict, cj: dict) -> None:
 
 
 def print_prescription_report(patient_conditions: Optional[List[str]] = None):
-    """Print a personalized prescription based on checked conditions.
+    """Print a hypothetical condition-matched research scenario.
 
-    This is the user-facing prescription generator: a patient checks their
-    conditions on the list, and this prints the complete formulation that
-    the factory would manufacture for them.
+    Despite the historical function/CLI name, this is not a prescription,
+    manufacturing order, dosing instruction, or recommendation for care.
     """
     rx = generate_prescription(patient_conditions)
 
     print("\n" + "=" * 80)
-    print("  ChiefJuiceV1.17 -- PERSONALIZED PRESCRIPTION GENERATOR")
+    print("  ChiefJuiceV1.17 -- CONDITION-MATCHED RESEARCH SCENARIO")
     print("=" * 80)
     print("""
   *** HYPOTHETICAL RESEARCH SCENARIO -- NOT A PRESCRIPTION ***
@@ -10111,13 +10560,13 @@ def print_prescription_report(patient_conditions: Optional[List[str]] = None):
   decision. See GOVERNANCE.md; consult a qualified physician for real care.
   """)
 
-    # Patient profile
-    print("\n  PATIENT PROFILE:")
+    # Entered profile
+    print("\n  ENTERED PROFILE (not a diagnosis):")
     if rx["patient_conditions"]:
         for cond in rx["patient_conditions"]:
             print(f"    [x] {cond}")
     else:
-        print("    (healthy -- no conditions checked)")
+        print("    (no matching conditions entered; no add-ons selected)")
     if rx["unmatched"]:
         print(f"\n  WARNING: {len(rx['unmatched'])} condition(s) not recognized:")
         for u in rx["unmatched"]:
@@ -10127,7 +10576,7 @@ def print_prescription_report(patient_conditions: Optional[List[str]] = None):
     # Condition details with healing mechanisms
     if rx["condition_details"]:
         print("\n" + "-" * 80)
-        print("  CONDITION HEALING DETAILS")
+        print("  CONDITION MECHANISM-COVERAGE DETAILS")
         print("-" * 80)
         for cd in rx["condition_details"]:
             mech_names = ", ".join(
@@ -10135,15 +10584,15 @@ def print_prescription_report(patient_conditions: Optional[List[str]] = None):
                 for m in cd["mechanisms"]
             )
             print(f"\n  [{cd['tier']}] {cd['name']}")
-            print(f"    Healing mechanisms: {mech_names}")
+            print(f"    Model-targeted mechanisms: {mech_names}")
             note = cd["note"]
             print(f"    Note: {note}")
-            if cd.get("healing_proof"):
-                print(f"    HEALING PROOF: {cd['healing_proof']}")
+            if cd.get("mechanistic_rationale"):
+                print(f"    MECHANISTIC RATIONALE: {cd['mechanistic_rationale']}")
 
     # Base formulation
     print("\n" + "-" * 80)
-    print("  BASE FORMULATION (Always Included -- 22 Mechanisms)")
+    print("  CONCEPTUAL BASE MODULE INVENTORY (22 modeled mechanisms)")
     print("-" * 80)
     for mid, mname in rx["base_mechanisms"]:
         print(f"    #{mid:2d} {mname}")
@@ -10151,17 +10600,17 @@ def print_prescription_report(patient_conditions: Optional[List[str]] = None):
     # Extension modules
     if rx["extension_mechanisms"]:
         print("\n" + "-" * 80)
-        print("  EXTENSION MODULES (Prescribed for Your Conditions)")
+        print("  CONCEPTUAL EXTENSION MODULES MATCHED TO ENTERED CONDITIONS")
         print("-" * 80)
         for mid, mname in rx["extension_mechanisms"]:
             print(f"    #{mid:2d} {mname}")
     else:
-        print("\n  (No extension modules needed -- base formulation covers your profile)")
+        print("\n  (No extension modules matched; the base scenario remains unvalidated)")
 
     # Personalized treatments
     if rx["personalized_treatments"]:
         print("\n" + "-" * 80)
-        print("  PERSONALIZED TREATMENT ADD-ONS (Unique Additives per Condition)")
+        print("  CONDITION-MATCHED RESEARCH HYPOTHESES (not treatments or prescriptions)")
         print("-" * 80)
         for pt in rx["personalized_treatments"]:
             print(f"\n  {pt['label']}")
@@ -10172,17 +10621,17 @@ def print_prescription_report(patient_conditions: Optional[List[str]] = None):
             for comp_name, comp in pt["components"].items():
                 print(f"      {comp_name:35s}  {comp['dose']} {comp['unit']:>6s}  {comp['role']}")
             if pt.get("formulation_method"):
-                print(f"    FORMULATION INSTRUCTIONS:")
+                print(f"    DEVELOPMENT NOTES (unvalidated concepts, not executable instructions):")
                 for step in pt["formulation_method"]:
                     print(f"      {step}")
             if pt.get("evidence"):
                 print(f"    Evidence: {pt['evidence']}")
-            if pt.get("healing_proof"):
-                print(f"    HEALING PROOF: {pt['healing_proof']}")
+            if pt.get("mechanistic_rationale"):
+                print(f"    MECHANISTIC RATIONALE (not outcome proof): {pt['mechanistic_rationale']}")
 
     # Full component list
     print("\n" + "-" * 80)
-    print(f"  COMPLETE MANUFACTURING MANIFEST ({rx['total_components']} components)")
+    print(f"  MODEL COMPONENT INVENTORY ({rx['total_components']} entries; not a manufacturing manifest)")
     print("-" * 80)
     by_source = {}
     for comp_name, comp in rx["all_components"].items():
@@ -10202,28 +10651,29 @@ def print_prescription_report(patient_conditions: Optional[List[str]] = None):
 
 
 def print_roadmap():
-    """Print what stands between the formulation and 100% proven, by workstream.
+    """Print research gaps by workstream.
 
-    This is the practical output of the tractability axis: every condition short
-    of HEALED, grouped by the KIND of engineering step that would resolve it.
-    Conditions sharing a workstream are unlocked by the same piece of work, which
-    is what makes this a roadmap rather than a list of complaints.
+    The internal HEALED tier is a mechanism/evidence rubric, not clinical proof.
+    This roadmap therefore describes unresolved experiments and development
+    questions; it does not guarantee that any condition can be cured.
     """
     prog = get_healing_progress()
     all_d = [d for cat in DISEASE_COVERAGE.values() for d in cat["diseases"]]
     unhealed = [d for d in all_d if d["tier"] != "HEALED"]
 
     print("\n" + "=" * 80)
-    print("  ChiefJuiceV1.17 -- ROUTE TO 100% PROVEN")
+    print("  ChiefJuiceV1.17 -- RESEARCH GAP ROADMAP")
     print("=" * 80)
     print(f"  Mechanism coverage : {prog['covered']}/{prog['total_surveyed']} "
-          f"({prog['pct_covered']:.1f}%)  -- every condition has a route")
+          f"({prog['pct_covered']:.1f}%)  -- a pathway is named, not validated")
     print(f"  Engineering-tractable: {prog['tractable']}/{len(unhealed)} "
-          f"({prog['pct_tractable']:.1f}%) of those not yet proven")
+          f"({prog['pct_tractable']:.1f}%) of entries below the internal HEALED rubric")
     print(f"  Fundamental barriers : {len(prog['fundamental'])}"
-          f"  {'-- none; nothing here needs new physics' if not prog['fundamental'] else ''}")
-    print(f"  Proven today (HEALED): {prog['healed']}/{prog['total_surveyed']} "
-          f"({100.0 * prog['healed'] / max(1, prog['total_surveyed']):.1f}%)")
+          f"  {'-- none classified in this survey; absence of a classified barrier is not proof of feasibility' if not prog['fundamental'] else ''}")
+    print(f"  Internal HEALED tier: {prog['healed']}/{prog['total_surveyed']} "
+          f"({100.0 * prog['healed'] / max(1, prog['total_surveyed']):.1f}%) -- rubric only, not clinical evidence")
+    print(f"  Clinical/natural precedent: {prog['clinical_precedent']}/{prog['total_surveyed']} "
+          f"({prog['pct_clinical_precedent']:.1f}%) -- standard care or typical course reaches the endpoint today")
 
     by_scale = {}
     for d in unhealed:
@@ -10241,9 +10691,9 @@ def print_roadmap():
             print(f"    ... and {len(items) - 8} more")
 
     print("\n" + "=" * 80)
-    print("  Every remaining blocker is an experiment, a delivery vehicle, or a")
-    print("  manufacturing scale-up. None require new physics. That is a claim")
-    print("  about TRACTABILITY, not about efficacy -- the work is still undone.")
+    print("  These workstreams are open research questions. Some may prove")
+    print("  infeasible, unsafe, or ineffective; naming a blocker is not evidence")
+    print("  that it can be solved or that the resulting intervention would work.")
     print("=" * 80)
 
 
@@ -10415,15 +10865,16 @@ def print_formulation_report():
     print(f"  Loading:         {cj['loading_doses']} doses in first week")
     print(f"  Storage:         {cj['storage']}")
     print(f"  Shelf life:      {cj['shelf_life_months']} months")
-    print(f"  Est. cost:       ${cj['cost_per_dose_usd']}/dose")
+    print(f"  Cost placeholder: ${cj['cost_per_dose_usd']}/dose (speculative; no GMP product exists)")
 
     print("\n" + "-" * 80)
     print("  REPROGRAMMING CORE (Fat -> Stem Cells)")
     print("-" * 80)
     rp = cj["reprogramming"]
     print(f"  Target:          {rp['target']}")
-    print(f"  Conversion:      {rp['conversion_efficiency_pct']}% base -> {rp['net_conversion_efficiency_pct']}% net (x{rp['enhancement_factor']} enhancer boost)  [MODELED scenario, grade D: published ex-vivo range ~0.01-1%]")
-    print(f"  Time:            {rp['reprogramming_time_days']} days for full conversion")
+    print(f"  Conversion:      {rp['conversion_efficiency_pct']}% base -> {rp['net_conversion_efficiency_pct']}% nominal net (x{rp['enhancement_factor']} enhancer boost)")
+    print(f"  Active engine:   {active_net_conversion_efficiency_pct()}% conversion [MODELED scenario, grade D: published ex-vivo range ~0.01-1%]")
+    print(f"  Time:            {rp['reprogramming_time_days']} days in the conceptual model")
     print(f"  mRNA type:       {rp['saRNA_upgrade']}")
     print(f"  Safety:          {rp['safety']}")
     print(f"  Drug interactions: {rp['drug_interaction_screening']}")
@@ -10431,10 +10882,10 @@ def print_formulation_report():
     print(f"\n  Yamanaka Factors (saRNA delivery, no genomic integration):")
     for factor, info in rp["yamanaka_factors"].items():
         print(f"    {factor:6s}  {info['dose_ug']:4d} ug  (t1/2 = {info['half_life_hr']}h)")
-    print(f"\n  Enhancers:")
+    print(f"\n  Enhancers (EX-VIVO MEDIA concentrations; not injectable systemic doses):")
     for name, info in rp["enhancers"].items():
-        dose_str = f"{info.get('dose_umol', '')} umol" if 'dose_umol' in info else ""
-        print(f"    {name:25s}  {dose_str:12s}  {info['role']}")
+        dose_str = f"{info.get('dose_umol', '')} umol medium" if 'dose_umol' in info else ""
+        print(f"    {name:25s}  {dose_str:18s}  {info['role']}")
 
     print("\n" + "-" * 80)
     print("  LNP DELIVERY SYSTEM")
@@ -10443,15 +10894,23 @@ def print_formulation_report():
     print(f"  Composition:     {lnp['molar_ratio']}")
     print(f"  Diameter:        {lnp['diameter_nm']} nm")
     print(f"  Targeting:       {lnp['tissue_targeting']}")
-    print(f"  Endosomal escape:{lnp['endosomal_escape_pct']}% base -> {lnp['net_endosomal_escape_pct']}% boosted (x{lnp['escape_boost_factor']})")
+    print(f"  Endosomal escape:{lnp['endosomal_escape_pct']}% published-range base -> {lnp['net_endosomal_escape_pct']}% aspirational scenario (x{lnp['escape_boost_factor']}; grade D, not independently simulated)")
     print(f"  PEG immune:      {lnp['peg_immune_mitigation']}")
     print(f"  Circulation t1/2:{lnp['circulation_half_life_hr']} hours")
 
     print("\n" + "-" * 80)
     print("  GROWTH FACTORS (Tissue Repair Signaling)")
     print("-" * 80)
+    growth_metadata = []
     for name, info in cj["growth_factors"].items():
-        print(f"    {name:6s}  {info['dose_ug']:3d} ug  {info['role']}")
+        if isinstance(info, dict) and "dose_ug" in info:
+            print(f"    {name:6s}  {info['dose_ug']:3d} ug  {info['role']}")
+        else:
+            growth_metadata.append((name, info))
+    if growth_metadata:
+        print("\n  Cocktail metadata:")
+        for name, value in growth_metadata:
+            print(f"    {name:28s}  {value}")
 
     print("\n" + "-" * 80)
     print("  MODELED REJUVENATION MECHANISMS (16 pillars -- magnitudes are model assumptions; see --audit)")
@@ -10528,8 +10987,8 @@ def print_formulation_report():
         if isinstance(info, dict):
             dose = info.get("dose_mg", info.get("dose_ug", info.get("dose_billion", "")))
             print(f"    {name:25s}  {dose:>6}  {info.get('role', '')}")
-    print(f"  Enhanced conversion: {ap['enhanced_conversion_efficiency_pct']}%")
-    print(f"  Anti-reversion: {ap['anti_reversion_efficiency_pct']}%")
+    print(f"  Enhanced conversion: uses active central premise {active_net_conversion_efficiency_pct():.1f}% (grade D)")
+    print(f"  Anti-reversion: conceptual only -- no validated peptide or quantitative stability rate")
 
     print("\n" + "-" * 80)
     print("  PROTEOCLEAR: PROTEOSTASIS RESTORATION (Hallmark #4)")
@@ -10670,7 +11129,7 @@ def print_simulation_report(result: SimulationResult, label: str = "ChiefJuice")
     print(f"\n  Total doses administered: {result.total_doses}")
     print(f"  Total fat used:            {result.total_fat_used_kg:.2f} kg")
     print(f"  Total stem cells created:  {result.total_stem_cells:.2e}")
-    print(f"  Senescent cells cleared:   {result.total_senescent_cleared:.1f}% cumulative")
+    print(f"  Senescent cells cleared:   {result.total_senescent_cleared:.2e} cells (coarse whole-body estimate)")
 
     # --- Safety profile ---
     print(f"\n  Safety Profile:")
@@ -10734,7 +11193,7 @@ def print_simulation_report(result: SimulationResult, label: str = "ChiefJuice")
     print(f"    Body fat:                {state.body_fat_pct:.1f}%")
 
     print(f"\n  Advanced Biomarkers (Mechanisms #8-#16):")
-    print(f"    Cancer risk:             {state.cancer_risk_pct:.2f}%  (cured: {state.cancer_cured})")
+    print(f"    Cancer risk:             {state.cancer_risk_pct:.2f}%  (modeled control state: {state.cancer_cured}; not clinical proof)")
     print(f"    ctDNA level:             {state.ctDNA_level:.2f}")
     print(f"    Cognitive function:      {state.cognitive_function_pct:.1f}%")
     print(f"    Myelination:             {state.myelination_pct:.1f}%")
@@ -10803,47 +11262,47 @@ def print_feasibility_report():
     print("\n  --- GROUNDED IN REAL SCIENCE ---")
     print("  The following components of ChiefJuice are based on established biology:")
     components = [
-        ("Adipose-derived stem cells (ASCs)", "FDA-approved clinical trials for CV disease, "
-         "osteoarthritis, wound healing. Fat IS a proven stem cell source."),
-        ("Yamanaka reprogramming (OSKM)", "Nobel Prize 2012. iPSCs from somatic cells is "
-         "established science. mRNA delivery avoids genomic integration (safe)."),
-        ("LNP delivery", "Same technology as COVID-19 mRNA vaccines (Pfizer/Moderna). "
-         "Proven safe in billions of doses worldwide."),
+        ("Adipose-derived stem/stromal cells (ASCs)", "Adipose tissue is a real MSC source with "
+         "investigational clinical trials; ASC products are not broadly FDA-approved therapies."),
+        ("Yamanaka reprogramming (OSKM)", "Nobel Prize 2012. iPSC reprogramming is established "
+         "ex-vivo science. mRNA/saRNA avoids genomic integration but does not remove dedifferentiation or delivery risks."),
+        ("LNP delivery", "Same broad platform family as approved mRNA vaccines. Vaccine exposure "
+         "does not validate adipose targeting, repeat dosing, or complex multi-cargo LNP delivery."),
         ("Telomerase activators (TA-65, cycloastragenol)", "Open-label human study at 250-1000 "
          "mg/day showed modest immune-cell telomere dynamics. Not FDA-approved; FDA has "
          "warned about telomere-length supplement claims."),
-        ("Senolytics (D+Q, fisetin)", "Mayo Clinic clinical trials showing senescent cell "
-         "clearance in humans. Published in Nature Medicine."),
-        ("NAD+ precursors (NMN, NR)", "Clinical trials in humans showing NAD+ elevation "
-         "and metabolic benefits. Published in Cell Metabolism."),
-        ("Exosome therapy", "FDA fast-track designation for some exosome products. "
-         "Active clinical trials for wound healing, cardiac repair."),
+        ("Senolytics (D+Q, fisetin)", "Small open-label human pilots showed senescent-cell "
+         "marker reduction (EBioMedicine); mouse lifespan/healthspan evidence is stronger than human efficacy evidence."),
+        ("NAD+ precursors (NMN, NR)", "Human trials show NAD+ metabolite elevation and selected "
+         "metabolic/biomarker effects (Science, Nature Communications); disease or lifespan benefit unproven."),
+        ("Exosome therapy", "Active investigational trials exist, but no broadly approved exosome "
+         "rejuvenation product and substantial potency/safety heterogeneity remains."),
         ("Partial reprogramming", "Salk Institute (2016-2024) showed OSKM cycling "
          "reverses epigenetic age in mice with REDUCED (not zero) teratoma risk."),
         ("GDF11", "Harvard/Wagers lab showed young-blood factor GDF11 rejuvenates "
          "old mouse hearts, muscle, brain. CONTESTED: Egerman 2015 reanalyses "
          "questioned the original findings and assay specificity."),
-        ("mTOR inhibition (rapamycin)", "Most robust life-extension drug in mice (25%+). "
-         "Human clinical trials for aging (NIH TAME study)."),
+        ("mTOR inhibition (rapamycin)", "Robust lifespan extension in mice. Human aging trials are "
+         "small/immunologic; TAME studies metformin, not rapamycin."),
         ("PTEN pathway support / CRISPRi oncogene suppression", "PTEN is a known tumor "
          "suppressor, but NO small-molecule PTEN activator exists (concept only). "
          "CRISPRi (interference) is real for gene silencing without DNA cutting."),
         ("Teriparatide / romosozumab (bone formation)", "FDA-approved osteoporosis drugs. "
          "Teriparatide builds bone; romosozumab (sclerostin inhibitor) is approved."),
-        ("Anti-myostatin antibodies", "Active clinical trials (Bimagrumab, Trevogrumab) "
-         "show muscle mass increase in humans. FDA fast-track for sarcopenia."),
+        ("Anti-myostatin/ActRII antibodies", "Human trials show increased lean mass but "
+         "sarcopenia trials have not demonstrated clinically meaningful strength/function benefit; no approved sarcopenia drug or established fast-track efficacy precedent."),
         ("HDAC inhibitors (CI-994)", "HDAC inhibitors are FDA-approved for cancer "
          "(vorinostat class); CI-994 itself is not an approved drug. Memory "
          "enhancement data are from ANIMAL models."),
-        ("Methylene blue", "Clinical trials for cognitive enhancement. FDA-approved "
-         "for methemoglobinemia. Mitochondrial electron donor."),
+        ("Methylene blue", "Small single-dose human fMRI/memory studies exist, but there is no "
+         "established dementia-prevention or cognitive-enhancement indication; approved use is methemoglobinemia."),
         ("CAR-T cell therapy", "FDA-approved for specific blood cancers. Living drugs that "
          "target and kill specific cells. Proven in tens of thousands of patients, "
          "not pan-cancer and not millions."),
         ("CRISPR-Cas9 gene editing", "Nobel Prize 2020. FDA-approved Casgevy for "
          "sickle cell disease. HSC editing is clinically proven."),
-        ("HIF-2 inhibitors (belzutifan)", "FDA-approved for kidney cancer. "
-         "Targets hypoxia pathway, relevant for fibrosis and tissue repair."),
+        ("HIF-2 inhibitors (belzutifan)", "Approved for selected kidney-cancer contexts. "
+         "Fibrosis/tissue-repair repurposing is speculative, not established."),
     ]
     for name, evidence in components:
         print(f"\n    {name}")
@@ -10857,13 +11316,12 @@ def print_feasibility_report():
          "75.6% is the model's scenario assumption, ~100x beyond state of art."),
         ("Monthly maintenance dosing for indefinite lifespan",
          "No human has been maintained indefinitely on any regenerative regimen. "
-         "Longest mouse lifespan extension: ~60% (rapamycin + Yamanaka cycling)."),
+         "A specific transient high-dose rapamycin mouse experiment reported up to ~60% remaining-lifespan extension, but that is not a combined-reprogramming result and does not translate directly to humans."),
         ("Complete organ repair to youthful function",
          "Stem cell therapies show partial repair. Complete restoration to 100% "
          "has not been demonstrated in any human organ."),
         ("Epigenetic age reversal of 0.25 years/dose (monthly)",
-         "Best human data: ~1.5-2.5 years over 12 months of daily intervention "
-         "(TRIIM). The model's 3 yr/yr at monthly dosing is still 1.5-2x optimistic."),
+         "The small uncontrolled TRIIM pilot (n=9) reported ~1.5 years versus baseline and ~2.5 years versus expected progression over 12 months; this is hypothesis-generating, not established efficacy. The model's 3 yr/yr remains an unvalidated optimistic input."),
         ("Teratoma risk elimination",
          "iPSCs carry inherent teratoma risk. Safety switches (iCasp9) help but "
          "have not been tested at this scale in humans."),
@@ -10874,9 +11332,9 @@ def print_feasibility_report():
         ("+15% bone strength (OsteoMax, corrected)",
          "CORRECTED (review #15): the old +2000% target was physically impossible. "
          "Approved agents achieve ~5-15% BMD/yr; the model now sits at the top of reality."),
-        ("100% cancer cure efficacy (OncoCure)",
-         "Current CAR-T: 40-80% for blood cancers, <20% for solid tumors. "
-         "100% across all cancer types is unprecedented."),
+        ("35% composite cancer-response support (OncoCure model)",
+         "Current CAR-T can be curative for selected blood cancers but is much weaker in solid tumors. "
+         "A universal multi-modal response assumption remains unvalidated and is not a pan-cancer cure."),
         ("+10% O2 capacity via RBC mass (HemoMax, corrected)",
          "CORRECTED (review #15): the old +650% per-RBC claim violated hemoglobin "
          "chemistry (4 O2 per Hb is a hard cap). EPO raises RBC COUNT ~10-15% with "
@@ -10919,7 +11377,7 @@ def print_feasibility_report():
         "Phase 0: Ex vivo ASC expansion + reinjection (ALREADY IN CLINICAL TRIALS)",
         "Phase 1: LNP-targeted senolytic delivery to adipose tissue (5-10 years)",
         "Phase 2: In vivo partial reprogramming (low-dose OSKM via LNP) (10-15 years)",
-        "Phase 3: Full ChiefJuice formulation with all 16 mechanisms (15-25 years)",
+        "Phase 3: Full ChiefJuice formulation integrating 37 modeled modules (15-25 years, highly uncertain)",
         "Phase 4: Advanced enhancement (muscle, bone, memory, lung, O2) (20-30 years)",
         "Phase 5: Cumulative stacking optimization + AI personalization (25-35 years)",
         "Phase 6: Indefinite maintenance therapy (30-40+ years)",
@@ -10964,8 +11422,9 @@ def print_math_proof():
     print(f"     Lethal burden: {BIO['senescent_burden_lethal_pct']}%")
     max_years_sen = BIO['senescent_burden_lethal_pct'] / BIO['senescent_cell_accumulation_pct_per_year']
     print(f"     Max lifespan (no clearance): {max_years_sen:.0f} years")
-    print(f"     With senolytics: 50%/round x4 rounds/yr = 93.75%/yr > {BIO['senescent_cell_accumulation_pct_per_year']}%/yr accumulation")
-    print(f"     => Senescent burden DECREASES. Immortality mechanism modeled net-positive (assumption, not proof)")
+    print(f"     Modeled pulses: 50% of current burden once per quarter; 4 rounds/yr")
+    print(f"     Upper-bound fractional removal ignoring new formation: 93.75%/yr")
+    print(f"     => Net-negative in the scenario arithmetic; human whole-body clearance is unvalidated")
 
     print("\n  3. STEM CELL POOL")
     print(f"     Decline: {BIO['stem_cell_decline_per_year_pct']}%/year")
@@ -10981,13 +11440,13 @@ def print_math_proof():
     essential_kg = 70.0 * BIO['essential_body_fat_pct'] / 100.0
     fat_per_dose = min((fat_kg - essential_kg) * BIO['fat_releasable_pct_per_dose'] / 100.0, 0.5)
     adipocytes = fat_per_dose * BIO['adipocytes_per_gram'] * 1000
-    converted = adipocytes * (CHIEF_JUICE['reprogramming']['net_conversion_efficiency_pct'] / 100.0)
+    converted = adipocytes * (active_net_conversion_efficiency_pct() / 100.0)
     expanded = converted * 20.0
     engrafted = expanded * BIO['stem_cell_engraftment_pct'] / 100.0
     pool_gain_pct = (engrafted / BIO['total_stem_cells_young_adult']) * 100.0
     monthly_decline = BIO['stem_cell_decline_per_year_pct'] / 12.0
     print(f"     Fat mobilized per dose: {fat_per_dose:.3f} kg = {adipocytes:.2e} adipocytes")
-    print(f"     Converted ({CHIEF_JUICE['reprogramming']['net_conversion_efficiency_pct']:.1f}%): {converted:.2e} cells, expanded 20x = {expanded:.2e}")
+    print(f"     Converted ({active_net_conversion_efficiency_pct():.1f}% active engine input): {converted:.2e} cells, expanded 20x = {expanded:.2e}")
     print(f"     Engrafted ({BIO['stem_cell_engraftment_pct']:.1f}% survive delivery): {engrafted:.2e} cells")
     print(f"     Pool gain per dose: {pool_gain_pct:.2f}% vs {monthly_decline:.2f}%/month decline "
           f"({pool_gain_pct / monthly_decline:.0f}x margin)")
@@ -11001,21 +11460,21 @@ def print_math_proof():
     annual_gain = BIO['mito_biogenesis_rate_per_month'] * 12
     annual_decline = BIO['mito_decline_per_year_pct'] * 0.2  # 80% reduction
     print(f"     Annual gain: {annual_gain:.1f}% > Annual decline: {annual_decline:.1f}%")
-    print(f"     => Mitochondria REJUVENATED. Immortality mechanism modeled net-positive (assumption, not proof)")
+    print(f"     => Mitochondrial function net-positive in the scenario arithmetic (assumption, not proof)")
 
     print("\n  5. INFLAMMATION CONTROL")
     print(f"     Increase: {BIO['inflammation_increase_per_year']}/year")
     print(f"     With ChiefJuice: 5% reduction/month toward baseline")
     annual_reduction = 0.05 * 12 * (2.0 - BIO['inflammation_baseline_young'])
     print(f"     Annual reduction: ~{annual_reduction:.2f} > Annual increase: {BIO['inflammation_increase_per_year']:.2f}")
-    print(f"     => Inflammation CONTROLLED. Immortality mechanism modeled net-positive (assumption, not proof)")
+    print(f"     => Inflammation controlled in the scenario arithmetic (assumption, not proof)")
 
     print("\n  6. EPIGENETIC AGE REVERSAL")
     print(f"     Normal: +1.0 year/year (aging)")
     print(f"     With ChiefJuice: -{CHIEF_JUICE['epigenetic']['epigenetic_age_reversal_years_per_dose']} year/dose - 0.1 year/month partial reprog")
     monthly_reversal = CHIEF_JUICE['epigenetic']['epigenetic_age_reversal_years_per_dose'] + 0.1
     print(f"     Monthly reversal: {monthly_reversal:.2f} years > Monthly aging: {1/12:.4f} years")
-    print(f"     => Epigenetic age REVERSES. Immortality mechanism modeled net-positive (assumption, not proof)")
+    print(f"     => Epigenetic age reverses in the scenario arithmetic (assumption, not proof)")
 
     print("\n  7. FAT SUSTAINABILITY")
     print(f"     Body fat: {BIO['avg_body_fat_kg_70kg']} kg")
@@ -11048,7 +11507,7 @@ def print_math_proof():
     print(f"     Neurogenesis rate (treated): {CHIEF_JUICE['neuro']['neurogenesis_rate_pct_per_month']}%/month")
     annual_neuro_gain = CHIEF_JUICE['neuro']['neurogenesis_rate_pct_per_month'] * 12 * CHIEF_JUICE['stacking']['neuro_stem_cell_synergy']
     print(f"     Annual gain (with synergy): {annual_neuro_gain:.1f}% > Annual decline: {BIO['cognitive_decline_per_year_pct']}%")
-    print(f"     => Brain function REJUVENATED. Immortality mechanism modeled net-positive (assumption, not proof)")
+    print(f"     => Brain-function marker net-positive in the scenario arithmetic (assumption, not proof)")
 
     print("\n  10. MUSCLE FIBER STRENGTH")
     print(f"     Baseline: {BIO['baseline_specific_force_n_per_cm2']} N/cm2, Max target: {CHIEF_JUICE['muscle']['max_specific_force_n_per_cm2']} N/cm2")
@@ -11065,7 +11524,7 @@ def print_math_proof():
     print(f"     Global multiplier: {s['global_synergy_multiplier']}x")
     print(f"     Synergy factors: {len([k for k in s if k.endswith('_synergy')])} cross-mechanism interactions")
     print(f"     Formula: total_effect = base * product(synergy) * global")
-    print(f"     => Exponential rejuvenation from synergistic stacking. MODELED, not proven.")
+    print(f"     => Multiplicative composite amplification in the scenario model. MODELED, not proven.")
 
     print("\n  13. PROTEOSTASIS RESTORATION")
     print(f"     Aggregate accumulation: {BIO['protein_aggregate_accumulation_per_year_pct']}%/year")
@@ -11316,34 +11775,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
     mfg_qc = CHIEF_JUICE.get("manufacturing", {}).get("qc_checks", [])
     safety_info = CHIEF_JUICE.get("safety_system", {})
 
-    # --- 3D Camera ---
-    class Camera:
-        def __init__(self):
-            self.az = 0.5
-            self.el = 0.3
-            self.dist = 8.0
-            self.pan = [0.0, 0.0]
-        def orbit(self, dx, dy):
-            self.az -= dx * 0.008
-            self.el += dy * 0.008
-            self.el = max(-1.4, min(1.4, self.el))
-        def zoom(self, dz):
-            self.dist = max(3.0, min(20.0, self.dist + dz * 0.01))
-        def reset(self):
-            self.az, self.el, self.dist, self.pan = 0.5, 0.3, 8.0, [0.0, 0.0]
-        def matrix(self):
-            ca, sa = math.cos(self.az), math.sin(self.az)
-            ce, se = math.cos(self.el), math.sin(self.el)
-            Rx = np.array([[1,0,0],[0,ce,-se],[0,se,ce]])
-            Ry = np.array([[ca,0,sa],[0,1,0],[-sa,0,ca]])
-            return Rx @ Ry
-
-    cam = Camera()
-    dragging = False
-    last_mouse = (0, 0)
-    show_labels = True
     show_help = False
-    show_info = False
     sim_month = 0
     sim_playing = True
     sim_speed = 2  # months per frame
@@ -11391,70 +11823,6 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         vimg = fnt.render(val_str, True, color)
         surf.blit(vimg, (x + w + 8, y - 2))
 
-    # --- 3D Body model: simplified human body with organs ---
-    # Each organ is a sphere/ellipsoid positioned in body space
-    ORGANS_3D = {
-        "brain":      {"pos": [0, 2.5, 0],    "r": [0.6, 0.55, 0.6],   "color_key": "cognitive_function_pct"},
-        "heart":      {"pos": [0.3, 1.2, 0.2], "r": [0.4, 0.45, 0.4],  "color_key": "heart"},
-        "lungs":      {"pos": [-0.3, 1.3, 0],  "r": [0.5, 0.6, 0.4],   "color_key": "gas_exchange_efficiency_pct"},
-        "liver":      {"pos": [0.3, 0.3, 0.3], "r": [0.55, 0.4, 0.35], "color_key": "liver"},
-        "kidneys":    {"pos": [-0.3, 0.1, 0.4],"r": [0.25, 0.35, 0.25],"color_key": "kidneys"},
-        "muscles":    {"pos": [0, 0.8, -0.3],  "r": [0.8, 0.5, 0.3],   "color_key": "specific_force_n_per_cm2", "max": 330.0},
-        "bones":      {"pos": [0, -0.5, 0],    "r": [0.6, 0.8, 0.4],   "color_key": "bone_strength_mpa", "max": 4200.0},
-        "immune":     {"pos": [0, 0.5, -0.4],  "r": [0.35, 0.3, 0.25], "color_key": "immune_function_pct"},
-        "pancreas":   {"pos": [0, 0.0, 0.3],   "r": [0.3, 0.15, 0.2],  "color_key": "pancreas"},
-        "skin":       {"pos": [0, 1.0, 0],     "r": [1.0, 1.8, 0.6],   "color_key": "skin"},
-    }
-
-    # Body outline (simplified humanoid silhouette)
-    BODY_OUTLINE = [
-        ([0, 2.8, 0], 0.5),     # head
-        ([0, 2.0, 0], 0.45),    # neck/upper torso
-        ([0, 1.0, 0], 0.7),     # torso
-        ([0, 0.0, 0], 0.6),     # lower torso
-        ([0, -1.0, 0], 0.45),   # pelvis
-        ([0.5, 1.5, 0], 0.2),   # shoulder
-        ([-0.5, 1.5, 0], 0.2),
-        ([0.6, 0.5, 0], 0.18),  # upper arm
-        ([-0.6, 0.5, 0], 0.18),
-        ([0.7, -0.5, 0], 0.15), # lower arm
-        ([-0.7, -0.5, 0], 0.15),
-        ([0.25, -1.5, 0], 0.22),# upper leg
-        ([-0.25, -1.5, 0], 0.22),
-        ([0.25, -2.5, 0], 0.18),# lower leg
-        ([-0.25, -2.5, 0], 0.18),
-    ]
-
-    def get_organ_value(state, key, max_val=100.0):
-        return getattr(state, key, 50.0)
-
-    def project_3d(pts, cam_mat, cx, cy, focal, pan):
-        """Project 3D points to 2D screen."""
-        pts = np.asarray(pts, dtype=float)
-        if pts.ndim == 1:
-            pts = pts[np.newaxis, :]
-        rotated = pts @ cam_mat.T
-        rotated[:, 2] += cam.dist
-        safe_z = np.maximum(rotated[:, 2], 0.1)
-        sx = cx + focal * rotated[:, 0] / safe_z + pan[0]
-        sy = cy - focal * rotated[:, 1] / safe_z + pan[1]
-        return sx, sy, rotated[:, 2]
-
-    def draw_sphere(surf, center, radii, color, cam_mat, cx, cy, focal, pan, segments=12):
-        """Draw a simple sphere as a filled circle with shading."""
-        sx, sy, sz = project_3d([center], cam_mat, cx, cy, focal, pan)
-        px, py = sx[0], sy[0]
-        avg_r = np.mean(radii)
-        screen_r = focal * avg_r / max(sz[0], 0.1)
-        screen_r = max(2, screen_r)
-        # Shading: darker on bottom-right
-        dark = _mix(color, (0, 0, 0), 0.4)
-        light = _mix(color, (255, 255, 255), 0.2)
-        pygame.draw.circle(surf, dark, (int(px + screen_r * 0.2), int(py + screen_r * 0.2)), int(screen_r))
-        pygame.draw.circle(surf, color, (int(px), int(py)), int(screen_r * 0.9))
-        pygame.draw.circle(surf, light, (int(px - screen_r * 0.3), int(py - screen_r * 0.3)), int(screen_r * 0.3))
-        return px, py, screen_r
-
     def draw_overview(rect):
         """Draw the vial cross-section + syringe + LNP zoom showing all formulation components."""
         margin = 10
@@ -11469,7 +11837,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         _panel(screen, dx, dy, dw, dh, alpha=220)
         screen.blit(font_sm.render("CHIEFJUICE V1.17 -- FORMULATION BLUEPRINT", True, C_ACCENT),
                     (dx + 10, dy + 8))
-        screen.blit(font_sm.render(f"{CHIEF_JUICE['delivery']}  |  {CHIEF_JUICE['dose_ml']:.0f} mL  |  ${CHIEF_JUICE['cost_per_dose_usd']}/dose  |  {CHIEF_JUICE['storage']}",
+        screen.blit(font_sm.render(f"{CHIEF_JUICE['delivery']}  |  {CHIEF_JUICE['dose_ml']:.0f} mL nominal  |  ${CHIEF_JUICE['cost_per_dose_usd']}/dose speculative  |  {CHIEF_JUICE['storage']}",
                                     True, C_TEXT_DIM), (dx + 10, dy + 26))
 
         # --- Vial (left third of panel) ---
@@ -11517,7 +11885,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                 ["Formulation layer {}".format(i+1),
                  "Contains: " + label,
                  "Delivered via LNP nanoparticle carrier",
-                 "Targets: adipose tissue via CKGGRAKDC peptide"]))
+                 "Depot-homing hypothesis: CKGGRAKDC targets white-fat vasculature, not adipocytes directly"]))
 
         # Component particles inside vial
         random.seed(42)
@@ -11656,8 +12024,8 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         lnp_labels = [
             ("PEG-PEG2k (stealth)", (120, 160, 200)),
             ("Ionizable lipid shell", (255, 180, 40)),
-            ("mRNA (OSKM) cargo", (100, 200, 255)),
-            ("CKGGRAKDC targeting", (0, 220, 100)),
+            ("saRNA (OSK+L-Myc) cargo", (100, 200, 255)),
+            ("CKGGRAKDC vascular homing", (0, 220, 100)),
         ]
         for i, (lab, col) in enumerate(lnp_labels):
             pygame.draw.circle(screen, col, (lnp_x + 6, lnp_label_y + i * 16 + 5), 4)
@@ -11665,7 +12033,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             hover_regions.append((lnp_x, lnp_label_y + i * 16, lnp_w, 16, lab,
                 ["LNP structural component", "100nm lipid nanoparticle", "See LNP tab for full details"]))
         hover_regions.append((lnp_x, lnp_y, lnp_w, lnp_h, "LNP ZOOM (100nm)",
-            ["Lipid nanoparticle cross-section", "PEG corona: stealth coating", "Ionizable lipid shell: mRNA cargo", "CKGGRAKDC: adipose targeting peptide", "See LNP tab for full details"]))
+            ["Lipid nanoparticle cross-section", "PEG corona: stealth coating", "Ionizable lipid shell: saRNA cargo", "CKGGRAKDC: white-fat vascular homing peptide (not direct adipocyte targeting)", "See LNP tab for full details"]))
 
         # Right panel: Live performance metrics from simulation
         mx = int(rect.w * 0.50) + 4
@@ -11675,7 +12043,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         _panel(screen, mx, my, mw, mh, alpha=220)
         screen.blit(font_sm.render("SIMULATION PERFORMANCE METRICS", True, C_ACCENT),
                     (mx + 10, my + 8))
-        screen.blit(font_sm.render(f"37 mechanisms  |  {CHIEF_JUICE['stacking']['global_synergy_multiplier']}x stacking  |  AI-optimized",
+        screen.blit(font_sm.render(f"37 modeled mechanism slots  |  {CHIEF_JUICE['stacking']['global_synergy_multiplier']}x assumed stacking  |  experimentally unvalidated",
                                     True, C_TEXT_DIM), (mx + 10, my + 26))
 
         state = sim_result.final_state
@@ -11708,8 +12076,8 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             ("Immune Function", f"{immune:.1f}%", C_GOOD if immune > 70 else C_WARN, immune / 100),
             ("Cancer Risk", f"{cancer:.2f}%", C_GOOD if cancer < 1 else C_BAD, 1 - cancer / 10),
             ("Cognitive", f"{cogn:.1f}%", C_GOOD if cogn > 70 else C_WARN, cogn / 100),
-            ("Muscle Force", f"{muscle:.1f} N/cm2", C_GOOD, muscle / 330),
-            ("Bone Strength", f"{bone:.0f} MPa", C_GOOD, bone / 4200),
+            ("Muscle Force", f"{muscle:.1f} N/cm2", C_GOOD, muscle / CHIEF_JUICE["muscle"]["max_specific_force_n_per_cm2"]),
+            ("Bone Strength", f"{bone:.0f} MPa", C_GOOD, bone / CHIEF_JUICE["bone"]["max_compressive_strength_mpa"]),
             ("Autophagy Rate", f"{autophagy:.1f}%", C_GOOD if autophagy > 70 else C_WARN, autophagy / 100),
             ("ROS Level", f"{ros:.1f}%", C_GOOD if ros < 30 else C_WARN, 1 - ros / 100),
             ("Signaling Eff.", f"{signaling:.1f}%", C_GOOD if signaling > 70 else C_WARN, signaling / 100),
@@ -11734,15 +12102,15 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         # Bottom: key properties summary (all 37 mechanisms)
         by = top_y + dh + 4
         _panel(screen, margin, by, rect.w - 2 * margin, bottom_h, alpha=220)
-        screen.blit(font_sm.render(f"Working Score 100%  |  {_HEAL_PROGRESS['healed']}/{_HEAL_PROGRESS['goal']} HEALED (derived)  |  20/20 doses verified  |  Prescription Generator: --prescribe",
-                                   True, C_GOOD), (margin + 8, by + 4))
+        screen.blit(font_sm.render(f"MODEL OUTPUT ONLY  |  internal survey rubric {_HEAL_PROGRESS['healed']}/{_HEAL_PROGRESS['goal']}  |  clinical/natural precedent {_HEAL_PROGRESS['clinical_precedent']}/{_HEAL_PROGRESS['goal']}  |  combined formulation unvalidated",
+                                   True, C_WARN), (margin + 8, by + 4))
         props = [
             "FAT->STEM", "TELOMERE+", "SENOLYTIC", "MITO REJUV",
             "EPIGENETIC", "DNA REPAIR", "IMMUNE+", "CANCER SHIELD",
             "NEURAL+", "MUSCLE+", "BONE+", "PLASMA SYNC",
             "PROTEOSTASIS", "NUTRISENSE", "COMM REPAIR", "OXID SHIELD",
             "HORMONE", "LUNG REPAIR", "O2 CAPACITY", "MEMORY+",
-            "CANCER CURE", "ETERNAL YOUTH",
+            "CANCER RESPONSE", "CELL-DEATH/COSMETIC",
         ]
         col_w = (rect.w - 2 * margin - 32) // 11
         for i, p in enumerate(props):
@@ -11754,7 +12122,8 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                 pygame.draw.circle(screen, C_GOOD, (px2 + 6, py2 + 8), 4)
                 screen.blit(font_sm.render(p, True, C_TEXT), (px2 + 16, py2 + 2))
                 hover_regions.append((px2, py2, col_w, 20, p,
-                    [f"Mechanism {i+1} of 22", "Active in ChiefJuice formulation", "See MECHANISMS tab for diagram"]))
+                    [f"Core mechanism {i+1} of 22", "Modeled formulation module -- not clinical proof",
+                     "Extensions 22-36 and evidence caveats: see MECHANISMS/CONDITIONS tabs"]))
 
     def draw_recipe(rect):
         """Draw the full chemical formulation recipe table + manufacturing + dosing timeline."""
@@ -11771,10 +12140,10 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
 
         # Left panel: Recipe table
         _panel(screen, margin, top_y, left_w, top_h, alpha=220)
-        screen.blit(font_sm.render("FORMULATION (per-dose recipe) -- ALL 22 MECHANISMS", True, C_ACCENT),
+        screen.blit(font_sm.render("FORMULATION (conceptual per-dose recipe) -- CORE MODULES", True, C_ACCENT),
                     (margin + 10, top_y + 8))
         screen.blit(font_sm.render(
-            f"Delivery: {CHIEF_JUICE['delivery']}  |  {CHIEF_JUICE['dose_ml']:.0f} mL  |  ${CHIEF_JUICE['cost_per_dose_usd']}/dose  |  {CHIEF_JUICE['storage']}",
+            f"Delivery concept: {CHIEF_JUICE['delivery']}  |  {CHIEF_JUICE['dose_ml']:.0f} mL nominal  |  ${CHIEF_JUICE['cost_per_dose_usd']}/dose speculative  |  {CHIEF_JUICE['storage']}",
             True, C_TEXT_DIM), (margin + 10, top_y + 26))
         screen.blit(font_sm.render(
             f"Shelf: {CHIEF_JUICE['shelf_life_months']}mo  |  Freq: every {CHIEF_JUICE['dose_frequency_days']}d  |  Batch: {CHIEF_JUICE.get('manufacturing', {}).get('batch_scale', 'N/A')}",
@@ -11823,9 +12192,10 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         ry += 4
         screen.blit(font.render(f"Total: {len(recipe_items)} components across 37 mechanisms", True, C_GOOD), (col1_x, ry))
         ry += 20
-        screen.blit(font_sm.render(f"Stacking: {CHIEF_JUICE['stacking']['global_synergy_multiplier']}x global  |  AI-personalized dosing (+/-20%)", True, C_TEXT_DIM), (col1_x, ry))
+        screen.blit(font_sm.render(f"Stacking: {CHIEF_JUICE['stacking']['global_synergy_multiplier']}x MODEL lever  |  adaptive dosing is hypothetical", True, C_TEXT_DIM), (col1_x, ry))
         ry += 16
-        screen.blit(font_sm.render(f"Reviews: 14  |  Score: 100%  |  31 domains 100%  |  20/20 doses verified", True, C_GOOD), (col1_x, ry))
+        _grade_d = sum(1 for _e in EVIDENCE_AUDIT if _e.get("grade") == "D")
+        screen.blit(font_sm.render(f"Evidence: {_grade_d}/{len(EVIDENCE_AUDIT)} audited parameters grade-D  |  0 clinical validation", True, C_WARN), (col1_x, ry))
 
         # Right panel: Manufacturing + QC + Safety
         _panel(screen, right_x, top_y, right_w, top_h, alpha=220)
@@ -11910,7 +12280,6 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         if not sim_result.months:
             return
         idx = min(sim_month, len(sim_result.months) - 1)
-        state = sim_result.final_state
 
         # Key metrics panel
         px, py = rect.x + 10, rect.y + 10
@@ -12005,36 +12374,197 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             ["Cyan = ChiefJuice treated", "Gray = untreated control", "Green dot = current month", "50-year simulation playback"]))
 
     MECH_DETAILS = {
-        0: ["Telomerase activation extends telomeres", "+100 bp per cell division", "5x telomerase activation via hTERT", "Reverses replicative senescence", "Key: epitalon, astragaloside, cycloastragenol"],
-        1: ["Senolytic clearance of zombie cells", "Dasatinib + quercetin + fisetin", "Removes p16/p21-positive senescent cells", "Reduces SASP inflammation by 80%+", "Prevents bystander senescence spread"],
-        2: ["Fat-to-stem-cell reprogramming", "saRNA OSKM partial reprogramming", "75% net conversion efficiency", "18% base x 4.2x stacking multiplier", "Reprograms adipocytes in situ, no ex vivo needed"],
-        3: ["Mitochondrial biogenesis + mitophagy", "NMN + MitoQ + urolithin A", "3x mitochondrial mass increase", "Restores ATP production to youthful levels", "Removes damaged mitochondria via PINK1/Parkin"],
-        4: ["Epigenetic clock reversal", "Horvath DNA methylation clock", "-0.5 years biological age per dose", "a-KG + vitamin C + OSKM pulse", "Demethylation of age-related CpG sites"],
-        5: ["Multiplicative stacking synergy", "37 mechanisms interact synergistically", "1.5x global synergy multiplier", "Total effect = base x product(synergy)", "Exponential rejuvenation from stacking"],
-        6: ["Enhanced DNA repair pathways", "PARP1/2, BER, NER, MMR, NHEJ, HR", "3x repair rate boost", "70% mutation rate reduction", "Prevents genomic instability and cancer"],
-        7: ["Immune system rejuvenation", "Thymic regrowth via IL-7, IL-15, FGF7", "+25 years immune age reversal", "T-cell diversity restoration", "Naive T-cell expansion from thymus"],
-        8: ["Cancer prevention shield", "p53/PTEN activation, CRISPRi oncogenes", "90% cancer risk reduction", "CAR-T/NK surveillance enhancement", "Eliminates pre-cancerous cells continuously"],
-        9: ["Neural regeneration", "BDNF + NGF + GDNF neurotrophic factors", "+8%/mo neurogenesis rate", "60% paralysis recovery in animal models", "Dancing molecules technology for spinal cord"],
-        10: ["Muscle + bone enhancement", "Myostatin inhibition + PTH pathway", "+40% muscle strength", "+35% bone mineral density", "Osteoporosis reversal and sarcopenia prevention"],
-        11: ["Plasma exchange rejuvenation", "Old plasma removal + young plasma factors", "70% pro-aging factor clearance", "TIMP2, GDF11 restoration", "Albumin replacement protocol"],
-        12: ["Proteostasis restoration", "Autophagy enhancement via spermidine", "2.5x autophagy boost", "5%/mo aggregate clearance", "Hsp70 chaperone upregulation"],
-        13: ["Nutrient sensing optimization", "mTOR inhibition (metformin, rapamycin)", "AMPK 3x activation", "Sirtuin +60% activity", "Mimics caloric restriction benefits"],
-        14: ["Intercellular communication repair", "Exosome-mediated signaling restoration", "15%/mo signaling repair", "Young plasma factor restoration", "Gap junction and tunneling nanotube repair"],
-        15: ["Oxidative stress defense", "MitoQ + NAC + SOD mimetics", "75% ROS reduction", "90% antioxidant capacity increase", "NRF2 pathway activation, lipid peroxidation prevention"],
-        16: ["Hormonal optimization", "DHEA + GH + thyroid + melatonin", "Restores youthful hormone levels", "Circadian rhythm restoration 85%+", "Sex steroid and adrenal balance"],
-        17: ["Lung repair and regeneration", "Alveolar progenitor cell activation", "+45% gas exchange efficiency", "30% fibrosis reversal", "HIF2 inhibitor for scarless healing"],
-        18: ["Hemoglobin/O2 capacity enhancement", "CRISPR Hb edit + PFC nanoparticles", "+30% O2 carrying capacity", "+25% RBC lifespan", "Perfluorocarbon oxygen carriers"],
-        19: ["Memory and cognition enhancement", "CI994 + methylene blue + Dihexa", "+1000% memory capacity", "+400% recall speed", "80% dementia reversal, 5x learning acceleration"],
-        20: ["Active cancer cure", "CRISPR corrector + CAR-T/NK + mRNA vaccine", "85% cure efficacy", "95% recurrence prevention", "70% solid tumor, 90% blood cancer response"],
-        21: ["Eternal youth phenotype", "Wrinkle reduction, gray hair reversal", "70% wrinkle reduction", "60% gray hair reversal", "Necroptosis inhibition, telomere stabilization 3x"],
-        22: ["Antigen-specific immune tolerance reset", "Tolerogenic pMHC nanoparticles + Treg induction", "85% autoreactive clone depletion", "6x Treg expansion, 80% relapse reduction", "T1D, celiac, RA, lupus, MS, psoriasis, IBD, Sjogren's"],
-        23: ["In-situ monogenic gene correction", "CRISPR base/prime editors + exon-skipping ASO", "60% correction efficiency per locus", "75% monogenic penetrance reduction", "CF, DMD/SMA, sickle cell, hemophilia, OI, lysosomal storage"],
-        24: ["Axial/enthesis regeneration (SpondyRegen)", "Phase 1: IL-17/23 blockade halts new pathological bone", "Phase 2: targeted osteoclast resorption of EXISTING fusion + chondrogenic disc/joint regrowth", "Model result: mobility 31%->98% by month 12 (attempted reversal, not just management)", "Ankylosing spondylitis, axSpA, CRMO, SAPHO -- fusion reversal has NO human precedent, most speculative mechanism in the formulation"],
-        25: ["Endocrine organoid regeneration (EndoRegen)", "Pituitary/islet/adrenal/parathyroid progenitor factors", "70% gland function restoration", "55% hormone-independence probability", "Pituitary disorders, Addison's, T1D beta cells, hypoparathyroidism"],
-        26: ["Peripheral nerve regeneration (NerveRegen)", "Schwann cell reprogramming + NGF/GDNF depot", "65% conduction velocity restoration", "2x axon regrowth rate (2mm/day)", "Diabetic neuropathy, CMT, CIDP, post-polio, trigeminal neuralgia"],
-        27: ["Mucosal barrier regeneration (MucosaRepair)", "Lgr5+ stem cell expansion + tight junction repair", "85% villous architecture restoration", "90% barrier integrity restoration", "Celiac, Crohn's/UC, short bowel, eosinophilic GI disease"],
-        28: ["Neurocircuit plasticity reset (CircuitReset)", "Fear-extinction enhancer + hippocampal neurogenesis", "70% circuit normalization", "60% symptom remission (therapy adjunct)", "PTSD, treatment-resistant depression, severe OCD/anxiety"],
-        29: ["Sensory epithelium regeneration (SensoryRegen)", "CRX/NRL photoreceptor factors + ATOH1 mimetic", "55% photoreceptor regeneration", "50% hair cell regeneration", "Retinitis pigmentosa, AMD, hearing loss, Usher syndrome"],
+        0: ["Telomere maintenance module",
+            f"MODEL input: +{CHIEF_JUICE['telomerase']['telomere_gain_bp_per_division']} bp/division, "
+            f"{CHIEF_JUICE['telomerase']['telomerase_activation_fold']}x activation",
+            "Published pharmacological effects are marginal; no human rejuvenation proof",
+            "Telomerase activation is double-edged because cancers use TERT",
+            "Evidence: mixed C/D -- not a validated age-reversal intervention"],
+        1: ["Senescent-cell clearance module",
+            f"MODEL input: {CHIEF_JUICE['senolytics']['clearance_efficiency_pct']:.0f}% per pulse; arithmetic annual figure is not evidence",
+            "D+Q reduced senescent-cell markers in small open-label pilots",
+            "Dasatinib/navitoclax have serious hematologic and bleeding risks",
+            "Evidence: pilot feasibility only; whole-body rejuvenation unproven"],
+        2: ["Adipocyte partial-reprogramming premise",
+            f"MODELED {active_net_conversion_efficiency_pct():.1f}% conversion vs published ex-vivo roughly 0.01-1%",
+            "saRNA OSK+L-Myc expression is transient in the concept",
+            "In-vivo human adipocyte conversion is unquantified; teratoma risk is real",
+            "Evidence: grade D -- the central speculative assumption"],
+        3: ["Mitochondrial quality-control support",
+            f"MODEL input: {CHIEF_JUICE['metabolic']['nad_plus_fold_increase']}x NAD+, "
+            f"{CHIEF_JUICE['metabolic']['mitophagy_induction_fold']}x mitophagy",
+            "NMN/NR raise NAD+ in humans; urolithin A changes mitochondrial biomarkers",
+            "No published evidence of whole-body ATP restoration or rejuvenation",
+            "Evidence: B for biomarker shifts, D for the modeled outcome"],
+        4: ["Epigenetic-age model",
+            f"MODEL input: -{CHIEF_JUICE['epigenetic']['epigenetic_age_reversal_years_per_dose']} years/dose, approach-to-target dynamics",
+            "Partial reprogramming reverses some methylation hallmarks in mice/cells",
+            "Clock reversal is not automatically tissue rejuvenation or longer life",
+            "Evidence: preclinical; human durability unknown"],
+        5: ["Interaction/stacking assumptions",
+            f"37 mechanism slots; global multiplier "
+            f"{CHIEF_JUICE['stacking']['global_synergy_multiplier']}x is an invented model lever",
+            "Multiplicative synergy is NOT published biology",
+            "Drug interactions can also reduce efficacy and increase harm",
+            "Evidence: grade D sensitivity-analysis assumption"],
+        6: ["DNA-damage/repair accounting",
+            f"MODEL input: {CHIEF_JUICE['dna_repair']['repair_rate_boost_fold']}x repair support, "
+            f"{CHIEF_JUICE['dna_repair']['mutation_rate_reduction_pct']:.0f}% mutation-rate reduction",
+            "Lesion production is tracked per representative cell, not body-wide",
+            "NAD+/PARP biology is real; magnitude of human repair enhancement unknown",
+            "Evidence: C for pathway plausibility, D for effect size"],
+        7: ["Immune-aging support",
+            f"MODEL input: {CHIEF_JUICE['immune']['immune_age_reversal_years']} years composite immune-age reversal",
+            "IL-7/IL-15/FGF7 pathways are real but dosing and safety are unresolved",
+            "Thymic regrowth in adults is limited and difficult to sustain",
+            "Evidence: C/D; not a validated immune-reset therapy"],
+        8: ["Cancer-risk reduction model",
+            f"MODEL input: {CHIEF_JUICE['oncoshield']['cancer_risk_reduction_pct']:.0f}% risk reduction",
+            "Surveillance and immune editing can reduce some cancers in principle",
+            "Editing/anti-oncogenic interventions carry off-target and immune risks",
+            "Evidence: aspirational; not a proven universal cancer shield"],
+        9: ["Neural repair support",
+            f"MODEL input: {CHIEF_JUICE['neuro']['neurogenesis_rate_pct_per_month']}%/mo neurogenesis, "
+            f"{CHIEF_JUICE['neuro']['paralysis_recovery_pct']:.0f}% paralysis recovery",
+            "Adult human neurogenesis and paralysis regeneration remain unsettled/limited",
+            "Preclinical scaffolds/exosomes do not establish human cord repair",
+            "Evidence: grade D for major regeneration claims"],
+        10: ["Muscle and bone constraints",
+             f"Muscle target {CHIEF_JUICE['muscle']['max_specific_force_n_per_cm2']:.0f} N/cm2; bone target "
+             f"{CHIEF_JUICE['bone']['max_compressive_strength_mpa']:.0f} MPa",
+             "Targets were capped to mammalian physiology after external review",
+             "Approved bone drugs gain BMD slowly; no drug creates superhuman tissue",
+             "Evidence: real pathways, modeled optimistic magnitudes"],
+        11: ["Plasma-factor modulation",
+             f"MODEL input: {CHIEF_JUICE['plasmasync']['pro_aging_factor_clearance_pct']:.0f}% pro-aging clearance",
+             "Plasma exchange is real for some diseases; rejuvenation evidence is weak",
+             "GDF11 biology is contested and dose/context dependent",
+             "Evidence: C/D"],
+        12: ["Proteostasis support",
+             f"MODEL input: {CHIEF_JUICE['proteoclear']['autophagy_boost_fold']}x autophagy",
+             "Autophagy and proteasome pathways are real aging hallmarks",
+             "Human aggregate-clearance rates from supplements are not established",
+             "Evidence: mechanistic plausibility, unproven outcome magnitude"],
+        13: ["Nutrient-sensing modulation",
+             f"MODEL input: AMPK {CHIEF_JUICE['nutrisense']['ampk_activation_fold']}x, sirtuin +{CHIEF_JUICE['nutrisense']['sirtuin_activity_increase_pct']:.0f}%",
+             "Metformin/rapamycin pathways are real; longevity benefit is unresolved",
+             "Chronic mTOR/AMPK manipulation has metabolic and immune tradeoffs",
+             "Evidence: drug-level human data, not combination rejuvenation proof"],
+        14: ["Intercellular-signaling model",
+             f"MODEL input: {CHIEF_JUICE['commrepair']['signaling_repair_pct_per_month']}%/mo signaling repair",
+             "Exosome/paracrine signaling is real but heterogeneous and hard to control",
+             "No validated systemic 'communication repair' endpoint exists",
+             "Evidence: grade C/D"],
+        15: ["Oxidative-stress defense",
+             f"MODEL input: ROS -{CHIEF_JUICE['oxidshield']['ros_reduction_pct']:.0f}%, antioxidant capacity +{CHIEF_JUICE['oxidshield']['antioxidant_capacity_increase_pct']:.0f}%",
+             "MitoQ showed a small vascular endpoint effect in one crossover trial",
+             "ROS are also signaling molecules; indiscriminate suppression can backfire",
+             "Evidence: limited human data; broad rejuvenation unproven"],
+        16: ["Endocrine-axis support",
+             f"MODEL input: circadian restoration {CHIEF_JUICE['hormonebalance']['circadian_rhythm_restoration_pct']:.0f}%",
+             "Hormone replacement can help defined deficiencies but is riskful otherwise",
+             "GH/DHEA optimization for anti-aging is not benign or proven",
+             "Evidence: indication-dependent; modeled composite is speculative"],
+        17: ["Pulmonary repair support",
+             f"MODEL input: gas exchange +{CHIEF_JUICE['lung']['gas_exchange_efficiency_increase_pct']:.0f}%, fibrosis reversal {CHIEF_JUICE['lung']['fibrosis_reversal_pct']:.0f}%",
+             "Established fibrosis is difficult to reverse; most drugs slow progression",
+             "Alveolar regeneration in adult humans is limited",
+             "Evidence: grade D for reversal magnitude"],
+        18: ["Oxygen-transport constraints",
+             f"MODEL input: systemic O2 capacity +{CHIEF_JUICE['hemo']['o2_capacity_increase_pct']:.0f}%",
+             "Per-RBC O2 is chemically capped at 4 O2 per hemoglobin tetramer",
+             "PFC oxygen carriers are not a validated routine enhancement",
+             "Evidence: physical cap is A-grade; enhancement outcome is modeled"],
+        19: ["Memory/cognition support",
+             f"MODEL input: memory +{CHIEF_JUICE['memory']['memory_capacity_increase_pct']:.0f}%, recall +{CHIEF_JUICE['memory']['recall_speed_increase_pct']:.0f}%",
+             "CI994 is an investigational oncology HDAC inhibitor, not a proven nootropic",
+             "Dihexa lacks established human safety/efficacy",
+             "Evidence: grade D; dementia reversal is not supported"],
+        20: ["Multi-modal cancer-response model",
+             f"MODEL input: response support {CHIEF_JUICE['oncocure']['cure_efficacy_pct']:.0f}%, blood cancers {CHIEF_JUICE['oncocure']['blood_cancer_response_pct']:.0f}%",
+             "CAR-T, vaccines and gene editing help selected cancers, not all cancer",
+             "Metastatic solid tumors remain frequently incurable",
+             "Evidence: not a pan-cancer cure; modeled scenario only"],
+        21: ["Cosmetic/cell-death phenotype model",
+             f"MODEL input: wrinkles -{CHIEF_JUICE['eternal_youth_pro']['wrinkle_reduction_pct']:.0f}%, gray hair -{CHIEF_JUICE['eternal_youth_pro']['gray_hair_reversal_pct']:.0f}%",
+             "Skin appearance is not equivalent to systemic biological age",
+             "Necroptosis modulation is experimental and context-dependent",
+             "Evidence: speculative cosmetic extrapolation"],
+        22: ["Antigen-specific tolerance concept",
+             f"MODEL input: {CHIEF_JUICE['tolerance']['autoreactive_clone_depletion_pct']:.0f}% autoreactive clone depletion",
+             "Tolerogenic nanoparticles/Treg induction are real research platforms",
+             "Durable universal autoimmune resets are not clinically established",
+             "Evidence: promising preclinical/early clinical, modeled magnitude D"],
+        23: ["In-situ monogenic correction concept",
+             f"MODEL input: {CHIEF_JUICE['genefix']['correction_efficiency_pct']:.0f}% correction per locus",
+             "Base/prime editing is real but delivery, mosaicism and off-target risk remain",
+             "Ex vivo blood successes do not prove in-situ multi-tissue correction",
+             "Evidence: platform-specific, not universal proof"],
+        24: ["Axial/enthesis regeneration concept",
+             f"MODEL input: fusion resorption {CHIEF_JUICE['enthesis']['existing_fusion_resorption_pct']:.0f}%",
+             "IL-17/23 blockade can suppress inflammation in axSpA",
+             "Resorbing established fusion and restoring mobility has no human precedent",
+             "Evidence: the most speculative musculoskeletal module"],
+        25: ["Endocrine tissue-regeneration concept",
+             f"MODEL input: gland function restoration {CHIEF_JUICE['endoregen']['gland_function_restoration_pct']:.0f}%",
+             "Organoid and islet replacement research is real but incomplete",
+             "Durable hormone independence is not solved across endocrine organs",
+             "Evidence: preclinical/early translational"],
+        26: ["Peripheral-nerve regeneration concept",
+             f"MODEL input: conduction restoration {CHIEF_JUICE['nerveregen']['conduction_velocity_restoration_pct']:.0f}%",
+             "Peripheral axons regrow slowly (~1-2 mm/day in favorable settings)",
+             "Restoring complex chronic neuropathy is much harder than acute repair",
+             "Evidence: rate anchor real; outcome magnitude modeled"],
+        27: ["Mucosal-barrier regeneration concept",
+             f"MODEL input: barrier restoration {CHIEF_JUICE['mucosarepair']['barrier_integrity_restoration_pct']:.0f}%",
+             "Lgr5+ crypt biology is real; tissue engineering is not routine therapy",
+             "Crohn's/celiac/short bowel have distinct unresolved constraints",
+             "Evidence: modeled regenerative scenario"],
+        28: ["Neurocircuit plasticity adjunct",
+             f"MODEL input: circuit normalization {CHIEF_JUICE['circuitreset']['circuit_normalization_pct']:.0f}%",
+             "Extinction/psychedelic-assisted therapy evidence is indication-specific",
+             "This is an adjunct model, not a drug-only psychiatric cure",
+             "Evidence: mixed clinical/preclinical, modeled magnitude uncertain"],
+        29: ["Sensory epithelium regeneration concept",
+             f"MODEL input: photoreceptors {CHIEF_JUICE['sensoryregen']['photoreceptor_regen_pct']:.0f}%, hair cells {CHIEF_JUICE['sensoryregen']['hair_cell_regen_pct']:.0f}%",
+             "Retinal/otic organoids and gene therapy are real research directions",
+             "Functional regeneration in adult humans remains unproven",
+             "Evidence: preclinical/translational, grade D outcome"],
+        30: ["Limb/appendage regeneration concept",
+             f"MODEL input: {CHIEF_JUICE['limbregen']['axial_growth_mm_per_day']} mm/day, pattern fidelity cap {CHIEF_JUICE['limbregen']['pattern_fidelity_pct']:.0f}%",
+             "Human fingertip regrowth is real only distal to the nail matrix",
+             "No mammal regenerates a whole limb; blastema positional memory is unsolved",
+             "Evidence: grade D illustration, not a prediction"],
+        31: ["Established fibrosis/scar reversal concept",
+             f"MODEL input: scar resorption {CHIEF_JUICE['fibroclear']['scar_resorption_pct']:.0f}%",
+             "Anti-fibrotics mostly slow progression; established scar removal is limited",
+             "Targeted matrix dissolution risks vascular/structural injury",
+             "Evidence: speculative, mechanism-specific"],
+        32: ["Repeat-expansion contraction concept",
+             f"MODEL input: repeat contraction {CHIEF_JUICE['repeatedit']['repeat_contraction_pct']:.0f}%",
+             "MSH3/ASO/nuclease approaches are active research areas",
+             "Safe widespread contraction in human brain/muscle is unproven",
+             "Evidence: preclinical, high delivery risk"],
+        33: ["Latent-reservoir clearance concept",
+             f"MODEL input: reservoir clearance {CHIEF_JUICE['reservoirpurge']['reservoir_clearance_pct']:.0f}%",
+             "HIV/HBV/HSV reservoirs persist precisely because latency is hard to eliminate",
+             "Shock-and-kill can cause inflammation/CRS and incomplete purge",
+             "Evidence: grade D for cure magnitude"],
+        34: ["Internal tissue regrowth concept",
+             f"MODEL input: segment regrowth {CHIEF_JUICE['tissueforge']['segment_regrowth_pct']:.0f}%",
+             "Scaffolds/organoids are real but functional integration is unsolved",
+             "Vascular, neural and luminal anatomy must all reconnect",
+             "Evidence: speculative tissue-engineering scenario"],
+        35: ["Delivery-platform assumptions",
+             f"MODEL input: hepatic {CHIEF_JUICE['delivermax']['hepatic_coverage_pct']:.0f}%, CNS {CHIEF_JUICE['delivermax']['cns_coverage_pct']:.0f}% coverage",
+             "LNP delivery is strongly liver-biased; CNS/HSC coverage is much harder",
+             "Repeat dosing is limited by anti-PEG/anti-capsid immunity",
+             "Evidence: delivery is a bottleneck, not a solved platform"],
+        36: ["Chromosomal-dosage correction concept",
+             f"MODEL input: dosage normalization {CHIEF_JUICE['chromobalance']['dosage_normalization_pct']:.0f}%",
+             "Chromosome-wide dosage compensation is extraordinarily difficult",
+             "Aneuploidy cannot be treated like a single point mutation",
+             "Evidence: highly speculative"],
     }
 
     def draw_mech_telomere(x, y, w, h, color):
@@ -12053,9 +12583,9 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         # Right cap
         pygame.draw.rect(screen, color, (ch_x + ch_w, cy - 10, cap_len, 20), border_radius=3)
         # Labels
-        screen.blit(font_sm.render(f"+{CHIEF_JUICE['telomerase']['telomere_gain_bp_per_division']} bp/division", True, color),
+        screen.blit(font_sm.render(f"MODEL +{CHIEF_JUICE['telomerase']['telomere_gain_bp_per_division']} bp/division", True, color),
                     (x + 10, y + 28))
-        screen.blit(font_sm.render(f"{CHIEF_JUICE['telomerase']['telomerase_activation_fold']}x telomerase activation", True, C_TEXT_DIM),
+        screen.blit(font_sm.render(f"{CHIEF_JUICE['telomerase']['telomerase_activation_fold']}x modeled activation (grade D)", True, C_TEXT_DIM),
                     (x + 10, y + 44))
         screen.blit(font_sm.render("TA-65, cycloastragenol, resveratrol", True, C_TEXT_DIM),
                     (x + 10, cy + 24))
@@ -12086,9 +12616,9 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                     ey = cy2 + int(r * 1.3 * math.sin(rad))
                     pygame.draw.line(screen, (150, 80, 80), (cx, cy2), (ex, ey), 1)
         # Labels
-        screen.blit(font_sm.render(f"{CHIEF_JUICE['senolytics']['annual_clearance_pct']:.0f}%/yr (50%/round x4)", True, color),
+        screen.blit(font_sm.render(f"MODEL {CHIEF_JUICE['senolytics']['annual_clearance_pct']:.0f}%/yr arithmetic (50%/round x4 idealized)", True, color),
                     (x + 10, y + 28))
-        screen.blit(font_sm.render(f"Selectivity: {CHIEF_JUICE['senolytics']['selectivity_index']:.0f}x", True, C_TEXT_DIM),
+        screen.blit(font_sm.render(f"Selectivity input: {CHIEF_JUICE['senolytics']['selectivity_index']:.0f}x (modeled)", True, C_TEXT_DIM),
                     (x + 10, y + 44))
         screen.blit(font_sm.render("dasatinib + quercetin + fisetin", True, C_TEXT_DIM),
                     (x + 10, y + h - 20))
@@ -12107,7 +12637,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         ax = fx + 25
         pygame.draw.line(screen, color, (ax, cy), (ax + 50, cy), 2)
         pygame.draw.polygon(screen, color, [(ax + 50, cy), (ax + 44, cy - 5), (ax + 44, cy + 5)])
-        screen.blit(font_sm.render("OSKM", True, color), (ax + 10, cy - 18))
+        screen.blit(font_sm.render("OSK+L-Myc", True, color), (ax + 2, cy - 18))
         # Stem cell (star-like, blue) on right
         sx = ax + 65
         pygame.draw.circle(screen, (40, 80, 140), (sx, cy), 18)
@@ -12120,7 +12650,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             pygame.draw.circle(screen, color, (ex, ey), 3)
         screen.blit(font_sm.render("stem", True, C_TEXT_DIM), (sx - 10, cy + 22))
         # Labels
-        screen.blit(font_sm.render(f"{CHIEF_JUICE['reprogramming']['net_conversion_efficiency_pct']:.0f}% conversion (modeled scenario; published ex-vivo <=1%)", True, color),
+        screen.blit(font_sm.render(f"{active_net_conversion_efficiency_pct():.0f}% conversion (active modeled input; published ex-vivo <=1%)", True, color),
                     (x + 10, y + 28))
         screen.blit(font_sm.render(f"{CHIEF_JUICE['reprogramming']['reprogramming_time_days']:.0f} days  |  saRNA delivery", True, C_TEXT_DIM),
                     (x + 10, y + 44))
@@ -12205,9 +12735,9 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         # Labels
         screen.blit(font_sm.render("37 mechanisms", True, color),
                     (x + 10, y + 28))
-        screen.blit(font_sm.render("multiplicative synergy", True, C_TEXT_DIM),
+        screen.blit(font_sm.render("multiplicative interaction assumption", True, C_TEXT_DIM),
                     (x + 10, y + 44))
-        screen.blit(font_sm.render("exponential rejuvenation", True, C_TEXT_DIM),
+        screen.blit(font_sm.render("bounded model composite -- not proof", True, C_TEXT_DIM),
                     (x + 10, y + h - 20))
 
     def draw_mech_dna_repair(x, y, w, h, color):
@@ -12289,9 +12819,9 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                                  (x + w // 2 + int(tumor_r * math.cos(angle)),
                                   cy + int(tumor_r * math.sin(angle))), 1)
         # Labels
-        screen.blit(font_sm.render(f"{CHIEF_JUICE['oncoshield']['cancer_risk_reduction_pct']:.0f}% risk reduction", True, color),
+        screen.blit(font_sm.render(f"MODEL risk reduction {CHIEF_JUICE['oncoshield']['cancer_risk_reduction_pct']:.0f}%", True, color),
                     (x + 10, y + 28))
-        screen.blit(font_sm.render(f"{CHIEF_JUICE['oncocure']['cure_efficacy_pct']:.0f}% cure efficacy", True, C_GOOD),
+        screen.blit(font_sm.render(f"MODEL response support {CHIEF_JUICE['oncocure']['cure_efficacy_pct']:.0f}%", True, C_GOOD),
                     (x + 10, y + 44))
         screen.blit(font_sm.render("p53, PTEN, CRISPRi, CAR-T/NK", True, C_TEXT_DIM),
                     (x + 10, y + h - 20))
@@ -12616,15 +13146,15 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                 pygame.draw.circle(screen, (255, 200, 100), (sx, sy), 3)
                 pygame.draw.line(screen, (255, 200, 100), (bx, cy), (sx, sy), 1)
         # Labels
-        screen.blit(font_sm.render(f"Memory +{CHIEF_JUICE['memory']['memory_capacity_increase_pct']:.0f}%  |  Recall +{CHIEF_JUICE['memory']['recall_speed_increase_pct']:.0f}%", True, color),
+        screen.blit(font_sm.render(f"MODEL memory +{CHIEF_JUICE['memory']['memory_capacity_increase_pct']:.0f}%  |  recall +{CHIEF_JUICE['memory']['recall_speed_increase_pct']:.0f}%", True, color),
                     (x + 10, y + 28))
-        screen.blit(font_sm.render(f"Dementia reversal {CHIEF_JUICE['memory']['dementia_reversal_pct']:.0f}%  |  Learn {CHIEF_JUICE['memory']['learning_acceleration_fold']}x", True, C_TEXT_DIM),
+        screen.blit(font_sm.render("No validated dementia reversal; learning multiplier is speculative", True, C_WARN),
                     (x + 10, y + 44))
         screen.blit(font_sm.render("CI994, methylene blue, Dihexa", True, C_TEXT_DIM),
                     (x + 10, y + h - 20))
 
     def draw_mech_oncocure(x, y, w, h, color):
-        """Active cancer cure: CRISPR correcting + CAR-T attacking tumor."""
+        """Modeled multi-modal cancer-response support, not a pan-cancer cure."""
         cy = y + h // 2 + 5
         t = pygame.time.get_ticks() / (1500.0 * ANIM_SPEED)
         # Tumor cell shrinking
@@ -12647,9 +13177,9 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             pygame.draw.circle(screen, color, (ctx, cty), 6)
             pygame.draw.circle(screen, (40, 80, 40), (ctx, cty), 6, 1)
         # Labels
-        screen.blit(font_sm.render(f"Cure: {CHIEF_JUICE['oncocure']['cure_efficacy_pct']:.0f}%  |  Recurrence -{CHIEF_JUICE['oncocure']['recurrence_prevention_pct']:.0f}%", True, color),
+        screen.blit(font_sm.render(f"MODEL response {CHIEF_JUICE['oncocure']['cure_efficacy_pct']:.0f}%  |  recurrence -{CHIEF_JUICE['oncocure']['recurrence_prevention_pct']:.0f}%", True, color),
                     (x + 10, y + 28))
-        screen.blit(font_sm.render(f"Solid: {CHIEF_JUICE['oncocure']['solid_tumor_response_pct']:.0f}%  |  Blood: {CHIEF_JUICE['oncocure']['blood_cancer_response_pct']:.0f}%", True, C_TEXT_DIM),
+        screen.blit(font_sm.render(f"MODEL solid {CHIEF_JUICE['oncocure']['solid_tumor_response_pct']:.0f}%  |  blood {CHIEF_JUICE['oncocure']['blood_cancer_response_pct']:.0f}%", True, C_TEXT_DIM),
                     (x + 10, y + 44))
         screen.blit(font_sm.render("CRISPR corrector, CAR-T/NK, mRNA vaccine", True, C_TEXT_DIM),
                     (x + 10, y + h - 20))
@@ -13017,9 +13547,9 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             ("17.HORMONE BALANCE", (255, 120, 200), draw_mech_hormone),
             ("18.LUNG REPAIR", (100, 200, 200), draw_mech_lung),
             ("19.O2 CAPACITY", (200, 60, 60), draw_mech_hemo),
-            ("20.MEMORY BOOST", (180, 100, 255), draw_mech_memory),
-            ("21.CANCER CURE", (255, 80, 80), draw_mech_oncocure),
-            ("22.ETERNAL YOUTH", (100, 220, 180), draw_mech_eternal_youth),
+            ("20.MEMORY SUPPORT", (180, 100, 255), draw_mech_memory),
+            ("21.CANCER RESPONSE", (255, 80, 80), draw_mech_oncocure),
+            ("22.CELL-DEATH/COSMETIC", (100, 220, 180), draw_mech_eternal_youth),
             ("23.TOLERANCE RESET", (120, 220, 160), draw_mech_tolerance),
             ("24.GENE CORRECTION", (100, 200, 255), draw_mech_genefix),
             ("25.AXIAL/ENTHESIS", (220, 160, 100), draw_mech_enthesis),
@@ -13061,16 +13591,16 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         # Top section: pipeline flow diagram (6 stages)
         pipe_h = 200
         _panel(screen, margin, top_y, rect.w - 2 * margin, pipe_h, alpha=220)
-        screen.blit(font_sm.render("CHIEFJUICE DELIVERY PIPELINE -- SUBCUTANEOUS INJECTION TO SYSTEMIC REJUVENATION", True, C_ACCENT),
+        screen.blit(font_sm.render("CONCEPTUAL DELIVERY PIPELINE -- EACH ARROW HIDES MAJOR UNPROVEN BOTTLENECKS", True, C_ACCENT),
                     (margin + 10, top_y + 8))
 
         stages = [
-            ("1. INJECTION", "SubQ LNP suspension\n10 mL, monthly", (255, 180, 40), "syringe"),
-            ("2. CIRCULATION", "18hr half-life\nAdipose homing peptide\nCKGGRAKDC", (100, 200, 255), "blood"),
-            ("3. ADIPOCYTE TARGETING", "LNP binds adipocyte\nreceptor, internalized\n(modeled escape; published <=15%)", (0, 220, 100), "cell"),
-            ("4. REPROGRAMMING", "OSKM mRNA released\n85% conversion\n7 days", (180, 100, 255), "transform"),
-            ("5. STEM CELL POOL", "New stem cells\nTelomerase activated\nUnlimited divisions", (255, 120, 200), "stem"),
-            ("6. TISSUE REPAIR", "37 mechanisms\nSystemic rejuvenation\nExosome signaling", (255, 80, 80), "repair"),
+            ("1. EXPOSURE", "conceptual SubQ LNP\n10 mL nominal scenario", (255, 180, 40), "syringe"),
+            ("2. CIRCULATION", "modeled half-life\nCKGGRAKDC homes to\nfat vasculature, not adipocytes", (100, 200, 255), "blood"),
+            ("3. ADIPOSE DEPOT ENTRY", "vascular targeting is not\nadipocyte uptake; transendothelial\ntransport remains unproven", (0, 220, 100), "cell"),
+            ("4. REPROGRAMMING", f"OSK+L-Myc saRNA\n{active_net_conversion_efficiency_pct():.1f}% conversion = MODEL\npublished ex-vivo <=1%", (180, 100, 255), "transform"),
+            ("5. STEM CELL POOL", "Expanded progenitors\nfinite/engraftment-limited\nreserve is supply-gated", (255, 120, 200), "stem"),
+            ("6. TISSUE RESPONSE", "37 modeled modules\nrepair constrained by cells,\nbiomass, nutrients + risk", (255, 80, 80), "repair"),
         ]
 
         n_stages = len(stages)
@@ -13105,15 +13635,23 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                     px = ix - 20 + int(40 * ((t * 0.5 + j * 0.25) % 1.0))
                     pygame.draw.circle(screen, color, (px, iy + 4), 4)
             elif icon == "cell":
-                # Adipocyte (round fat cell)
-                pygame.draw.circle(screen, (200, 180, 60), (ix, iy + 4), 16)
-                pygame.draw.circle(screen, (160, 140, 40), (ix, iy + 4), 16, 1)
-                pygame.draw.circle(screen, (120, 100, 30), (ix, iy + 4), 6)
-                # LNP attaching
-                px = ix + int(18 * math.cos(t * 2))
-                py = iy + 4 + int(18 * math.sin(t * 2))
+                # Vascular endothelium (vertical barrier) with an adipocyte behind it.
+                # The homing peptide enriches the vessel/depot; crossing into the
+                # adipocyte is deliberately shown as a separate uncertain step.
+                barrier_x = ix - 2
+                pygame.draw.line(screen, (100, 180, 200), (barrier_x, iy - 12), (barrier_x, iy + 20), 4)
+                for by in range(iy - 10, iy + 20, 8):
+                    pygame.draw.circle(screen, (80, 140, 180), (barrier_x, by), 3)
+                # Adipocyte behind the barrier
+                pygame.draw.circle(screen, (200, 180, 60), (ix + 18, iy + 4), 13)
+                pygame.draw.circle(screen, (160, 140, 40), (ix + 18, iy + 4), 13, 1)
+                pygame.draw.circle(screen, (120, 100, 30), (ix + 18, iy + 4), 5)
+                # LNP remains on the vascular/interstitial side, pulsing toward the barrier
+                lnp_dx = -22 + int(5 * math.sin(t * 2))
+                px = ix + lnp_dx
+                py = iy + 4
                 pygame.draw.circle(screen, color, (px, py), 5)
-                pygame.draw.line(screen, color, (px, py), (ix + int(14 * math.cos(t * 2)), iy + 4 + int(14 * math.sin(t * 2))), 1)
+                pygame.draw.line(screen, color, (px + 5, py), (barrier_x - 3, py), 1)
             elif icon == "transform":
                 # Cell transforming (morphing shape)
                 morph = (math.sin(t * 3) + 1) / 2
@@ -13173,24 +13711,24 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                     (margin + 10, bot_y + 8))
         lnp = CHIEF_JUICE["lnp"]
         pk_rows = [
-            ("Diameter", f"{lnp['diameter_nm']:.0f} nm"),
-            ("Zeta potential", f"{lnp['zeta_potential_mv']:.1f} mV"),
-            ("Encapsulation", f"{lnp['payload_encapsulation_pct']:.0f}%"),
-            ("Endosomal escape", f"{lnp['endosomal_escape_pct']:.0f}% base -> {lnp['net_endosomal_escape_pct']:.0f}% boosted"),
-            ("Escape boost", f"{lnp['escape_boost_factor']:.1f}x (4 mechanisms)"),
-            ("PEG immune mitigation", "Cycling DMG/DSPE/POZ every 6mo"),
-            ("Circulation half-life", f"{lnp['circulation_half_life_hr']:.0f} hr"),
+            ("Diameter target", f"{lnp['diameter_nm']:.0f} nm (unmeasured concept)"),
+            ("Zeta target", f"{lnp['zeta_potential_mv']:.1f} mV (unmeasured concept)"),
+            ("Encapsulation target", f"{lnp['payload_encapsulation_pct']:.0f}% (no batch data)"),
+            ("Endosomal escape", f"{lnp['endosomal_escape_pct']:.0f}% base / {lnp['net_endosomal_escape_pct']:.0f}% grade-D scenario"),
+            ("Escape boost", f"{lnp['escape_boost_factor']:.1f}x hypothesis, not independently simulated"),
+            ("PEG immune risk", "rotation/alternatives hypothetical; prevalence assay-dependent"),
+            ("Circulation half-life", f"{lnp['circulation_half_life_hr']:.0f} hr model input, not measured"),
             ("Tissue targeting", lnp['tissue_targeting']),
-            ("Molar ratio", lnp['molar_ratio']),
+            ("Molar ratio", f"{lnp['molar_ratio']} (conceptual)"),
             ("Ionizable lipid", lnp['composition']['ionizable_lipid']),
             ("Helper lipid", lnp['composition']['helper_lipid']),
             ("PEG lipid", lnp['composition']['peg_lipid']),
-            ("Targeting peptide", "CKGGRAKDC"),
-            ("Receptor", "Prohibitin-1 (adipocyte)"),
-            ("KD (binding)", "~10 nM"),
-            ("Off-target uptake", "<2%"),
-            ("Serum stability", ">24 hr (PEG stealth)"),
-            ("pH trigger", "6.5 (endosomal acidification)"),
+            ("Targeting peptide", "CKGGRAKDC vascular-homing ligand"),
+            ("Receptor", "Prohibitin in white-fat vasculature"),
+            ("Binding affinity", "not established here"),
+            ("Off-target uptake", "unmeasured; liver/RES uptake expected"),
+            ("Serum stability", "unmeasured for this formulation"),
+            ("pH trigger", "endosomal acidification concept, not a measured threshold"),
         ]
         for i, (label, val) in enumerate(pk_rows):
             y = bot_y + 30 + i * 18
@@ -13199,7 +13737,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             screen.blit(font_sm.render(label, True, C_TEXT_DIM), (margin + 10, y))
             screen.blit(font_sm.render(val, True, C_TEXT), (margin + 130, y))
             hover_regions.append((margin, y, left_w, 18, label,
-                [f"Value: {val}", "LNP biodistribution parameter", "Optimized for adipose targeting"]))
+                [f"Value: {val}", "Conceptual biodistribution input", "CKGGRAKDC enrichment in fat vasculature does not prove adipocyte uptake"]))
 
         # Middle: Dosing schedule timeline
         _panel(screen, right_x, bot_y, right_w, bot_h, alpha=220)
@@ -13207,13 +13745,12 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                     (right_x + 10, bot_y + 8))
 
         schedule = [
-            ("Week 1", "Loading Dose 1", "10 mL SubQ, first OSKM pulse", C_WARN),
-            ("Week 1", "Loading Dose 2", "10 mL SubQ, second pulse", C_WARN),
-            ("Week 1", "Loading Dose 3", "10 mL SubQ, senolytic start", C_WARN),
-            ("Month 1", "Maintenance #1", "Full dose: all 37 mechanisms", C_ACCENT),
-            ("Month 2+", "Monthly", "AI-personalized (+/-20%)", C_GOOD),
-            ("Quarterly", "PlasmaSync", "500mL exchange + young factors", (180, 100, 255)),
-            ("Ongoing", "Monitoring", "Biosensor + ctDNA + clocks", C_TEXT_DIM),
+            ("MODEL", "Pulse A", "conceptual saRNA/LNP exposure window", C_WARN),
+            ("MODEL", "Pulse B", "repeat only if safety criteria pass", C_WARN),
+            ("MODEL", "Maintenance", "abstract monthly dosing assumption", C_ACCENT),
+            ("MODEL", "Adaptation", "hypothetical biomarker-guided adjustment", C_GOOD),
+            ("MODEL", "Support", "nutrition/stem-cell supply bookkeeping", (180, 100, 255)),
+            ("REQUIRED", "Monitoring", "hematology, liver, immune, tumor surveillance", C_TEXT_DIM),
         ]
         sy = bot_y + 30
         for phase, title, desc, col in schedule:
@@ -13223,7 +13760,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             screen.blit(font_sm.render(title, True, C_TEXT), (right_x + 70, sy))
             screen.blit(font_sm.render(desc, True, C_TEXT_DIM), (right_x + 10, sy + 14))
             hover_regions.append((right_x, sy, right_w, 30, title,
-                [f"Phase: {phase}", desc, "AI-personalized dosing protocol"]))
+                [f"Phase: {phase}", desc, "Conceptual schedule used by the simulation; not a clinical protocol"]))
             sy += 30
 
         # Right: Cellular close-up inset with endosomal escape
@@ -13306,13 +13843,13 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
 
         # Steps
         steps = [
-            ("1. Binding", "CKGGRAKDC peptide binds prohibitin-1"),
-            ("2. Endocytosis", "Clathrin-mediated, 100-150nm vesicle"),
-            ("3. pH drop", "Endosome acidifies 7.4 -> 6.0"),
-            ("4. Ionizable lipid", "DLin-MC3-DMA protonated at pH 6.5"),
-            ("5. Membrane fusion", "Hexagonal phase disrupts endosome"),
-            ("6. mRNA release", "78% escape efficiency, cargo free"),
-            ("7. Translation", "Ribosomes translate OSKM mRNA"),
+            ("1. Vascular homing", "CKGGRAKDC binds prohibitin in white-fat vasculature"),
+            ("2. Transport bottleneck", "endothelial crossing/adipocyte uptake unproven"),
+            ("3. Endocytosis", "only in cells that internalize the particle"),
+            ("4. Acidification", "endosomal pH falls during maturation"),
+            ("5. Ionizable lipid", "protonation can promote membrane disruption"),
+            ("6. saRNA release", "escape inefficient; 78% is grade-D scenario"),
+            ("7. Translation", "ribosomes translate OSK+L-Myc cargo if expressed"),
         ]
         for i, (step, detail) in enumerate(steps):
             y = bot_y + 130 + i * 16
@@ -13383,7 +13920,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                 pygame.draw.lines(screen, (100, 200, 255), False, pts, 2)
             # mRNA label
             if s == 1:
-                screen.blit(font_sm.render("mRNA (OSKM)", True, (100, 200, 255)),
+                screen.blit(font_sm.render("saRNA (OSK+L-Myc)", True, (100, 200, 255)),
                             (lnp_cx - 30, lnp_cy + offset - 20))
 
         # Cargo dots (small molecules, growth factors)
@@ -13398,12 +13935,12 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         # Labels around LNP
         label_y = top_y + 30
         labels = [
-            ("PEG-PEG2k (stealth + targeting)", (120, 160, 200)),
+            ("DMG-PEG2k (stealth; ligand anchor concept)", (120, 160, 200)),
             ("Ionizable lipid (DLin-MC3-DMA)", (255, 180, 40)),
-            ("mRNA cargo (Oct4/Sox2/Klf4/L-Myc)", (100, 200, 255)),
-            ("Helper lipid (DSPC)", (200, 140, 30)),
+            ("saRNA cargo (Oct4/Sox2/Klf4/L-Myc)", (100, 200, 255)),
+            ("Helper lipid (DSPC, conceptual)", (200, 140, 30)),
             ("Cholesterol (38.5%)", (255, 200, 100)),
-            ("Targeting peptide (CKGGRAKDC)", (0, 220, 100)),
+            ("CKGGRAKDC vascular-homing peptide", (0, 220, 100)),
         ]
         for i, (lab, col) in enumerate(labels):
             screen.blit(font_sm.render(lab, True, col), (margin + 10, label_y + i * 16))
@@ -13415,11 +13952,11 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         hover_regions.append((lnp_cx - lnp_r - 20, lnp_cy - lnp_r - 20, lnp_r * 2 + 40, lnp_r * 2 + 40,
             "LNP CROSS-SECTION",
             [f"Diameter: {lnp['diameter_nm']:.0f} nm",
-             "PEG stealth layer + CKGGRAKDC targeting",
+             "PEG stealth layer + CKGGRAKDC vascular-homing concept",
              "Ionizable lipid shell (DLin-MC3-DMA)",
-             "mRNA cargo: Oct4, Sox2, Klf4, L-Myc",
-             f"Encapsulation: {lnp['payload_encapsulation_pct']:.0f}%",
-             f"Endosomal escape: {lnp['net_endosomal_escape_pct']:.0f}%"]))
+             "saRNA cargo concept: Oct4, Sox2, Klf4, L-Myc",
+             f"Encapsulation target: {lnp['payload_encapsulation_pct']:.0f}% (conceptual)",
+             f"Endosomal escape: {lnp['endosomal_escape_pct']:.0f}% published upper-range base; {lnp['net_endosomal_escape_pct']:.0f}% is grade-D scenario, not measured"]))
 
         # Right: Composition breakdown + properties
         right_x = int(rect.w * 0.55) + 4
@@ -13434,7 +13971,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         pie_r = 40
         ratios = [(50, (255, 180, 40), "Ionizable"), (10, (200, 140, 30), "Helper"), (38.5, (255, 200, 100), "Chol"), (1.5, (120, 160, 200), "PEG")]
         start_angle = 0
-        for pct, col, label in ratios:
+        for pct, col, _label in ratios:
             end_angle = start_angle + (pct / 100) * 2 * math.pi
             pts = [(pie_cx, pie_cy)]
             for a in range(int(start_angle * 50), int(end_angle * 50)):
@@ -13457,23 +13994,23 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         prop_y = top_y + 200
         screen.blit(font_sm.render("PROPERTIES", True, C_ACCENT), (right_x + 10, prop_y))
         props = [
-            ("Diameter", f"{lnp['diameter_nm']:.0f} nm"),
-            ("Zeta potential", f"{lnp['zeta_potential_mv']:.1f} mV (near-neutral)"),
-            ("Encapsulation", f"{lnp['payload_encapsulation_pct']:.0f}% payload encapsulated"),
-            ("Endosomal escape", f"{lnp['endosomal_escape_pct']:.0f}% base -> {lnp['net_endosomal_escape_pct']:.0f}% boosted"),
-            ("Half-life", f"{lnp['circulation_half_life_hr']:.0f} hr circulation"),
-            ("Targeting", "Adipose depots (subQ, visceral, marrow)"),
+            ("Diameter target", f"{lnp['diameter_nm']:.0f} nm (no batch measurement)"),
+            ("Zeta target", f"{lnp['zeta_potential_mv']:.1f} mV (design hypothesis)"),
+            ("Encapsulation", f"{lnp['payload_encapsulation_pct']:.0f}% conceptual target"),
+            ("Endosomal escape", f"{lnp['endosomal_escape_pct']:.0f}% published upper-range base; {lnp['net_endosomal_escape_pct']:.0f}% grade-D scenario"),
+            ("Half-life", f"{lnp['circulation_half_life_hr']:.0f} hr modeled circulation input"),
+            ("Targeting", "Adipose-depot preference is a hypothesis, not validated"),
         ]
         for i, (label, val) in enumerate(props):
             y = prop_y + 24 + i * 20
             screen.blit(font_sm.render(label, True, C_TEXT_DIM), (right_x + 10, y))
             screen.blit(font_sm.render(val, True, C_TEXT), (right_x + 130, y))
             hover_regions.append((right_x, y, right_w, 20, label,
-                [f"Value: {val}", "LNP physicochemical property", "Optimized for adipose targeting"]))
+                [f"Value: {val}", "Conceptual LNP property/input", "No ChiefJuice-specific LNP has been manufactured or measured"]))
 
         # mRNA cargo details
         cargo_y = prop_y + 24 + len(props) * 20 + 10
-        screen.blit(font_sm.render("mRNA CARGO (Yamanaka Factors)", True, C_ACCENT), (right_x + 10, cargo_y))
+        screen.blit(font_sm.render("CONCEPTUAL saRNA CARGO (not a validated dose)", True, C_ACCENT), (right_x + 10, cargo_y))
         rep = CHIEF_JUICE["reprogramming"]
         yf = rep["yamanaka_factors"]
         for i, (factor, data) in enumerate(yf.items()):
@@ -13483,11 +14020,11 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             screen.blit(font_sm.render(f"t1/2={data['half_life_hr']}hr", True, C_TEXT_DIM), (right_x + 140, y))
             screen.blit(font_sm.render(data['delivery'], True, C_TEXT_DIM), (right_x + 230, y))
             hover_regions.append((right_x, y, right_w, 20, factor,
-                [f"Dose: {data['dose_ug']} ug", f"Half-life: {data['half_life_hr']} hr", f"Delivery: {data['delivery']}", "Yamanaka reprogramming factor"]))
+                [f"Scenario amount: {data['dose_ug']} ug (unvalidated)", f"Modeled half-life input: {data['half_life_hr']} hr", f"Delivery concept: {data['delivery']}", "Reprogramming factor; no established human in-vivo adipocyte protocol"]))
 
         # Enhancers
         enh_y = cargo_y + 24 + len(yf) * 20 + 10
-        screen.blit(font_sm.render("ENHANCERS", True, C_ACCENT), (right_x + 10, enh_y))
+        screen.blit(font_sm.render("EX-VIVO ENHANCER CONCEPTS (not injectable doses)", True, C_ACCENT), (right_x + 10, enh_y))
         enh = rep["enhancers"]
         for i, (name, data) in enumerate(enh.items()):
             y = enh_y + 20 + i * 18
@@ -13496,7 +14033,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             screen.blit(font_sm.render(name, True, C_GOOD), (right_x + 10, y))
             screen.blit(font_sm.render(data.get('role', ''), True, C_TEXT_DIM), (right_x + 120, y))
             hover_regions.append((right_x, y, right_w, 18, name,
-                [f"Role: {data.get('role', 'N/A')}", "Reprogramming enhancer", "Boosts OSKM conversion efficiency"]))
+                [f"Role: {data.get('role', 'N/A')}", "Ex-vivo media enhancer concept", "Multiplicative enhancement is a grade-D modeling assumption, not an established clinical effect"]))
 
     def draw_body(rect):
         """Draw human body silhouette with all organs/tissues targeted by ChiefJuice."""
@@ -13509,7 +14046,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         _panel(screen, margin, top_y, body_w, content_h, alpha=220)
         screen.blit(font_sm.render("CHIEFJUICE BODY TARGETING MAP", True, C_ACCENT),
                     (margin + 10, top_y + 8))
-        screen.blit(font_sm.render("37 mechanisms targeting every organ system", True, C_TEXT_DIM),
+        screen.blit(font_sm.render("37 modeled modules mapped to organ systems (targeting hypotheses)", True, C_TEXT_DIM),
                     (margin + 10, top_y + 26))
 
         # Body center
@@ -13547,12 +14084,12 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         # Organs inside torso (animated pulsing)
         organs = [
             # (name, rel_x, rel_y, size, color, mechanism)
-            ("HEART", bcx - 22, torso_y + 35, 14, (255, 80, 80), "Cancer shield + O2"),
-            ("LUNGS", bcx + 20, torso_y + 30, 16, (100, 200, 200), "Lung repair +300%"),
-            ("LIVER", bcx - 15, torso_y + 70, 14, (180, 120, 60), "HGF repair + detox"),
-            ("KIDNEYS", bcx + 18, torso_y + 75, 10, (160, 80, 160), "HGF + plasma exchange"),
-            ("MUSCLE", bcx, torso_y + 105, 20, (255, 200, 80), "+1000% force"),
-            ("BONE", bcx - 35, torso_y + 60, 8, (200, 200, 220), "+2000% strength"),
+            ("HEART", bcx - 22, torso_y + 35, 14, (255, 80, 80), "repair + O2 support (modeled)"),
+            ("LUNGS", bcx + 20, torso_y + 30, 16, (100, 200, 200), "gas-exchange support (modeled)"),
+            ("LIVER", bcx - 15, torso_y + 70, 14, (180, 120, 60), "HGF repair + detox (modeled)"),
+            ("KIDNEYS", bcx + 18, torso_y + 75, 10, (160, 80, 160), "HGF + plasma factors (modeled)"),
+            ("MUSCLE", bcx, torso_y + 105, 20, (255, 200, 80), f"target {CHIEF_JUICE['muscle']['max_specific_force_n_per_cm2']:.0f} N/cm2"),
+            ("BONE", bcx - 35, torso_y + 60, 8, (200, 200, 220), f"target {CHIEF_JUICE['bone']['max_compressive_strength_mpa']:.0f} MPa"),
             ("BONE2", bcx + 35, torso_y + 60, 8, (200, 200, 220), ""),
         ]
         for name, ox, oy, sz, col, mech in organs:
@@ -13562,7 +14099,8 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             if mech:
                 screen.blit(font_sm.render(name, True, col), (ox - 14, oy - sz - 12))
             hover_regions.append((ox - sz - 4, oy - sz - 4, sz * 2 + 8, sz * 2 + 8, name,
-                [mech, "Targeted by ChiefJuice mechanisms", "Organ score: 96.7%"]))
+                [mech, "Modeled targeting only -- no clinical validation",
+                 "Live organ values vary; see SIM/BIOMARKERS tabs"]))
 
         # Arms
         for side in [-1, 1]:
@@ -13598,34 +14136,35 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         rx = int(rect.w * 0.38) + 4
         rw = rect.w - rx - margin
         _panel(screen, rx, top_y, rw, content_h, alpha=220)
-        screen.blit(font_sm.render("ORGAN SYSTEM TARGETING -- 22 MECHANISMS", True, C_ACCENT),
+        screen.blit(font_sm.render("ORGAN SYSTEM TARGETING -- CORE MODEL MODULES", True, C_ACCENT),
                     (rx + 10, top_y + 8))
 
-        # Two columns of organ -> mechanism mappings
+        # Two columns of organ -> mechanism mappings. Values are current MODEL
+        # inputs, not validated effects; the audit grades the underlying evidence.
         col_w = (rw - 30) // 2
         organ_data = [
-            ("BRAIN", "NeuroRegenex: BDNF, NGF, GDNF", "Neurogenesis +8%/mo, myelin +5%/mo", (100, 160, 255)),
-            ("MEMORY", "MemoMax: CI994, Dihexa, Noopept", "Memory +1000%, recall +500%", (180, 100, 255)),
-            ("HEART", "Oncoshield + HemoMax", "O2 +650%, cancer surveillance 95%", (255, 80, 80)),
-            ("LUNGS", "PulmoMax: alveolar repair, HIF2 inh", "Gas exchange +300%, fibrosis -90%", (100, 200, 200)),
-            ("LIVER", "Growth factors: HGF, EGF", "Regeneration, anti-fibrosis", (180, 120, 60)),
-            ("KIDNEYS", "HGF + plasma exchange", "PlasmaSync: 85% young factor restore", (160, 80, 160)),
-            ("MUSCLE", "MyoForce: myostatin inh, Ca2+ opt", "Specific force +1000% (30->330 N/cm2)", (255, 200, 80)),
-            ("BONE", "OsteoMax: PTH, CCN3, sclerostin inh", "Strength +2000% (200->4200 MPa)", (200, 200, 220)),
-            ("BLOOD", "HemoMax: CRISPR Hb, PFC nanoparticles", "O2/RBC: 7.5B, RBC lifespan +50%", (200, 60, 60)),
-            ("IMMUNE", "ImmunoEternal: CRISPR HSC, CAR-T/NK", "Immune age -40yr, autoimmunity -95%", (255, 160, 60)),
-            ("ADIPOSE", "Reprogramming: OSKM mRNA via LNP", "85% conversion, 7 days, fat->stem", (255, 180, 40)),
-            ("SKIN/ECM", "EternalYouth: HA, collagen, CCN3", "Wrinkles -80%, gray hair -75%", (100, 220, 180)),
-            ("TELOMERES", "TA-65, cycloastragenol, astragaloside", "+100 bp/division, 8.5x telomerase", (180, 100, 255)),
-            ("MITOCHONDRIA", "MitoQ, urolithinA, PGC-1a", "Biogenesis +200%, mitophagy 4x", (255, 120, 200)),
-            ("DNA", "PARP1/2, BER, NER, MMR, HR enhancers", "Repair 3.5x, mutations -70%", (100, 255, 200)),
-            ("PROTEINS", "ProteoClear: spermidine, everolimus", "Autophagy 2x, aggregates -70%/mo", (200, 160, 60)),
-            ("METABOLIC", "NMN, metformin, rapamycin, alpha-KG", "NAD+ 2.5x, AMPK 2.5x, mTOR -40%", (255, 120, 200)),
-            ("HORMONES", "DHEA, GH, melatonin, thyroid opt", "DHEA +100%, circadian +90%", (255, 120, 200)),
-            ("PLASMA", "PlasmaSync: TIMP2, GDF11, albumin", "Young factors +85%, pro-aging -75%", (200, 120, 255)),
-            ("CANCER", "OncoCure: CRISPR, CAR-T, mRNA vaccine", "Cure 100%, recurrence -99%", (255, 80, 80)),
-            ("SENESCENT", "Dasatinib, quercetin, fisetin, navitoclax", "95% clearance, 50x selectivity", (255, 80, 80)),
-            ("EPIGENETIC", "alpha-KG, vit C, TET activators", "-0.5yr/dose epigenetic age reversal", (160, 255, 160)),
+            ("BRAIN", "NeuroRegenex: BDNF, NGF, GDNF", f"MODEL neurogenesis +{CHIEF_JUICE['neuro']['neurogenesis_rate_pct_per_month']:.0f}%/mo, myelin +{CHIEF_JUICE['neuro']['myelination_repair_rate_pct_per_month']:.0f}%/mo", (100, 160, 255)),
+            ("MEMORY", "MemoMax: CI994, Dihexa, Noopept", f"MODEL memory +{CHIEF_JUICE['memory']['memory_capacity_increase_pct']:.0f}%, recall +{CHIEF_JUICE['memory']['recall_speed_increase_pct']:.0f}%", (180, 100, 255)),
+            ("HEART", "Oncoshield + HemoMax", f"MODEL systemic O2 capacity +{CHIEF_JUICE['hemo']['o2_capacity_increase_pct']:.0f}%", (255, 80, 80)),
+            ("LUNGS", "PulmoMax: alveolar repair, HIF2 inh", f"MODEL gas exchange +{CHIEF_JUICE['lung']['gas_exchange_efficiency_increase_pct']:.0f}%, fibrosis reversal {CHIEF_JUICE['lung']['fibrosis_reversal_pct']:.0f}%", (100, 200, 200)),
+            ("LIVER", "Growth factors: HGF, EGF", "repair/anti-fibrosis signaling (modeled)", (180, 120, 60)),
+            ("KIDNEYS", "HGF + plasma exchange", "plasma-factor support (modeled)", (160, 80, 160)),
+            ("MUSCLE", "MyoForce: myostatin inh, Ca2+ opt", f"target {CHIEF_JUICE['muscle']['max_specific_force_n_per_cm2']:.0f} N/cm2 (physiology-capped)", (255, 200, 80)),
+            ("BONE", "OsteoMax: PTH, CCN3, sclerostin inh", f"target {CHIEF_JUICE['bone']['max_compressive_strength_mpa']:.0f} MPa (physiology-capped)", (200, 200, 220)),
+            ("BLOOD", "HemoMax: RBC quality/PFC concept", f"per-RBC cap {CHIEF_JUICE['hemo']['max_o2_per_rbc_billion']:.1f}B; lifespan +{CHIEF_JUICE['hemo']['rbc_lifespan_increase_pct']:.0f}% modeled", (200, 60, 60)),
+            ("IMMUNE", "ImmunoEternal: HSC/immune support", f"MODEL immune-age reversal {CHIEF_JUICE['immune']['immune_age_reversal_years']:.0f} yr", (255, 160, 60)),
+            ("ADIPOSE", "Reprogramming: OSK+L-Myc saRNA/LNP", f"MODEL conversion {active_net_conversion_efficiency_pct():.1f}% vs ex-vivo <=1%", (255, 180, 40)),
+            ("SKIN/ECM", "EternalYouth: HA, collagen, CCN3", f"MODEL wrinkles -{CHIEF_JUICE['eternal_youth_pro']['wrinkle_reduction_pct']:.0f}%, gray hair -{CHIEF_JUICE['eternal_youth_pro']['gray_hair_reversal_pct']:.0f}%", (100, 220, 180)),
+            ("TELOMERES", "TA-65, cycloastragenol, astragaloside", f"MODEL +{CHIEF_JUICE['telomerase']['telomere_gain_bp_per_division']} bp/division, {CHIEF_JUICE['telomerase']['telomerase_activation_fold']}x activation", (180, 100, 255)),
+            ("MITOCHONDRIA", "MitoQ, urolithinA, PGC-1a", f"MODEL NAD+ {CHIEF_JUICE['metabolic']['nad_plus_fold_increase']}x, mitophagy {CHIEF_JUICE['metabolic']['mitophagy_induction_fold']}x", (255, 120, 200)),
+            ("DNA", "PARP1/2, BER, NER, MMR, HR enhancers", f"MODEL repair {CHIEF_JUICE['dna_repair']['repair_rate_boost_fold']}x, mutations -{CHIEF_JUICE['dna_repair']['mutation_rate_reduction_pct']:.0f}%", (100, 255, 200)),
+            ("PROTEINS", "ProteoClear: spermidine, everolimus", f"MODEL autophagy {CHIEF_JUICE['proteoclear']['autophagy_boost_fold']}x, aggregates -{CHIEF_JUICE['proteoclear']['aggregate_clearance_pct_per_month']:.0f}%/mo", (200, 160, 60)),
+            ("METABOLIC", "NMN, metformin, rapamycin, alpha-KG", f"MODEL AMPK {CHIEF_JUICE['nutrisense']['ampk_activation_fold']}x, mTOR -{CHIEF_JUICE['nutrisense']['mtor_inhibition_pct']:.0f}%", (255, 120, 200)),
+            ("HORMONES", "DHEA, GH, melatonin, thyroid opt", f"MODEL circadian restoration {CHIEF_JUICE['hormonebalance']['circadian_rhythm_restoration_pct']:.0f}%", (255, 120, 200)),
+            ("PLASMA", "PlasmaSync: TIMP2, GDF11, albumin", f"MODEL young factors +{CHIEF_JUICE['plasmasync']['young_factor_restoration_pct']:.0f}%, pro-aging -{CHIEF_JUICE['plasmasync']['pro_aging_factor_clearance_pct']:.0f}%", (200, 120, 255)),
+            ("CANCER", "OncoCure: CRISPR, CAR-T, mRNA vaccine", f"MODEL response support {CHIEF_JUICE['oncocure']['cure_efficacy_pct']:.0f}%; not a pan-cancer cure", (255, 80, 80)),
+            ("SENESCENT", "Dasatinib, quercetin, fisetin, navitoclax", f"MODEL clearance {CHIEF_JUICE['senolytics']['clearance_efficiency_pct']:.0f}%/pulse; pilot evidence limited", (255, 80, 80)),
+            ("EPIGENETIC", "alpha-KG, vit C, TET activators", f"MODEL -{CHIEF_JUICE['epigenetic']['epigenetic_age_reversal_years_per_dose']}yr/dose epigenetic age", (160, 255, 160)),
         ]
         for i, (organ, treatment, effect, col) in enumerate(organ_data):
             col_idx = i % 2
@@ -13710,13 +14249,13 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             hover_regions.append((nx - 16, ny - 16, 32, 32, f"#{ni}. {name}", details))
 
         # Center label
-        screen.blit(font.render(f"{CHIEF_JUICE['stacking']['global_synergy_multiplier']}x GLOBAL", True, C_WARN),
+        screen.blit(font.render(f"{CHIEF_JUICE['stacking']['global_synergy_multiplier']}x MODEL", True, C_WARN),
                     (cx - 40, cy - 8))
-        screen.blit(font_sm.render("MULTIPLIER", True, C_TEXT_DIM), (cx - 28, cy + 10))
+        screen.blit(font_sm.render("ASSUMED MULTIPLIER", True, C_TEXT_DIM), (cx - 42, cy + 10))
 
-        # --- Outer ring: disease-category map (extreme-detail program diagram) ---
-        # Cross-references DISEASE_COVERAGE's 242-condition survey against the 31
-        # mechanisms above. Each outer node is a disease category; its ring shows
+        # --- Outer ring: disease-category map (model-coverage diagram) ---
+        # Cross-references DISEASE_COVERAGE's 304-condition survey against the
+        # modeled mechanisms above. Each outer node is a disease category; its ring shows
         # the HEALED/MANAGED/PARTIAL/GAP tier mix, and thin lines connect it to the
         # 3 mechanisms most frequently relied on within that category.
         outer_radius = min(net_w, content_h) // 2 - 18
@@ -13772,28 +14311,29 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                 [f"{total} conditions surveyed",
                  f"HEALED {tier_counts.get('HEALED', 0)}  MANAGED {tier_counts.get('MANAGED', 0)}  "
                  f"PARTIAL {tier_counts.get('PARTIAL', 0)}  GAP {tier_counts.get('GAP', 0)}",
-                 f"Relies most on: {', '.join(MECH_NODES[m][0] for m in top_mechs if 0 <= m < len(MECH_NODES))}",
+                 f"Mapped most often to: {', '.join(MECH_NODES[m][0] for m in top_mechs if 0 <= m < len(MECH_NODES))}",
                  f"e.g. {examples}", "See CONDITIONS tab for the full list"]))
 
-        # Legend for the outer ring, plus the aggregate cure-rate headline
+        # Legend for the outer ring, plus the aggregate mechanism-match headline.
         all_diseases_syn = [d for ck in cat_keys for d in DISEASE_COVERAGE[ck]["diseases"]]
         n_total_syn = max(1, len(all_diseases_syn))
         tier_totals_syn = Counter(d["tier"] for d in all_diseases_syn)
         healed_pct_syn = 100.0 * tier_totals_syn.get("HEALED", 0) / n_total_syn
         miracle_y = top_y + content_h - 48
-        miracle_str = f"MIRACLE CURE INDEX: {healed_pct_syn:.1f}% of {n_total_syn} conditions fully HEALED"
+        miracle_str = f"MECHANISM-MATCH INDEX: {healed_pct_syn:.1f}% of {n_total_syn} entries tiered HEALED"
         screen.blit(font_sm.render(miracle_str, True, C_WARN), (margin + 10, miracle_y))
-        hover_regions.append((margin + 10, miracle_y - 2, font_sm.size(miracle_str)[0], 16, "MIRACLE CURE INDEX",
-            [f"{tier_totals_syn.get('HEALED', 0)} of {n_total_syn} surveyed conditions HEALED (root cause reversed)",
-             "Not overclaimed as a single cure-all -- see CONDITIONS tab for the full honest breakdown",
-             "Full detail + methodology: DISEASE_COVERAGE in the source"]))
+        hover_regions.append((margin + 10, miracle_y - 2, font_sm.size(miracle_str)[0], 16, "MECHANISM-MATCH INDEX",
+            [f"{tier_totals_syn.get('HEALED', 0)} of {n_total_syn} surveyed entries meet the internal HEALED rubric",
+             "This is mechanism coverage plus evidence notes -- not clinical cure-rate evidence",
+             "Full detail + methodology: DISEASE_COVERAGE and the CONDITIONS tab"]))
 
         _prog_syn = get_healing_progress()
         target_y = miracle_y + 14
         target_str = f"TARGET {HEALING_TARGET['label']}: {_prog_syn['healed']}/{_prog_syn['goal']} ({_prog_syn['pct_of_goal']:.1f}%) -- {_prog_syn['remaining']} to go"
         screen.blit(font_sm.render(target_str, True, C_ACCENT), (margin + 10, target_y))
         hover_regions.append((margin + 10, target_y - 2, font_sm.size(target_str)[0], 16, "HEALING TARGET",
-            [HEALING_TARGET["description"], f"Remaining: {_prog_syn['remaining']} conditions still MANAGED/PARTIAL, not yet HEALED",
+            [HEALING_TARGET["description"], f"Remaining: {_prog_syn['remaining']} surveyed entries remain below the internal HEALED rubric",
+             "This is a completeness target for a model, not a clinical cure target",
              "See CONDITIONS tab for the progress bar + full per-condition breakdown"]))
 
         leg_x, leg_y = margin + 10, top_y + content_h - 16
@@ -13832,7 +14372,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             pygame.draw.rect(screen, C_PANEL_HI, (sx + sw - 100, sy + 3, 40, 7), border_radius=3)
             pygame.draw.rect(screen, C_WARN, (sx + sw - 100, sy + 3, bw, 7), border_radius=3)
             hover_regions.append((sx, sy, sw, 22, name,
-                [f"Synergy: {val}x", "Multiplicative interaction between mechanisms", "Higher = stronger combined effect"]))
+                [f"Model input: {val}x", "Assumed multiplicative interaction inside the simulation", "Not a measured synergy coefficient or clinical effect size"]))
             sy += 22
 
         # Formula
@@ -13848,7 +14388,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         screen.blit(font_sm.render(f"Global multiplier: {stack['global_synergy_multiplier']}x", True, C_GOOD),
                     (sx + 10, sy))
         sy += 20
-        screen.blit(font_sm.render("= exponential rejuvenation", True, C_TEXT_DIM),
+        screen.blit(font_sm.render("= multiplicative MODEL composite; not evidence", True, C_WARN),
                     (sx + 10, sy))
 
     def _draw_atom(surf, font, x, y, label, color, r=10):
@@ -13889,14 +14429,13 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         O_COL = (255, 80, 80)    # oxygen (red)
         P_COL = (255, 160, 60)   # phosphorus (orange)
         S_COL = (255, 220, 80)   # sulfur (yellow)
-        H_COL = (200, 200, 200)  # hydrogen (light gray)
 
-        if struct_type == "nmn":
-            # NMN: nicotinamide ring + ribose + phosphate
-            # Nicotinamide (6-membered ring with N)
+        if struct_type in ("nmn", "nr"):
+            # Nicotinamide nucleoside scaffolds: nicotinamide ring + ribose.
+            # NMN additionally carries the phosphate group; NR does not.
             ring_cx = cx - 30
             ring_cy = cy
-            pts = _draw_ring(surf, ring_cx, ring_cy, 18, color, 6,
+            _draw_ring(surf, ring_cx, ring_cy, 18, color, 6,
                             ["N", "C", "C", "C", "C", "C"],
                             [N_COL, C_COL, C_COL, C_COL, C_COL, C_COL])
             # Ribose (5-membered ring)
@@ -13907,13 +14446,14 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                       [O_COL, C_COL, C_COL, C_COL, C_COL])
             # Bond between rings
             _draw_bond(surf, ring_cx + 18, ring_cy, rib_cx - 14, rib_cy, C_COL)
-            # Phosphate group
-            _draw_atom(surf, font, cx + 40, cy - 5, "P", P_COL, 9)
-            _draw_bond(surf, rib_cx + 14, rib_cy, cx + 40, cy - 5, C_COL)
-            _draw_atom(surf, font, cx + 52, cy - 15, "O", O_COL, 7)
-            _draw_bond(surf, cx + 40, cy - 5, cx + 52, cy - 15, O_COL, double=True)
-            _draw_atom(surf, font, cx + 52, cy + 10, "O", O_COL, 7)
-            _draw_bond(surf, cx + 40, cy - 5, cx + 52, cy + 10, O_COL)
+            if struct_type == "nmn":
+                # Phosphate group
+                _draw_atom(surf, font, cx + 40, cy - 5, "P", P_COL, 9)
+                _draw_bond(surf, rib_cx + 14, rib_cy, cx + 40, cy - 5, C_COL)
+                _draw_atom(surf, font, cx + 52, cy - 15, "O", O_COL, 7)
+                _draw_bond(surf, cx + 40, cy - 5, cx + 52, cy - 15, O_COL, double=True)
+                _draw_atom(surf, font, cx + 52, cy + 10, "O", O_COL, 7)
+                _draw_bond(surf, cx + 40, cy - 5, cx + 52, cy + 10, O_COL)
 
         elif struct_type == "metformin":
             # Metformin: two guanidine groups connected
@@ -13936,30 +14476,182 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             _draw_bond(surf, cx + 20, cy - 12, cx + 35, cy, N_COL, double=True)
             _draw_bond(surf, cx + 20, cy + 12, cx + 35, cy, N_COL)
 
-        elif struct_type in ("rapamycin", "dasatinib", "dihexa", "mitoq", "nad"):
-            # Complex molecules - draw as connected ring system
-            r = 16
-            # Ring 1
-            _draw_ring(surf, cx - 25, cy - 10, r, color, 6,
-                      ["C", "C", "C", "C", "C", "C"],
-                      [C_COL]*6)
-            # Ring 2 (fused)
-            _draw_ring(surf, cx + 5, cy - 10, r, color, 6,
-                      ["C", "C", "C", "C", "C", "N"],
-                      [C_COL, C_COL, C_COL, C_COL, C_COL, N_COL])
-            # Ring 3
-            _draw_ring(surf, cx - 10, cy + 18, r - 4, O_COL, 5,
-                      ["O", "C", "C", "C", "C"],
-                      [O_COL, C_COL, C_COL, C_COL, C_COL])
-            # Side chain
-            _draw_atom(surf, font, cx + 35, cy + 5, "O", O_COL, 8)
-            _draw_bond(surf, cx + 21, cy - 10, cx + 35, cy + 5, C_COL)
-            if struct_type == "nad":
-                # Add phosphate for NAD+
-                _draw_atom(surf, font, cx + 45, cy - 15, "P", P_COL, 9)
-                _draw_bond(surf, cx + 35, cy + 5, cx + 45, cy - 15, O_COL)
-                _draw_atom(surf, font, cx + 55, cy - 5, "O", O_COL, 7)
-                _draw_bond(surf, cx + 45, cy - 15, cx + 55, cy - 5, O_COL, double=True)
+        elif struct_type == "rapamycin":
+            # Sirolimus/rapamycin is a 31-member macrocyclic lactone/lactam,
+            # not a pair of aromatic rings. The schematic emphasizes the
+            # macrolide ring, pipecolate nitrogen, triene region and methoxy
+            # substituents; exact stereochemistry is far beyond this panel.
+            mac = []
+            for i in range(14):
+                ang = 2 * math.pi * i / 14 - math.pi / 2
+                px = cx + int(38 * math.cos(ang))
+                py = cy + int(24 * math.sin(ang))
+                label = "O" if i in (1, 8) else "C"
+                col = O_COL if label == "O" else C_COL
+                _draw_atom(surf, font, px, py, label, col, 5)
+                mac.append((px, py))
+            for i in range(14):
+                _draw_bond(surf, mac[i][0], mac[i][1], mac[(i + 1) % 14][0], mac[(i + 1) % 14][1], C_COL)
+            # Pipecolate-like nitrogen-containing ring attached to the macrocycle.
+            _draw_ring(surf, cx + 8, cy + 26, 10, color, 6,
+                             ["N", "C", "C", "C", "C", "C"],
+                             [N_COL, C_COL, C_COL, C_COL, C_COL, C_COL])
+            _draw_bond(surf, cx + 2, cy + 22, cx + 2, cy + 18, C_COL)
+            # Conjugated triene indication on the upper/right arc.
+            for k in range(3):
+                x1 = cx + 17 + k * 8
+                y1 = cy - 20 + k * 2
+                _draw_bond(surf, x1, y1, x1 + 6, y1 - 3, C_COL, double=True)
+            # Methoxy/hydroxy callouts.
+            for lx, ly, lab in [(cx - 40, cy - 20, "OMe"), (cx - 12, cy - 31, "OMe"), (cx + 42, cy + 6, "OH")]:
+                _draw_atom(surf, font, lx, ly, lab, O_COL, 7)
+            screen.blit(font_sm.render("macrolide + pipecolate", True, C_TEXT_DIM), (cx - 56, cy + 39))
+
+        elif struct_type == "dasatinib":
+            # Dasatinib domain schematic: chloro-methylphenyl amide --
+            # thiazole carboxamide -- aminopyrimidine -- hydroxyethyl piperazine.
+            # This captures the actual pharmacophoric connectivity rather than
+            # pretending the drug is a generic flavonoid-like ring system.
+            _draw_ring(surf, cx - 48, cy - 2, 11, color, 6, ["C"] * 6, [C_COL] * 6)
+            _draw_atom(surf, font, cx - 58, cy - 15, "Cl", (80, 220, 120), 7)
+            _draw_bond(surf, cx - 55, cy - 9, cx - 58, cy - 15, C_COL)
+            _draw_atom(surf, font, cx - 39, cy - 15, "Me", C_COL, 7)
+            _draw_bond(surf, cx - 42, cy - 9, cx - 39, cy - 15, C_COL)
+            # Amide linker.
+            _draw_atom(surf, font, cx - 30, cy + 2, "NH", N_COL, 7)
+            _draw_atom(surf, font, cx - 18, cy + 2, "C", C_COL, 7)
+            _draw_atom(surf, font, cx - 18, cy - 12, "O", O_COL, 7)
+            _draw_bond(surf, cx - 38, cy + 2, cx - 30, cy + 2, C_COL)
+            _draw_bond(surf, cx - 30, cy + 2, cx - 18, cy + 2, C_COL)
+            _draw_bond(surf, cx - 18, cy + 2, cx - 18, cy - 12, O_COL, double=True)
+            # Central thiazole ring.
+            _draw_ring(surf, cx - 2, cy + 2, 10, color, 5,
+                       ["S", "C", "N", "C", "C"],
+                       [S_COL, C_COL, N_COL, C_COL, C_COL])
+            _draw_bond(surf, cx - 18, cy + 2, cx - 12, cy + 2, C_COL)
+            # Aminopyrimidine ring.
+            _draw_ring(surf, cx + 22, cy - 3, 11, color, 6,
+                       ["N", "C", "N", "C", "C", "C"],
+                       [N_COL, C_COL, N_COL, C_COL, C_COL, C_COL])
+            _draw_bond(surf, cx + 7, cy + 1, cx + 12, cy - 1, C_COL)
+            # Piperazine and hydroxyethyl tail.
+            _draw_ring(surf, cx + 47, cy + 8, 10, color, 6,
+                       ["N", "C", "C", "N", "C", "C"],
+                       [N_COL, C_COL, C_COL, N_COL, C_COL, C_COL])
+            _draw_bond(surf, cx + 31, cy + 1, cx + 38, cy + 4, N_COL)
+            _draw_atom(surf, font, cx + 65, cy + 15, "OH", O_COL, 7)
+            _draw_bond(surf, cx + 55, cy + 11, cx + 65, cy + 15, C_COL)
+            screen.blit(font_sm.render("thiazole-carboxamide kinase inhibitor", True, C_TEXT_DIM), (cx - 72, cy + 34))
+
+        elif struct_type == "dihexa":
+            # Dihexa is a small peptide mimetic: hexanoyl-Tyr-Ile-like backbone
+            # with an aminohexyl amide tail. Draw the peptide bonds and phenolic
+            # side chain explicitly instead of a fictitious multi-ring core.
+            _draw_ring(surf, cx - 42, cy - 8, 12, color, 6, ["C"] * 6, [C_COL] * 6)
+            _draw_atom(surf, font, cx - 42, cy - 26, "OH", O_COL, 7)
+            _draw_bond(surf, cx - 42, cy - 20, cx - 42, cy - 26, O_COL)
+            # Hexanoyl cap on the amino-tyrosine side.
+            cap = [(cx - 68, cy + 15), (cx - 60, cy + 8), (cx - 52, cy + 15), (cx - 44, cy + 8)]
+            for px, py in cap:
+                _draw_atom(surf, font, px, py, "C", C_COL, 5)
+            for i in range(len(cap) - 1):
+                _draw_bond(surf, cap[i][0], cap[i][1], cap[i + 1][0], cap[i + 1][1], C_COL)
+            _draw_bond(surf, cx - 44, cy + 8, cx - 38, cy + 2, C_COL)
+            # Peptide backbone: carbonyl-amide units left-to-right.
+            backbone = [(cx - 30, cy), (cx - 12, cy), (cx + 6, cy), (cx + 24, cy), (cx + 42, cy), (cx + 60, cy)]
+            labels = ["C", "NH", "C", "NH", "C", "NH2"]
+            cols = [C_COL, N_COL, C_COL, N_COL, C_COL, N_COL]
+            for (px, py), lab, col in zip(backbone, labels, cols):
+                _draw_atom(surf, font, px, py, lab, col, 7)
+            for i in range(len(backbone) - 1):
+                _draw_bond(surf, backbone[i][0], backbone[i][1], backbone[i + 1][0], backbone[i + 1][1], C_COL)
+            _draw_bond(surf, cx - 30, cy, cx - 38, cy + 2, C_COL)
+            for px in (cx - 30, cx + 6, cx + 42):
+                _draw_atom(surf, font, px, cy - 15, "O", O_COL, 6)
+                _draw_bond(surf, px, cy, px, cy - 15, O_COL, double=True)
+            # Ile-like branched side chain on the central alpha carbon.
+            _draw_atom(surf, font, cx + 24, cy + 15, "iBu", C_COL, 7)
+            _draw_bond(surf, cx + 24, cy, cx + 24, cy + 15, C_COL)
+            screen.blit(font_sm.render("peptide mimetic; connectivity schematic", True, C_TEXT_DIM), (cx - 68, cy + 34))
+
+        elif struct_type == "mitoq":
+            # MitoQ/mitoquinone: ubiquinone-like quinone head -- C10 lipophilic
+            # linker -- triphenylphosphonium cation, with mesylate counterion.
+            # The three phenyl rings on phosphorus are essential and are drawn.
+            _draw_ring(surf, cx - 48, cy - 2, 12, color, 6, ["C"] * 6, [C_COL] * 6)
+            # Quinone carbonyls.
+            _draw_atom(surf, font, cx - 48, cy - 22, "O", O_COL, 7)
+            _draw_bond(surf, cx - 48, cy - 14, cx - 48, cy - 22, O_COL, double=True)
+            _draw_atom(surf, font, cx - 48, cy + 18, "O", O_COL, 7)
+            _draw_bond(surf, cx - 48, cy + 10, cx - 48, cy + 18, O_COL, double=True)
+            # Methoxy/methyl substituents.
+            for lx, ly, lab in [(cx - 64, cy - 8, "OMe"), (cx - 64, cy + 8, "OMe"), (cx - 34, cy - 14, "Me")]:
+                _draw_atom(surf, font, lx, ly, lab, C_COL if lab == "Me" else O_COL, 7)
+            # C10 linker as a zig-zag chain.
+            chain = []
+            for i in range(9):
+                px = cx - 34 + i * 7
+                py = cy + (8 if i % 2 else 2)
+                chain.append((px, py))
+                if i % 3 == 0:
+                    _draw_atom(surf, font, px, py, "C", C_COL, 4)
+            for i in range(len(chain) - 1):
+                _draw_bond(surf, chain[i][0], chain[i][1], chain[i + 1][0], chain[i + 1][1], C_COL)
+            _draw_bond(surf, cx - 36, cy + 6, chain[0][0], chain[0][1], C_COL)
+            # Triphenylphosphonium.
+            px = cx + 34
+            py = cy + 2
+            _draw_atom(surf, font, px, py, "P+", P_COL, 9)
+            _draw_bond(surf, chain[-1][0], chain[-1][1], px - 8, py, C_COL)
+            phenyl_centers = [(cx + 50, cy - 15), (cx + 54, cy + 8), (cx + 35, cy + 24)]
+            for pcx, pcy in phenyl_centers:
+                _draw_ring(surf, pcx, pcy, 8, color, 6, ["C"] * 6, [C_COL] * 6)
+                _draw_bond(surf, px, py, pcx - 8 if pcx > px else pcx + 8, pcy, C_COL)
+            _draw_atom(surf, font, cx - 6, cy + 28, "CH3SO3-", S_COL, 7)
+            screen.blit(font_sm.render("quinone--C10--PPh3+ / mesylate", True, C_TEXT_DIM), (cx - 66, cy + 38))
+
+        elif struct_type == "nad":
+            # NAD+ is a dinucleotide: adenine--ribose--pyrophosphate--ribose--
+            # nicotinamide. Drawing it as a small aromatic cluster is chemically
+            # wrong, so this schematic uses the correct domain order and atoms.
+            # Adenine purine system: fused six/five-membered N-rich rings.
+            _draw_ring(surf, cx - 58, cy - 8, 10, color, 6,
+                       ["N", "C", "N", "C", "C", "C"],
+                       [N_COL, C_COL, N_COL, C_COL, C_COL, C_COL])
+            _draw_ring(surf, cx - 42, cy - 8, 8, color, 5,
+                       ["N", "C", "N", "C", "C"],
+                       [N_COL, C_COL, N_COL, C_COL, C_COL])
+            _draw_atom(surf, font, cx - 60, cy - 25, "NH2", N_COL, 7)
+            _draw_bond(surf, cx - 58, cy - 18, cx - 60, cy - 25, N_COL)
+            # First ribose.
+            _draw_ring(surf, cx - 22, cy + 2, 10, O_COL, 5,
+                       ["O", "C", "C", "C", "C"],
+                       [O_COL, C_COL, C_COL, C_COL, C_COL])
+            _draw_bond(surf, cx - 35, cy - 4, cx - 32, cy - 1, N_COL)
+            # Pyrophosphate bridge P-O-P.
+            _draw_atom(surf, font, cx - 2, cy + 4, "P", P_COL, 8)
+            _draw_atom(surf, font, cx + 10, cy + 4, "O", O_COL, 6)
+            _draw_atom(surf, font, cx + 22, cy + 4, "P", P_COL, 8)
+            _draw_bond(surf, cx - 13, cy + 4, cx - 2, cy + 4, O_COL)
+            _draw_bond(surf, cx - 2, cy + 4, cx + 10, cy + 4, O_COL)
+            _draw_bond(surf, cx + 10, cy + 4, cx + 22, cy + 4, O_COL)
+            for ppx in (cx - 2, cx + 22):
+                _draw_atom(surf, font, ppx, cy - 10, "O", O_COL, 5)
+                _draw_bond(surf, ppx, cy + 4, ppx, cy - 10, O_COL, double=True)
+                _draw_atom(surf, font, ppx, cy + 17, "O-", O_COL, 5)
+                _draw_bond(surf, ppx, cy + 4, ppx, cy + 17, O_COL)
+            # Second ribose and positively charged nicotinamide ring.
+            _draw_ring(surf, cx + 41, cy + 1, 10, O_COL, 5,
+                       ["O", "C", "C", "C", "C"],
+                       [O_COL, C_COL, C_COL, C_COL, C_COL])
+            _draw_bond(surf, cx + 22, cy + 4, cx + 32, cy + 2, O_COL)
+            _draw_ring(surf, cx + 63, cy - 6, 10, color, 6,
+                       ["N+", "C", "C", "C", "C", "C"],
+                       [N_COL, C_COL, C_COL, C_COL, C_COL, C_COL])
+            _draw_bond(surf, cx + 49, cy - 2, cx + 54, cy - 4, N_COL)
+            _draw_atom(surf, font, cx + 64, cy + 11, "CONH2", N_COL, 7)
+            _draw_bond(surf, cx + 63, cy + 4, cx + 64, cy + 11, C_COL)
+            screen.blit(font_sm.render("adenine--ribose--PPi--ribose--nicotinamide", True, C_TEXT_DIM), (cx - 78, cy + 34))
 
         elif struct_type in ("quercetin", "fisetin", "resveratrol"):
             # Flavonoid/stilbene: two aromatic rings connected
@@ -13982,6 +14674,66 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                 # Extra =O (ketone)
                 _draw_atom(surf, font, cx, cy - 18, "O", O_COL, 8)
                 _draw_bond(surf, cx, cy - 6, cx, cy - 18, O_COL, double=True)
+
+        elif struct_type == "vitc":
+            # Ascorbate schematic: furanone/lactone ring with carbonyl and
+            # multiple hydroxyl groups. Bond order/stereochemistry simplified.
+            _draw_ring(surf, cx, cy, 17, color, 5,
+                                  ["O", "C", "C", "C", "C"],
+                                  [O_COL, C_COL, C_COL, C_COL, C_COL])
+            _draw_atom(surf, font, cx - 20, cy - 18, "O", O_COL, 8)
+            _draw_bond(surf, cx - 14, cy - 13, cx - 20, cy - 18, O_COL, double=True)
+            for ox, oy, bx, by in [
+                (cx - 25, cy + 10, cx - 13, cy + 8),
+                (cx + 24, cy + 10, cx + 13, cy + 8),
+                (cx + 20, cy - 18, cx + 12, cy - 10),
+            ]:
+                _draw_atom(surf, font, ox, oy, "OH", O_COL, 7)
+                _draw_bond(surf, bx, by, ox, oy, O_COL)
+
+        elif struct_type == "ci994":
+            # Tacedinaline/CI994 schematic: acetamido-benzamide joined to an
+            # ortho-aminophenyl ring (SMILES class shown, simplified geometry).
+            _draw_ring(surf, cx - 32, cy, 14, color, 6, ["C"] * 6, [C_COL] * 6)
+            _draw_ring(surf, cx + 34, cy, 14, color, 6, ["C"] * 6, [C_COL] * 6)
+            # Benzamide carbonyl linker
+            _draw_atom(surf, font, cx - 8, cy, "C", C_COL, 8)
+            _draw_atom(surf, font, cx - 8, cy - 15, "O", O_COL, 8)
+            _draw_atom(surf, font, cx + 8, cy, "N", N_COL, 8)
+            _draw_bond(surf, cx - 18, cy, cx - 8, cy, C_COL)
+            _draw_bond(surf, cx - 8, cy, cx - 8, cy - 15, O_COL, double=True)
+            _draw_bond(surf, cx - 8, cy, cx + 8, cy, C_COL)
+            _draw_bond(surf, cx + 8, cy, cx + 20, cy, C_COL)
+            # Acetamido substituent on left ring
+            _draw_atom(surf, font, cx - 32, cy - 22, "N", N_COL, 8)
+            _draw_atom(surf, font, cx - 20, cy - 28, "C", C_COL, 7)
+            _draw_atom(surf, font, cx - 20, cy - 39, "O", O_COL, 7)
+            _draw_bond(surf, cx - 32, cy - 14, cx - 32, cy - 22, C_COL)
+            _draw_bond(surf, cx - 32, cy - 22, cx - 20, cy - 28, C_COL)
+            _draw_bond(surf, cx - 20, cy - 28, cx - 20, cy - 39, O_COL, double=True)
+            # Ortho amino group on right ring
+            _draw_atom(surf, font, cx + 34, cy + 22, "NH2", N_COL, 7)
+            _draw_bond(surf, cx + 34, cy + 14, cx + 34, cy + 22, C_COL)
+
+        elif struct_type == "cycloastragenol":
+            # Pentacyclic triterpenoid schematic: fused cycloartane/steroid-like
+            # core plus cyclic ether and hydroxyls. Not stereochemical.
+            _draw_ring(surf, cx - 36, cy - 4, 12, color, 6, ["C"] * 6, [C_COL] * 6)
+            _draw_ring(surf, cx - 18, cy - 4, 12, color, 6, ["C"] * 6, [C_COL] * 6)
+            _draw_ring(surf, cx, cy - 4, 12, color, 6, ["C"] * 6, [C_COL] * 6)
+            _draw_ring(surf, cx + 16, cy - 2, 11, color, 5, ["C"] * 5, [C_COL] * 5)
+            # Tetrahydrofuran/ether side ring
+            _draw_ring(surf, cx + 36, cy + 8, 9, O_COL, 5,
+                       ["O", "C", "C", "C", "C"],
+                       [O_COL, C_COL, C_COL, C_COL, C_COL])
+            for ox, oy, bx, by in [
+                (cx - 45, cy + 14, cx - 40, cy + 8),
+                (cx - 25, cy - 21, cx - 24, cy - 12),
+                (cx + 8, cy + 18, cx + 10, cy + 8),
+                (cx + 48, cy + 2, cx + 42, cy + 4),
+            ]:
+                _draw_atom(surf, font, ox, oy, "OH", O_COL, 7)
+                _draw_bond(surf, bx, by, ox, oy, O_COL)
 
         elif struct_type == "akg":
             # Alpha-ketoglutarate: C-C(=O)-C-C(=O)-COO-
@@ -14065,6 +14817,69 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                 if i < 3:
                     _draw_bond(surf, ax, cy + 15, ax + 20, cy, C_COL)
 
+        elif struct_type == "nr":
+            # Nicotinamide riboside: nicotinamide + ribose, without NMN's phosphate.
+            ring_cx = cx - 28
+            ring_cy = cy
+            _draw_ring(surf, ring_cx, ring_cy, 18, color, 6,
+                      ["N", "C", "C", "C", "C", "C"],
+                      [N_COL, C_COL, C_COL, C_COL, C_COL, C_COL])
+            rib_cx = cx + 12
+            rib_cy = cy
+            _draw_ring(surf, rib_cx, rib_cy, 14, O_COL, 5,
+                      ["O", "C", "C", "C", "C"],
+                      [O_COL, C_COL, C_COL, C_COL, C_COL])
+            _draw_bond(surf, ring_cx + 18, ring_cy, rib_cx - 14, rib_cy, C_COL)
+            for ox, oy in [(cx + 24, cy - 14), (cx + 24, cy + 14)]:
+                _draw_atom(surf, font, ox, oy, "OH", O_COL, 7)
+
+        elif struct_type == "vitc":
+            # Vitamin C (ascorbate): furanone/lactone-like enediol schematic.
+            _draw_ring(surf, cx - 5, cy, 18, color, 5,
+                      ["O", "C", "C", "C", "C"],
+                      [O_COL, C_COL, C_COL, C_COL, C_COL])
+            _draw_atom(surf, font, cx + 14, cy - 20, "O", O_COL, 8)
+            _draw_bond(surf, cx + 10, cy - 8, cx + 14, cy - 20, O_COL, double=True)
+            for ox, oy in [(cx - 25, cy - 16), (cx - 25, cy + 16), (cx + 15, cy + 15)]:
+                _draw_atom(surf, font, ox, oy, "OH", O_COL, 8)
+                _draw_bond(surf, ox + (5 if ox < cx else -5), oy, ox + (10 if ox < cx else -10), oy, O_COL)
+            _draw_atom(surf, font, cx + 34, cy + 2, "C", C_COL, 7)
+            _draw_bond(surf, cx + 12, cy + 8, cx + 34, cy + 2, C_COL)
+
+        elif struct_type == "ci994":
+            # Tacedinaline/CI994: benzamide joining an acetamidophenyl ring
+            # to an ortho-aminophenyl ring (simplified connectivity only).
+            _draw_ring(surf, cx - 34, cy, 15, color, 6,
+                      ["C", "C", "C", "C", "C", "C"], [C_COL]*6)
+            _draw_ring(surf, cx + 38, cy, 15, color, 6,
+                      ["C", "C", "C", "C", "C", "C"], [C_COL]*6)
+            _draw_atom(surf, font, cx, cy, "C", C_COL, 9)
+            _draw_atom(surf, font, cx, cy - 18, "O", O_COL, 8)
+            _draw_atom(surf, font, cx + 14, cy, "N", N_COL, 9)
+            _draw_bond(surf, cx - 19, cy, cx, cy, C_COL)
+            _draw_bond(surf, cx, cy, cx, cy - 18, O_COL, double=True)
+            _draw_bond(surf, cx, cy, cx + 14, cy, N_COL)
+            _draw_bond(surf, cx + 14, cy, cx + 23, cy, N_COL)
+            _draw_atom(surf, font, cx - 34, cy - 24, "NHAc", N_COL, 7)
+            _draw_bond(surf, cx - 34, cy - 15, cx - 34, cy - 24, N_COL)
+            _draw_atom(surf, font, cx + 38, cy + 24, "NH2", N_COL, 7)
+            _draw_bond(surf, cx + 38, cy + 15, cx + 38, cy + 24, N_COL)
+
+        elif struct_type == "cycloastragenol":
+            # Cycloastragenol: pentacyclic triterpenoid/cycloartane scaffold,
+            # reduced here to four fused/linked carbocycles plus an oxygenated side ring.
+            ring_centers = [(cx - 33, cy + 6), (cx - 11, cy - 3), (cx + 11, cy - 3), (cx + 31, cy + 6)]
+            for rcx, rcy in ring_centers:
+                _draw_ring(surf, rcx, rcy, 13, color, 6,
+                          ["C", "C", "C", "C", "C", "C"], [C_COL]*6)
+            for (x1, y1), (x2, y2) in zip(ring_centers, ring_centers[1:]):
+                _draw_bond(surf, x1 + 10, y1 - 3, x2 - 10, y2 + 3, C_COL)
+            _draw_ring(surf, cx + 43, cy - 15, 10, O_COL, 5,
+                      ["O", "C", "C", "C", "C"], [O_COL, C_COL, C_COL, C_COL, C_COL])
+            _draw_bond(surf, cx + 36, cy - 4, cx + 39, cy - 9, C_COL)
+            for ox, oy in [(cx - 44, cy - 8), (cx - 20, cy + 17), (cx + 8, cy - 18), (cx + 48, cy + 2)]:
+                _draw_atom(surf, font, ox, oy, "OH", O_COL, 7)
+
         elif struct_type == "urolithin":
             # Urolithin A: two fused aromatic rings with OH
             _draw_ring(surf, cx - 12, cy, 14, color, 6,
@@ -14140,38 +14955,44 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
 
         t = pygame.time.get_ticks() / (2000.0 * ANIM_SPEED)
 
-        # Each compound: (name, formula, mechanism, color, draw_fn)
+        # Structures are schematic, not exact stereochemical depictions. The
+        # formula, molecular weight, species and evidence wording come from the
+        # centralized PubChem-cross-checked COMPOUND_REFERENCE table so the UI
+        # cannot drift into stale chemistry.
         compounds = [
-            ("NMN", "C11H15N2O8P", "NAD+ precursor", (255, 120, 200), "nmn"),
-            ("Metformin", "C4H11N5", "AMPK activator", (100, 255, 160), "metformin"),
-            ("Rapamycin", "C51H79NO13", "mTOR inhibitor", (100, 255, 200), "rapamycin"),
-            ("Dasatinib", "C22H26ClN7O2S", "Senolytic", (255, 80, 80), "dasatinib"),
-            ("Quercetin", "C15H10O7", "Senolytic flavonoid", (255, 200, 80), "quercetin"),
-            ("Resveratrol", "C14H12O3", "SIRT1 activator", (180, 100, 255), "resveratrol"),
-            ("Fisetin", "C15H10O6", "Senolytic", (255, 160, 60), "fisetin"),
-            ("Alpha-KG", "C5H6O5", "Epigenetic substrate", (160, 255, 160), "akg"),
-            ("Spermidine", "C7H19N3", "Autophagy inducer", (200, 160, 60), "spermidine"),
-            ("Methylene Blue", "C16H18ClN3S", "ATP boost, memory", (180, 100, 255), "mb"),
-            ("Dihexa", "C25H38N4O5", "Synaptogenic", (100, 160, 255), "dihexa"),
-            ("Valproic Acid", "C8H16O2", "HDAC inhibitor", (255, 140, 60), "vpa"),
-            ("MitoQ", "C37H44BrO5", "Mito antioxidant", (255, 120, 200), "mitoq"),
-            ("Epitalon", "C14H24N4O8", "Telomere stabilizer", (180, 100, 255), "epitalon"),
-            ("Urolithin A", "C9H6O4", "Mitophagy inducer", (255, 120, 200), "urolithin"),
-            ("NAD+", "C21H27N7O14P2", "Sirtuin fuel", (255, 120, 200), "nad"),
-            ("Cycloastragenol", "C30H50O5", "Telomerase activator", (180, 100, 255), "quercetin"),
-            ("CI994", "C23H28N4O2", "Memory enhancer", (100, 160, 255), "vpa"),
-            ("Vitamin C", "C6H8O6", "Epigenetic cofactor", (255, 200, 80), "akg"),
-            ("NR", "C11H15N2O5", "NAD+ precursor", (255, 120, 200), "nmn"),
+            ("NMN", (255, 120, 200), "nmn"),
+            ("Metformin", (100, 255, 160), "metformin"),
+            ("Rapamycin", (100, 255, 200), "rapamycin"),
+            ("Dasatinib", (255, 80, 80), "dasatinib"),
+            ("Quercetin", (255, 200, 80), "quercetin"),
+            ("Resveratrol", (180, 100, 255), "resveratrol"),
+            ("Fisetin", (255, 160, 60), "fisetin"),
+            ("Alpha-KG", (160, 255, 160), "akg"),
+            ("Spermidine", (200, 160, 60), "spermidine"),
+            ("Methylene Blue", (180, 100, 255), "mb"),
+            ("Dihexa", (100, 160, 255), "dihexa"),
+            ("Valproic Acid", (255, 140, 60), "vpa"),
+            ("MitoQ", (255, 120, 200), "mitoq"),
+            ("Epitalon", (180, 100, 255), "epitalon"),
+            ("Urolithin A", (255, 120, 200), "urolithin"),
+            ("NAD+", (255, 120, 200), "nad"),
+            ("Cycloastragenol", (180, 100, 255), "cycloastragenol"),
+            ("CI994", (100, 160, 255), "ci994"),
+            ("Vitamin C", (255, 200, 80), "vitc"),
+            ("NR", (255, 120, 200), "nr"),
         ]
 
-        for i, (name, formula, mech, color, struct_type) in enumerate(compounds):
+        for i, (name, color, struct_type) in enumerate(compounds):
+            ref = COMPOUND_REFERENCE[name]
+            formula = ref["formula"]
+            mech = ref["short_role"]
             col = i % cols
             row = i // cols
             x = margin + col * (col_w + 6)
             y = top_y + row * (row_h + 6)
             _panel(screen, x, y, col_w, row_h, alpha=220)
             screen.blit(font_sm.render(name, True, color), (x + 6, y + 4))
-            screen.blit(font_sm.render(formula, True, C_TEXT_DIM), (x + 6, y + 20))
+            screen.blit(font_sm.render(f"{formula}  {ref['mw_g_mol']:.2f} g/mol", True, C_TEXT_DIM), (x + 6, y + 20))
             screen.blit(font_sm.render(mech, True, C_TEXT), (x + 6, y + 36))
 
             # Draw chemical structure
@@ -14179,7 +15000,10 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             cy = y + row_h // 2 + 10
             _draw_molecule(screen, font_sm, cx, cy, col_w - 20, row_h - 60, struct_type, color, t)
             hover_regions.append((x, y, col_w, row_h, name,
-                [formula, mech, "Structure type: " + struct_type]))
+                [f"Formula: {formula}", f"MW: {ref['mw_g_mol']:.2f} g/mol",
+                 f"Species: {ref['species']}", f"PubChem CID: {ref['pubchem_cid']}",
+                 f"Evidence: {ref['evidence_note']}",
+                 "Schematic drawing -- not exact stereochemistry or a dosing guide."]))
 
     def draw_comparison(rect):
         """Draw side-by-side comparison of treated vs untreated aging."""
@@ -14244,9 +15068,9 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             ("Cognitive", ctrl.cognitive_function[cidx] if cidx < len(ctrl.cognitive_function) else 0,
              treated.cognitive_function[idx] if idx < len(treated.cognitive_function) else 0, "%", 100),
             ("Muscle", ctrl.specific_force[cidx] if cidx < len(ctrl.specific_force) else 0,
-             treated.specific_force[idx] if idx < len(treated.specific_force) else 0, "N", 330),
+             treated.specific_force[idx] if idx < len(treated.specific_force) else 0, "N", CHIEF_JUICE["muscle"]["max_specific_force_n_per_cm2"]),
             ("Bone", ctrl.bone_strength[cidx] if cidx < len(ctrl.bone_strength) else 0,
-             treated.bone_strength[idx] if idx < len(treated.bone_strength) else 0, "MPa", 4200),
+             treated.bone_strength[idx] if idx < len(treated.bone_strength) else 0, "MPa", CHIEF_JUICE["bone"]["max_compressive_strength_mpa"]),
         ]
 
         my = top_y + 36
@@ -14264,14 +15088,14 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             pygame.draw.rect(screen, (0, 220, 100), (mid_x + 8, my + 34, int(bar_w * treated_frac), 6), border_radius=2)
             screen.blit(font_sm.render(f"{treated_val:.0f}{unit}", True, (0, 220, 100)), (mid_x + 8, my + 42))
             hover_regions.append((mid_x, my, col_w, 56, label,
-                [f"Untreated: {ctrl_val:.0f}{unit}", f"Treated: {treated_val:.0f}{unit}", f"Scale: {scale}{unit}", "Improvement from ChiefJuice therapy"]))
+                [f"Untreated model: {ctrl_val:.0f}{unit}", f"Treated model: {treated_val:.0f}{unit}", f"Scale: {scale}{unit}", "Difference is a scenario output, not a measured treatment effect"]))
             my += 60
 
         # Right: Treated (rejuvenation progression)
         _panel(screen, right_x, top_y, col_w, content_h, alpha=220)
         screen.blit(font_sm.render("TREATED -- CHIEFJUICE REJUVENATION", True, C_GOOD),
                     (right_x + 10, top_y + 8))
-        screen.blit(font_sm.render("37 mechanisms, indefinite healthspan in-model", True, C_TEXT_DIM),
+        screen.blit(font_sm.render("37 modeled modules; healthspan outcome is unvalidated", True, C_TEXT_DIM),
                     (right_x + 10, top_y + 26))
 
         # Draw rejuvenating body silhouettes (old -> young)
@@ -14280,22 +15104,23 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             ("Month 6", 0.75, (200, 200, 100)),
             ("Year 1", 0.5, (100, 200, 100)),
             ("Year 2", 0.25, (0, 220, 100)),
-            ("IMMORTAL", 0.0, (0, 255, 150)),
+            ("HELD IN MODEL", 0.0, (0, 255, 150)),
         ]):
             sy = top_y + 50 + stage * 80
             _draw_aging_body(screen, right_x + col_w // 2, sy + 30, 0.8 - age_frac * 0.3, col, t, age_label)
             hover_regions.append((right_x, sy, col_w, 70, f"Treated: {age_label}",
-                ["ChiefJuice rejuvenation progression", "37 mechanisms reverse aging", "Immortality achieved through stacking synergy"]))
+                ["Hypothetical modeled trajectory", "Composite aging held only under optimistic assumptions",
+                 "No experimental evidence of human rejuvenation or immortality"]))
 
         # Final status
         fy = top_y + content_h - 60
         if treated.immortal:
-            screen.blit(font.render("IMMORTAL", True, C_GOOD), (right_x + 10, fy))
+            screen.blit(font.render("HELD IN MODEL", True, C_GOOD), (right_x + 10, fy))
         elif treated.final_state.alive:
             screen.blit(font.render("ALIVE", True, C_ACCENT), (right_x + 10, fy))
         else:
             screen.blit(font.render("DECEASED", True, C_BAD), (right_x + 10, fy))
-        screen.blit(font_sm.render(f"Years gained: {'inf' if treated.years_gained == float('inf') else f'{treated.years_gained:.1f}'}",
+        screen.blit(font_sm.render(f"Model years gained: {'held indefinitely (scenario)' if treated.years_gained == float('inf') else f'{treated.years_gained:.1f}'}",
                                     True, C_TEXT), (right_x + 10, fy + 24))
         screen.blit(font_sm.render(f"Total doses: {treated.total_doses}", True, C_TEXT_DIM),
                     (right_x + 10, fy + 40))
@@ -14328,21 +15153,21 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
 
         # Treatment phases as Gantt bars
         phases = [
-            ("LOADING DOSES", 0, 0.25, (255, 80, 80), "3 doses in week 1, high-concentration induction"),
-            ("ADIPOSE HARVEST", 0, 0.5, (255, 180, 40), "LNP-targeted lipolysis releases fat for reprogramming"),
-            ("REPROGRAMMING", 0.1, 1.0, (100, 200, 255), "OSKM mRNA -> adipocytes -> stem cells (7-day conversion)"),
-            ("TELOMERE EXTENSION", 0.2, 50, (180, 100, 255), "TA-65 + cycloastragenol, +100 bp/division ongoing"),
-            ("SENOLYTIC CLEARANCE", 0.25, 50, (255, 80, 80), "Dasatinib + quercetin monthly, 95% clearance"),
-            ("MAINTENANCE DOSING", 0.5, 50, (0, 220, 100), f"Every {CHIEF_JUICE['dose_frequency_days']} days, AI-optimized"),
-            ("PLASMA EXCHANGE", 1, 50, (200, 120, 255), "Monthly PlasmaSync, young factor infusion"),
-            ("IMMUNE ENGINEERING", 0.5, 2, (255, 160, 60), "CRISPR HSC edit, one-time lifetime super-immunity"),
-            ("CANCER SURVEILLANCE", 0, 50, (255, 100, 100), "Continuous ctDNA monitoring, biosensor nanoparticles"),
-            ("EPIGENETIC RESET", 0.25, 50, (160, 255, 160), "Alpha-KG + vit C, -0.5 yr/dose epigenetic reversal"),
-            ("MITOCHONDRIAL REJUV", 0.25, 50, (255, 120, 200), "MitoQ + urolithinA, biogenesis + mitophagy"),
-            ("NEURAL REGENERATION", 0.5, 50, (100, 160, 255), "BDNF + NGF + GDNF, neurogenesis +8%/mo"),
-            ("MUSCLE + BONE ENHANCE", 1, 6, (255, 200, 80), "MyoForce + OsteoMax, 6-month regeneration cycle"),
-            ("MEMORY ENHANCEMENT", 0.5, 50, (180, 100, 255), "CI994 + Dihexa, memory +1000%, ongoing"),
-            ("BIOMARKER REVIEW", 0, 50, (100, 255, 200), "Monthly bloodwork, epigenetic clock, telomere length"),
+            ("LOADING DOSES", 0, 0.25, (255, 80, 80), "Conceptual induction schedule; not a clinical protocol"),
+            ("ADIPOSE SUPPLY", 0, 0.5, (255, 180, 40), "Fat mass is a finite biomass source; dietary replacement is explicit"),
+            ("REPROGRAMMING", 0.1, 1.0, (100, 200, 255), "OSK+L-Myc saRNA concept; conversion magnitude is grade-D"),
+            ("TELOMERE SUPPORT", 0.2, 50, (180, 100, 255), f"MODEL +{CHIEF_JUICE['telomerase']['telomere_gain_bp_per_division']} bp/division; oncogenic tradeoff"),
+            ("SENOLYTIC PULSES", 0.25, 50, (255, 80, 80), f"MODEL {CHIEF_JUICE['senolytics']['clearance_efficiency_pct']:.0f}%/pulse; D+Q human evidence is pilot-level"),
+            ("MAINTENANCE DOSING", 0.5, 50, (0, 220, 100), f"Every {CHIEF_JUICE['dose_frequency_days']} days in-model; adaptive dosing is hypothetical"),
+            ("PLASMA MODULATION", 1, 50, (200, 120, 255), "PlasmaSync concept; young-factor rejuvenation evidence weak"),
+            ("IMMUNE SUPPORT", 0.5, 2, (255, 160, 60), "HSC/immune-support concept; no lifetime super-immunity proof"),
+            ("CANCER SURVEILLANCE", 0, 50, (255, 100, 100), "ctDNA monitoring is plausible; prevention efficacy unproven"),
+            ("EPIGENETIC MODEL", 0.25, 50, (160, 255, 160), f"MODEL -{CHIEF_JUICE['epigenetic']['epigenetic_age_reversal_years_per_dose']} yr/dose; clock != clinical outcome"),
+            ("MITOCHONDRIAL SUPPORT", 0.25, 50, (255, 120, 200), "NAD+/mitophagy biomarker support; magnitude modeled"),
+            ("NEURAL SUPPORT", 0.5, 50, (100, 160, 255), f"MODEL neurogenesis +{CHIEF_JUICE['neuro']['neurogenesis_rate_pct_per_month']:.0f}%/mo"),
+            ("MUSCLE + BONE SUPPORT", 1, 6, (255, 200, 80), "Physiology-capped tissue targets; not superhuman enhancement"),
+            ("MEMORY SUPPORT", 0.5, 50, (180, 100, 255), f"MODEL memory +{CHIEF_JUICE['memory']['memory_capacity_increase_pct']:.0f}%; no dementia-reversal proof"),
+            ("BIOMARKER REVIEW", 0, 50, (100, 255, 200), "Monitoring would be mandatory in any real translational program"),
         ]
 
         bar_h = 16
@@ -14742,10 +15567,10 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         # Top: process flowchart (7 steps)
         flow_h = 280
         _panel(screen, margin, top_y, rect.w - 2 * margin, flow_h, alpha=220)
-        screen.blit(font_sm.render("GMP MANUFACTURING PROCESS -- 14-DAY PRODUCTION PIPELINE", True, C_ACCENT),
+        screen.blit(font_sm.render("CONCEPTUAL MANUFACTURING PIPELINE -- NO PRODUCT BATCH EXISTS", True, C_ACCENT),
                     (margin + 10, top_y + 8))
         mfg = CHIEF_JUICE.get("manufacturing", {})
-        screen.blit(font_sm.render(f"Scale: {mfg.get('scale', 'N/A')}  |  Time: {mfg.get('production_time_days', 14)} days  |  10,000 dose batches",
+        screen.blit(font_sm.render(f"Target: {mfg.get('scale', 'N/A')}  |  Nominal time: {mfg.get('production_time_days', 14)} days",
                                     True, C_TEXT_DIM), (margin + 10, top_y + 26))
 
         t = pygame.time.get_ticks() / (3000.0 * ANIM_SPEED)
@@ -14786,7 +15611,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             for j, line in enumerate(desc.split("\n")):
                 screen.blit(font_sm.render(line, True, C_TEXT_DIM), (sx + 6, step_y + 140 + j * 14))
             hover_regions.append((sx, step_y, sw, step_h, title.replace("\n", " "),
-                desc.split("\n") + ["Step {} of {}".format(i+1, n), "GMP compliant"]))
+                desc.split("\n") + ["Step {} of {}".format(i+1, n), "Conceptual process step; no validated ChiefJuice manufacturing batch exists"]))
 
             # Animated flow arrow to next step
             if i < n - 1:
@@ -14811,25 +15636,25 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         # Left: batch production stats
         left_w = int(rect.w * 0.35) - margin
         _panel(screen, margin, bot_y, left_w, bot_h, alpha=220)
-        screen.blit(font_sm.render("BATCH PRODUCTION DATA", True, C_ACCENT), (margin + 10, bot_y + 8))
+        screen.blit(font_sm.render("TARGET BATCH SPECIFICATION (UNVALIDATED)", True, C_ACCENT), (margin + 10, bot_y + 8))
 
         batch_data = [
-            ("Batch size", "10,000 doses"),
-            ("Production time", f"{mfg.get('production_time_days', 14)} days"),
-            ("mRNA yield", "~2g per batch"),
-            ("LNP yield", "~1.2T particles"),
-            ("Growth factor yield", "~500mg recombinant"),
-            ("Exosome yield", "~500B particles"),
-            ("Cost per dose", f"${CHIEF_JUICE['cost_per_dose_usd']}"),
-            ("Shelf life", f"{CHIEF_JUICE['shelf_life_months']} months"),
-            ("Storage", CHIEF_JUICE['storage'][:30]),
+            ("Target batch size", "10,000 doses (concept)"),
+            ("Nominal time", f"{mfg.get('production_time_days', 14)} days"),
+            ("saRNA yield", "not established"),
+            ("LNP yield", "not established"),
+            ("Growth-factor yield", "not established"),
+            ("Vesicle yield", "not established"),
+            ("Cost placeholder", f"${CHIEF_JUICE['cost_per_dose_usd']} (grade D)"),
+            ("Target shelf life", f"{CHIEF_JUICE['shelf_life_months']} months"),
+            ("Storage concept", CHIEF_JUICE['storage'][:30]),
         ]
         for i, (label, val) in enumerate(batch_data):
             y = bot_y + 28 + i * 18
             screen.blit(font_sm.render(label, True, C_TEXT_DIM), (margin + 10, y))
             screen.blit(font_sm.render(val, True, C_TEXT), (margin + 130, y))
             hover_regions.append((margin, y, left_w, 18, label,
-                [f"Value: {val}", "Batch production parameter", "GMP compliant manufacturing"]))
+                [f"Displayed value: {val}", "Target/placeholder only", "No validated GMP process or product batch exists"]))
 
         # Middle: QC checks with pass/fail indicators
         mid_x = margin + left_w + 6
@@ -14842,17 +15667,17 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             y = bot_y + 28 + i * 22
             if y + 18 > bot_y + bot_h - 10:
                 break
-            # Pass indicator (animated checkmark)
+            # Target indicator -- these are desired specifications, not results from a real batch.
             pulse = abs(math.sin(t * 2 + i * 0.5))
-            check_col = (0, int(180 + 75 * pulse), int(80 + 20 * pulse))
-            pygame.draw.circle(screen, check_col, (mid_x + 18, y + 8), 6)
-            pygame.draw.lines(screen, (0, 30, 0), False, [(mid_x + 15, y + 8), (mid_x + 17, y + 10), (mid_x + 21, y + 5)], 2)
+            check_col = (int(180 + 60 * pulse), int(120 + 40 * pulse), 20)
+            pygame.draw.circle(screen, check_col, (mid_x + 18, y + 8), 6, 1)
+            pygame.draw.circle(screen, check_col, (mid_x + 18, y + 8), 2)
             # QC text
             lines = _wrap_text(font_sm, qc, mid_w - 40)
             for j, line in enumerate(lines[:2]):
                 screen.blit(font_sm.render(line, True, C_TEXT), (mid_x + 30, y + j * 14))
-            hover_regions.append((mid_x, y, mid_w, 22, "QC CHECKPOINT",
-                lines[:2] + ["Status: PASS", "GMP compliant quality control"]))
+            hover_regions.append((mid_x, y, mid_w, 22, "TARGET QC CHECKPOINT",
+                lines[:2] + ["Status: target specification only -- no batch result", "A potency assay for this mechanism remains unresolved"]))
 
         # Right: raw materials sourcing
         right_x = mid_x + mid_w + 6
@@ -14882,7 +15707,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             screen.blit(font_sm.render(name, True, C_TEXT), (right_x + 26, y))
             screen.blit(font_sm.render(source, True, C_TEXT_DIM), (right_x + 140, y))
             hover_regions.append((right_x, y, right_w, 16, name,
-                [f"Source: {source}", "Raw material for ChiefJuice manufacturing", "Pharmaceutical grade quality"]))
+                [f"Conceptual source: {source}", "Potential raw-material class for a future formulation", "No final bill of materials or qualified supply chain exists"]))
 
     def _draw_equipment(surf, cx, cy, w, h, equip_type, color, t):
         """Draw simplified equipment diagrams for manufacturing steps."""
@@ -15024,9 +15849,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             # Two-compartment: absorption + elimination
             absorption = 1 - math.exp(-hr / 2)
             elimination_lnp = math.exp(-hr * 0.693 / BIO['lnp_half_life_hr'])
-            elimination_mrna = math.exp(-hr * 0.693 / BIO['reprogramming_factor_half_life_hr'])
             conc_lnp = absorption * elimination_lnp
-            conc_mrna = absorption * elimination_mrna
             py = ax_y + ax_h - int(ax_h * conc_lnp)
             pk_points.append((ax_x + px, py))
         if len(pk_points) > 1:
@@ -15062,7 +15885,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         c2x = margin + chart_w + margin
         _panel(screen, c2x, top_y, chart_w, chart_h, alpha=220)
         screen.blit(font_sm.render("TISSUE BIODISTRIBUTION", True, C_ACCENT), (c2x + 8, top_y + 6))
-        screen.blit(font_sm.render("% injected dose per tissue (24hr post-injection)", True, C_TEXT_DIM),
+        screen.blit(font_sm.render("ILLUSTRATIVE scenario shares -- no ChiefJuice-specific measurements", True, C_TEXT_DIM),
                     (c2x + 8, top_y + 22))
 
         tissues = [
@@ -15088,7 +15911,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             pygame.draw.rect(screen, col, (bx, by + 4, fill_w, bar_h - 8), border_radius=2)
             screen.blit(font_sm.render(f"{pct}%", True, col), (bx + fill_w + 4, by + 2))
             hover_regions.append((c2x, by, chart_w, bar_h, name,
-                [f"{pct}% of injected dose", "Measured 24hr post-injection", "Targeted by CKGGRAKDC homing peptide"]))
+                [f"{pct}% illustrative scenario share", "NOT measured for this formulation", "Ligand-mediated tissue selectivity is a hypothesis; liver/RES uptake is a major unresolved risk"]))
 
         # Chart 3: Dose-response curve
         c3x = margin + 2 * (chart_w + margin)
@@ -15108,9 +15931,9 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         screen.blit(font_sm.render("dose", True, C_TEXT_DIM), (dx + dw - 24, dy + dh + 4))
 
         # Sigmoid dose-response: E = Emax * dose^H / (dose^H + EC50^H)
-        ec50 = 0.5  # 50% dose
-        emax = 85.0  # max reprogramming %
-        hill = 2.0
+        ec50 = 0.5  # normalized dose (illustrative; not measured)
+        emax = active_net_conversion_efficiency_pct()  # active modeled conversion input
+        hill = 2.0  # illustrative shape only
         dr_points = []
         for px in range(dw):
             dose = px / dw * 2.0  # 0 to 2x dose
@@ -15122,7 +15945,8 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
 
         # EC50 marker
         ec50_x = dx + int(dw * ec50 / 2.0)
-        ec50_y = dy + dh - int(dh * 50 / 100)
+        ec50_eff = emax * ec50**hill / (ec50**hill + ec50**hill)
+        ec50_y = dy + dh - int(dh * ec50_eff / 100)
         pygame.draw.line(screen, C_WARN, (ec50_x, dy), (ec50_x, dy + dh), 1)
         screen.blit(font_sm.render("EC50", True, C_WARN), (ec50_x - 12, dy - 2))
         pygame.draw.circle(screen, C_WARN, (ec50_x, ec50_y), 4)
@@ -15134,8 +15958,8 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         cur_y = dy + dh - int(dh * cur_eff / 100)
         pygame.draw.circle(screen, C_ACCENT, (cur_x, cur_y), 5)
         screen.blit(font_sm.render(f"{cur_eff:.0f}%", True, C_ACCENT), (cur_x + 6, cur_y - 14))
-        hover_regions.append((c3x, top_y, chart_w, chart_h, "DOSE-RESPONSE (PD)",
-            ["Sigmoid Hill equation: E = Emax * dose^H / (dose^H + EC50^H)", f"Emax: {emax:.0f}% reprogramming", f"EC50: 50% dose", f"Hill coefficient: {hill:.1f}", "Animated marker shows current dose/response"]))
+        hover_regions.append((c3x, top_y, chart_w, chart_h, "DOSE-RESPONSE (ILLUSTRATIVE PD)",
+            ["Illustrative Hill curve -- not a fitted pharmacodynamic model", f"Emax uses active conversion input: {emax:.1f}%", "Published ex-vivo conversion is roughly <=1%; in-vivo human conversion is unquantified", "EC50/Hill coefficient are placeholders, not measurements"]))
 
         # Bottom row: PK parameters table + reprogramming timeline
         bot_y = top_y + chart_h + 6
@@ -15147,22 +15971,22 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         screen.blit(font_sm.render("PHARMACOKINETIC PARAMETERS", True, C_ACCENT), (margin + 10, bot_y + 8))
 
         pk_params = [
-            ("LNP half-life", f"{BIO['lnp_half_life_hr']:.0f} hr", "Circulation time before clearance"),
-            ("mRNA half-life", f"{BIO['reprogramming_factor_half_life_hr']:.0f} hr", "Factor expression duration"),
-            ("Stem cell homing", f"{BIO['stem_cell_homing_time_days']:.0f} days", "Time to reach target tissue"),
-            ("Peak reprogramming", f"Day {BIO['peak_reprogramming_day']:.0f}", "Maximum OSKM expression"),
-            ("Full conversion", f"Day {BIO['full_conversion_day']:.0f}", "Complete fat-to-stem conversion"),
-            ("LNP diameter", f"{CHIEF_JUICE['lnp']['diameter_nm']:.0f} nm", "Optimal for tissue penetration"),
-            ("Zeta potential", f"{CHIEF_JUICE['lnp']['zeta_potential_mv']:.1f} mV", "Near-neutral, low opsonization"),
-            ("Encapsulation", f"{CHIEF_JUICE['lnp']['payload_encapsulation_pct']:.0f}%", "mRNA cargo loading efficiency"),
-            ("Endosomal escape", f"{CHIEF_JUICE['lnp']['endosomal_escape_pct']:.0f}% base -> {CHIEF_JUICE['lnp']['net_endosomal_escape_pct']:.0f}% boosted", "Cargo release into cytoplasm"),
-            ("saRNA expression", "5-7 days per dose", "Self-amplifying mRNA (alphavirus replicon)"),
-            ("Drug interactions", "CYP450 screened", "AI prediction + staggered dosing"),
-            ("Bioavailability", "85%", "SubQ absorption efficiency"),
-            ("Cmax (LNP)", "~1.2B particles/mL", "Peak plasma concentration"),
-            ("Tmax", "~4 hr", "Time to peak concentration"),
-            ("Clearance", "Hepatic + reticuloendothelial", "Primary elimination routes"),
-            ("Volume of distribution", "~5L (central compartment)", "Initial distribution volume"),
+            ("LNP half-life", f"{BIO['lnp_half_life_hr']:.0f} hr", "MODEL INPUT, not measured"),
+            ("Factor half-life", f"{BIO['reprogramming_factor_half_life_hr']:.0f} hr", "MODEL INPUT for expression duration"),
+            ("Stem-cell homing", f"{BIO['stem_cell_homing_time_days']:.0f} days", "MODEL INPUT; human in-vivo homing unquantified"),
+            ("Peak expression", f"Day {BIO['peak_reprogramming_day']:.0f}", "nominal scenario timing"),
+            ("Pulse window", f"Day {BIO['full_conversion_day']:.0f}", "end of modeled pulse -- NOT proof of complete conversion"),
+            ("LNP diameter", f"{CHIEF_JUICE['lnp']['diameter_nm']:.0f} nm", "conceptual design target only"),
+            ("Zeta potential", f"{CHIEF_JUICE['lnp']['zeta_potential_mv']:.1f} mV", "conceptual design target only"),
+            ("Encapsulation", f"{CHIEF_JUICE['lnp']['payload_encapsulation_pct']:.0f}%", "conceptual target; no measured product"),
+            ("Endosomal escape", f"{CHIEF_JUICE['lnp']['endosomal_escape_pct']:.0f}% base / {CHIEF_JUICE['lnp']['net_endosomal_escape_pct']:.0f}% scenario", "base is published upper-range; boosted value is grade D"),
+            ("saRNA expression", "days-scale concept", "platform precedent exists; this payload is untested"),
+            ("Drug interactions", "unresolved", "CYP/transporter interactions are modeled, not screened in reality"),
+            ("Bioavailability", "unknown", "no product-specific absorption measurement"),
+            ("Cmax (LNP)", "unknown", "no product-specific plasma measurement"),
+            ("Tmax", "unknown", "no product-specific plasma measurement"),
+            ("Clearance", "liver/RES expected", "route-dependent and unmeasured for this concept"),
+            ("Distribution volume", "unknown", "no validated compartment model"),
         ]
         desc_x = margin + 260
         desc_max_w = pk_w - 270
@@ -15203,14 +16027,14 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
 
         # Cellular events
         events = [
-            (0, "Injection", (255, 80, 80), "LNP arrives at adipose depot"),
-            (1, "Uptake", (255, 160, 60), "LNP endocytosed by adipocytes"),
-            (2, "Escape", (255, 200, 40), "Endosomal escape, mRNA release"),
-            (3, "Expression", (100, 200, 255), "OSKM factors translated"),
-            (4, "Peak", (180, 100, 255), "Max reprogramming factor expression"),
-            (5, "Transition", (200, 120, 255), "Partial iPSC phenotype emerging"),
-            (6, "Differentiation", (0, 220, 100), "Stem cell fate commitment"),
-            (7, "Complete", (0, 255, 150), "Full conversion to stem cells"),
+            (0, "Exposure", (255, 80, 80), "conceptual LNP reaches adipose depot"),
+            (1, "Uptake", (255, 160, 60), "endocytosis hypothesis"),
+            (2, "Escape", (255, 200, 40), "major delivery bottleneck"),
+            (3, "Expression", (100, 200, 255), "transient OSK/L-Myc expression scenario"),
+            (4, "Peak", (180, 100, 255), "nominal expression peak"),
+            (5, "Chromatin", (200, 120, 255), "partial epigenetic changes hypothesized"),
+            (6, "Fate?", (0, 220, 100), "stable phenotype uncertain"),
+            (7, "Pulse end", (0, 255, 150), "expression window ends -- complete conversion unproven"),
         ]
         for i, (day, name, col, desc) in enumerate(events):
             ex = tl_x + int(tl_w * day / 7)
@@ -15224,7 +16048,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             screen.blit(font_sm.render(name, True, col), (ex + 8, ey))
             screen.blit(font_sm.render(desc, True, C_TEXT_DIM), (ex + 80, ey))
             hover_regions.append((ex - 4, ey, rt_w - 40, 18, f"Day {day}: {name}",
-                [desc, f"Day {day} of 7-day conversion process", "Reprogramming kinetics milestone"]))
+                [desc, f"Day {day} of a 7-day saRNA pulse scenario", "Schematic only: human in-vivo adipocyte conversion kinetics are unknown"]))
 
         # Conversion rate curve
         conv_pts = []
@@ -15233,7 +16057,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             if day < 2:
                 conv = 0
             else:
-                conv = 85 * (1 - math.exp(-(day - 2) / 1.5))
+                conv = active_net_conversion_efficiency_pct() * (1 - math.exp(-(day - 2) / 1.5))
             py = tl_y + tl_h - 20 - int((tl_h - 40) * conv / 100)
             conv_pts.append((tl_x + px, py))
         if len(conv_pts) > 1:
@@ -15246,7 +16070,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         if cur_day < 2:
             cur_conv = 0
         else:
-            cur_conv = 85 * (1 - math.exp(-(cur_day - 2) / 1.5))
+            cur_conv = active_net_conversion_efficiency_pct() * (1 - math.exp(-(cur_day - 2) / 1.5))
         screen.blit(font_sm.render(f"D{cur_day:.1f} {cur_conv:.0f}%", True, C_ACCENT),
                     (cur_x + 4, tl_y + 2))
 
@@ -15394,20 +16218,20 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                     (right_x + 10, top_y + 8))
 
         steps = [
-            ("1. RECEPTOR BINDING", "CKGGRAKDC peptide binds\nadipocyte prohibitin receptor", (0, 220, 100),
-             ["Receptor: prohibitin-1", "Affinity: KD ~10 nM", "Specificity: adipocyte-only", "Off-target: <2%"]),
-            ("2. ENDOCYTOSIS", "Clathrin-mediated internalization\nLNP wrapped in endosome", (200, 100, 200),
-             ["Coated pit formation: 60s", "Endosome pH: 7.4 -> 6.0", "Vesicle size: 100-150 nm", "Uptake efficiency: 92%"]),
-            ("3. ENDOSOMAL ESCAPE", "Ionizable lipid protonated at pH 6\nfuses with endosomal membrane", (255, 180, 40),
-             ["pH threshold: <6.5", "Escape efficiency: 78%", "Mechanism: hexagonal phase", "Cargo released: mRNA"]),
-            ("4. mRNA TRANSLATION", "OSKM mRNA translated by ribosomes\nin rough ER", (100, 200, 255),
-             ["Ribosome binding: 5' cap", "Translation rate: 6 aa/sec", "Factor half-life: 8 hr", "Peak expression: Day 4"]),
-            ("5. NUCLEAR ENTRY", "OSKM proteins translocate to nucleus\nvia NLS signals", (180, 100, 255),
-             ["NLS: bipartite signal", "Importin alpha/beta pathway", "Nuclear pore: 25 nm", "Entry time: ~30 min"]),
-            ("6. EPIGENETIC RESET", "OSKM bind target promoters\nreset epigenetic marks", (160, 255, 160),
-             ["Oct4: pluripotency genes", "Sox2: transcription factor", "Klf4: anti-differentiation", "L-Myc: proliferation (safer than cMyc)"]),
-            ("7. FATE COMMITMENT", "Partial reprogramming, then\ndifferentiation to stem cell", (0, 255, 150),
-             ["Duration: 7 days", "Conversion: 85%", "Safety: iCasp9 switch", "Outcome: ASC-like stem cell"]),
+            ("1. VASCULAR HOMING", "CKGGRAKDC peptide homes to\nwhite-fat vascular prohibitin", (0, 220, 100),
+             ["Evidence: mouse/primate vascular targeting", "NOT an adipocyte-specific receptor", "Affinity/off-target not established", "Vascular ablation risk if payload is toxic"]),
+            ("2. TRANSPORT/ENDOCYTOSIS", "Crossing endothelium and entering\nadipocytes is a separate bottleneck", (200, 100, 200),
+             ["Endosome acidifies in cells that internalize LNP", "Adipocyte uptake efficiency unknown", "Interstitial transport is diffusion-limited", "Direct adipocyte delivery unproven"]),
+            ("3. ENDOSOMAL ESCAPE", "Ionizable lipids can disrupt\nendosomal membranes after acidification", (255, 180, 40),
+             ["Published escape range roughly <=15%", "78% is grade-D aspirational scenario", "Functional cytosolic delivery often much lower", "Cargo: saRNA concept"]),
+            ("4. saRNA TRANSLATION", "Escaping saRNA is amplified and\ntranslated by host ribosomes", (100, 200, 255),
+             ["Cap-dependent translation concept", "Expression duration is a model input", "Payload ratio/stoichiometry unvalidated", "Innate immune shutdown can abort expression"]),
+            ("5. NUCLEAR ENTRY", "Expressed factors must enter the\nnucleus at sufficient stoichiometry", (180, 100, 255),
+             ["NLS/importin trafficking is plausible biology", "Fraction reaching nucleus unmeasured", "Factor balance matters", "L-Myc lowers but does not eliminate oncogenic risk"]),
+            ("6. EPIGENETIC RESET", "OSK/L-Myc can alter chromatin in\nex-vivo reprogramming systems", (160, 255, 160),
+             ["Ex-vivo reprogramming is real but inefficient", "In-vivo adipocyte conversion unquantified", "Partial reset can erase needed cell identity", "Teratoma/dedifferentiation risk remains"]),
+            ("7. FATE OUTCOME", "A stable, useful stem-cell-like state\nis the central unproven premise", (0, 255, 150),
+             [f"Active scenario conversion: {active_net_conversion_efficiency_pct():.1f}%", "Published ex-vivo range roughly <=1%", "7-day pulse is not proof of full conversion", "Outcome is modeled, not established ASC-like fate"]),
         ]
 
         step_y = top_y + 28
@@ -15447,7 +16271,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         # Top: dose schedule timeline (loading + maintenance)
         sched_h = 120
         _panel(screen, margin, top_y, rect.w - 2 * margin, sched_h, alpha=220)
-        screen.blit(font_sm.render("DOSING SCHEDULE -- LOADING + MAINTENANCE PROTOCOL", True, C_ACCENT),
+        screen.blit(font_sm.render("ABSTRACT DOSING SCHEDULE USED BY THE MODEL -- NOT A CLINICAL PROTOCOL", True, C_ACCENT),
                     (margin + 10, top_y + 8))
 
         t = pygame.time.get_ticks() / (3000.0 * ANIM_SPEED)
@@ -15464,9 +16288,9 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         # Loading phase (first week)
         load_w = int(tl_w * 0.05)
         pygame.draw.rect(screen, (60, 20, 20), (tl_x, tl_y, load_w, tl_h), border_radius=4)
-        screen.blit(font_sm.render("LOADING (wk1)", True, (255, 80, 80)), (tl_x + 4, tl_y + 2))
-        hover_regions.append((tl_x, tl_y, load_w, tl_h, "LOADING PHASE",
-            ["3 high-concentration doses in week 1", "Induces rapid reprogramming + senolysis", "Followed by monthly maintenance"]))
+        screen.blit(font_sm.render("PULSE WINDOW (model)", True, (255, 80, 80)), (tl_x + 4, tl_y + 2))
+        hover_regions.append((tl_x, tl_y, load_w, tl_h, "PULSE WINDOW (MODEL)",
+            ["Abstract loading pulses assumed by the simulation", "No validated dose, route, or clinical schedule exists", "Safety interlocks can suppress dosing"]))
         # Loading dose markers
         for d in range(3):
             dx = tl_x + int(load_w * (d + 0.5) / 3)
@@ -15477,9 +16301,9 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         maint_x = tl_x + load_w + 2
         maint_w = tl_w - load_w - 2
         pygame.draw.rect(screen, (20, 40, 20), (maint_x, tl_y, maint_w, tl_h), border_radius=4)
-        screen.blit(font_sm.render("MAINTENANCE (every 30 days, 50 years)", True, (0, 220, 100)), (maint_x + 4, tl_y + 2))
-        hover_regions.append((maint_x, tl_y, maint_w, tl_h, "MAINTENANCE PHASE",
-            [f"Every {CHIEF_JUICE['dose_frequency_days']} days for 50 years", "AI-optimized dosing with +/-20% adjustment", "600 total doses over lifetime"]))
+        screen.blit(font_sm.render("MAINTENANCE ASSUMPTION (monthly in nominal scenario)", True, (0, 220, 100)), (maint_x + 4, tl_y + 2))
+        hover_regions.append((maint_x, tl_y, maint_w, tl_h, "MAINTENANCE ASSUMPTION",
+            [f"Nominal model spacing: every {CHIEF_JUICE['dose_frequency_days']} days", "Adaptive spacing is scenario logic, not validated personalization", "Long-term repeat-dose safety is unknown"]))
         # Monthly dose markers (sparse)
         for mo in range(0, 600, 12):
             mx = maint_x + int(maint_w * mo / 600)
@@ -15501,17 +16325,16 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         # Left: per-dose component breakdown
         left_w = int(rect.w * 0.35) - margin
         _panel(screen, margin, mid_y, left_w, mid_h, alpha=220)
-        screen.blit(font_sm.render("PER-DOSE COMPONENT BREAKDOWN", True, C_ACCENT), (margin + 10, mid_y + 8))
+        screen.blit(font_sm.render("MODEL INPUT INVENTORY -- NOT A PATIENT DOSE LIST", True, C_ACCENT), (margin + 10, mid_y + 8))
 
         rp = CHIEF_JUICE["reprogramming"]
-        lnp = CHIEF_JUICE["lnp"]
         dose_items = [
             ("Oct4 mRNA", f"{rp['yamanaka_factors']['Oct4']['dose_ug']} ug", (100, 200, 255)),
             ("Sox2 mRNA", f"{rp['yamanaka_factors']['Sox2']['dose_ug']} ug", (100, 200, 255)),
             ("Klf4 mRNA", f"{rp['yamanaka_factors']['Klf4']['dose_ug']} ug", (100, 200, 255)),
             ("L-Myc mRNA", f"{rp['yamanaka_factors']['L_Myc']['dose_ug']} ug", (100, 200, 255)),
-            ("Valproic acid", f"{rp['enhancers']['valproic_acid']['dose_umol']} umol", (255, 140, 60)),
-            ("LNP particles", "~1.2 billion", (255, 180, 40)),
+            ("Valproic acid", f"{rp['enhancers']['valproic_acid']['dose_umol']} umol/L media*", (255, 140, 60)),
+            ("LNP particles", "not specified", (255, 180, 40)),
             ("HGF", f"{CHIEF_JUICE['growth_factors']['HGF']['dose_ug']} ug", (0, 220, 100)),
             ("EGF", f"{CHIEF_JUICE['growth_factors']['EGF']['dose_ug']} ug", (0, 220, 100)),
             ("VEGF", f"{CHIEF_JUICE['growth_factors']['VEGF']['dose_ug']} ug", (0, 220, 100)),
@@ -15535,16 +16358,16 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             screen.blit(font_sm.render(name, True, C_TEXT), (margin + 26, y))
             screen.blit(font_sm.render(dose, True, col), (margin + 150, y))
             hover_regions.append((margin, y, left_w, 16, name,
-                [f"Per-dose: {dose}", "Administered monthly (maintenance)", "Adjusted by AI personalization +/-20%"]))
+                [f"Model inventory value: {dose}", "Not a validated patient dose or co-administration recommendation", "Several entries are prescription drugs, ex-vivo media concentrations, or investigational biologics"]))
 
         # Middle: cumulative dose chart
         mid_x = margin + left_w + 6
         mid_w = int(rect.w * 0.35) - 6
         _panel(screen, mid_x, mid_y, mid_w, mid_h, alpha=220)
-        screen.blit(font_sm.render("CUMULATIVE DOSE OVER TIME", True, C_ACCENT), (mid_x + 10, mid_y + 8))
-        screen.blit(font_sm.render("Total doses administered per year", True, C_TEXT_DIM), (mid_x + 10, mid_y + 24))
-        hover_regions.append((mid_x, mid_y, mid_w, mid_h, "CUMULATIVE DOSE CHART",
-            ["X-axis: 0-50 years", "Y-axis: total doses (0-600)", "3 loading + 12/year maintenance", "Animated marker shows current year"]))
+        screen.blit(font_sm.render("NOMINAL CUMULATIVE EXPOSURE ASSUMPTION", True, C_ACCENT), (mid_x + 10, mid_y + 8))
+        screen.blit(font_sm.render("Abstract schedule counter -- actual simulation may suppress dosing", True, C_TEXT_DIM), (mid_x + 10, mid_y + 24))
+        hover_regions.append((mid_x, mid_y, mid_w, mid_h, "NOMINAL CUMULATIVE EXPOSURE",
+            ["X-axis: 0-50 scenario years", "Y-axis: nominal dose count", "Illustrates the monthly-schedule assumption only", "No clinical dosing regimen exists", "Actual simulation can suppress dosing through safety interlocks"]))
 
         # Chart axes
         cx = mid_x + 40
@@ -15587,53 +16410,49 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         mx = cx + int(cw * cur_yr / 50)
         my = cy + ch - int(ch * min(1.0, cur_doses / 600))
         pygame.draw.circle(screen, C_WARN, (mx, my), 5)
-        screen.blit(font_sm.render(f"Y{cur_yr:.0f}: {cur_doses:.0f} doses", True, C_WARN), (mx + 6, my - 14))
+        screen.blit(font_sm.render(f"Y{cur_yr:.0f}: {cur_doses:.0f} nominal", True, C_WARN), (mx + 6, my - 14))
 
         # Right: AI personalization
         right_x = mid_x + mid_w + 6
         right_w = rect.w - right_x - margin
         _panel(screen, right_x, mid_y, right_w, mid_h, alpha=220)
-        screen.blit(font_sm.render("AI DOSE PERSONALIZATION", True, C_ACCENT), (right_x + 10, mid_y + 8))
+        screen.blit(font_sm.render("ADAPTIVE-DOSING CONCEPT (UNVALIDATED)", True, C_ACCENT), (right_x + 10, mid_y + 8))
 
         mon = CHIEF_JUICE.get("monitoring", {})
         ai_items = [
-            ("Base dose", "100% (standard)", C_TEXT),
-            ("Adaptive range", f"+/-{mon.get('adaptive_dose_range_pct', 20):.0f}%", C_WARN),
-            ("Frequency", mon.get('personalization_frequency', 'monthly'), C_TEXT_DIM),
-            ("Optimization", "AI-personalized" if mon.get('ai_dose_optimization', False) else "standard", C_GOOD if mon.get('ai_dose_optimization', False) else C_BAD),
+            ("Base dose", "nominal scenario", C_TEXT),
+            ("Adaptive range", f"+/-{mon.get('adaptive_dose_range_pct', 20):.0f}% concept", C_WARN),
+            ("Frequency", f"{mon.get('personalization_frequency', 'monthly')} concept", C_TEXT_DIM),
+            ("Validation", "none for this regimen", C_BAD),
         ]
         for i, (label, val, col) in enumerate(ai_items):
             y = mid_y + 28 + i * 18
             screen.blit(font_sm.render(label, True, C_TEXT_DIM), (right_x + 10, y))
             screen.blit(font_sm.render(val, True, col), (right_x + 130, y))
             hover_regions.append((right_x, y, right_w, 18, label,
-                [f"Value: {val}", "AI personalization parameter", "Adjusted monthly based on biomarkers"]))
+                [f"Displayed value: {val}", "Closed-loop adaptive dosing is a research concept", "No trained model, validation cohort, or clinical decision rule exists"]))
 
-        # AI adjustment factors (animated bars)
-        screen.blit(font_sm.render("DOSE ADJUSTMENT FACTORS:", True, C_ACCENT), (right_x + 10, mid_y + 110))
+        # Informational channels that a future adaptive system would need.
+        # These are not live measurements or validated dose-adjustment weights.
+        screen.blit(font_sm.render("REQUIRED FUTURE INPUT CHANNELS", True, C_ACCENT), (right_x + 10, mid_y + 110))
         factors = [
-            ("Biological age", 0.8 + 0.2 * abs(math.sin(t * 0.5))),
-            ("Telomere length", 0.6 + 0.3 * abs(math.sin(t * 0.7 + 1))),
-            ("Senescent burden", 0.3 + 0.5 * abs(math.sin(t * 0.4 + 2))),
-            ("Mitochondrial", 0.5 + 0.4 * abs(math.sin(t * 0.6 + 3))),
-            ("Stem cell pool", 0.4 + 0.4 * abs(math.sin(t * 0.5 + 4))),
-            ("Inflammation", 0.2 + 0.6 * abs(math.sin(t * 0.8 + 5))),
-            ("Cancer risk", 0.1 + 0.3 * abs(math.sin(t * 0.3 + 6))),
-            ("Cognitive", 0.5 + 0.3 * abs(math.sin(t * 0.5 + 7))),
+            ("Validated biological-age assay", "endpoint needed; model output is not a measurement"),
+            ("Telomere dynamics", "useful marker, not a dosing rule"),
+            ("Senescent-cell burden", "no validated clinical dosing threshold"),
+            ("Mitochondrial function", "tissue-specific and difficult to measure"),
+            ("Stem/progenitor pools", "no direct whole-body clinical assay"),
+            ("Inflammation", "CRP/IL-6 can inform safety, not rejuvenation dose"),
+            ("Cancer surveillance", "ctDNA/imaging are safety gates"),
+            ("Cognitive function", "clinical outcomes require trials"),
         ]
-        bar_w = right_w - 100
-        for i, (name, val) in enumerate(factors):
+        for i, (name, note) in enumerate(factors):
             y = mid_y + 130 + i * 16
             if y + 14 > mid_y + mid_h - 10:
                 break
-            screen.blit(font_sm.render(name, True, C_TEXT), (right_x + 10, y))
-            bx = right_x + 90
-            pygame.draw.rect(screen, C_PANEL_HI, (bx, y + 3, bar_w, 8), border_radius=2)
-            col = C_GOOD if val > 0.5 else C_WARN
-            pygame.draw.rect(screen, col, (bx, y + 3, int(bar_w * val), 8), border_radius=2)
-            screen.blit(font_sm.render(f"{val*100:.0f}%", True, col), (bx + bar_w + 4, y))
+            pygame.draw.circle(screen, C_WARN, (right_x + 14, y + 5), 3)
+            screen.blit(font_sm.render(name, True, C_TEXT), (right_x + 24, y))
             hover_regions.append((right_x, y, right_w, 16, name,
-                [f"Adjustment: {val*100:.0f}%", "Real-time AI dose adjustment factor", "Higher = more dose modification needed"]))
+                [note, "This panel does not display live patient data", "No validated dose-adjustment coefficient exists"]))
 
         # Bottom: personalized treatments + cost analysis (side by side)
         bot_y = mid_y + mid_h + 6
@@ -15642,11 +16461,11 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         # Left: personalized treatments
         pt_w = int(rect.w * 0.55) - margin
         _panel(screen, margin, bot_y, pt_w, bot_h, alpha=220)
-        screen.blit(font_sm.render("PERSONALIZED TREATMENT PRESCRIPTIONS", True, C_ACCENT), (margin + 10, bot_y + 8))
+        screen.blit(font_sm.render("CONDITION-MATCHED RESEARCH HYPOTHESES", True, C_ACCENT), (margin + 10, bot_y + 8))
 
         _pt_keys = get_personalized_treatments(patient_conditions)
         if _pt_keys:
-            screen.blit(font_sm.render(f"Prescribed: {len(_pt_keys)} targeted formulations (on top of base)", True, C_GOOD),
+            screen.blit(font_sm.render(f"Matched: {len(_pt_keys)} conceptual add-ons -- NOT prescriptions", True, C_WARN),
                         (margin + 10, bot_y + 24))
             py = bot_y + 40
             for _ptk in _pt_keys:
@@ -15662,19 +16481,20 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                 screen.blit(font_sm.render(f"    {comp_str}", True, C_TEXT_DIM), (margin + 10, py + 12))
                 hover_regions.append((margin, py, pt_w, 28, _pt['label'],
                     [f"Target: {_pt['target'][:60]}",
-                     f"Components: {len(_pt['components'])} agents",
-                     f"Tier upgrade: {_pt['tier_upgrade']}",
-                     f"Evidence: {_pt['evidence'][:60]}"] + [
+                     f"Components: {len(_pt['components'])} agents -- co-administration unvalidated",
+                     f"Internal rubric movement: {_pt['tier_upgrade']} (model prediction, not clinical outcome)",
+                     f"Evidence note: {_pt['evidence'][:60]}",
+                     "This is a research hypothesis, not a prescription"] + [
                         f"  {cn}: {cv.get('role', '')[:50]}" for cn, cv in list(_pt['components'].items())[:4]]))
                 py += 30
         else:
-            screen.blit(font_sm.render("No diagnosed conditions -- base formula only", True, C_GOOD),
+            screen.blit(font_sm.render("No condition add-ons selected -- conceptual base scenario only", True, C_WARN),
                         (margin + 10, bot_y + 24))
-            screen.blit(font_sm.render("(Healthy patients receive the standard 22-mechanism solution)", True, C_TEXT_DIM),
+            screen.blit(font_sm.render("(No formulation is clinically indicated for healthy people)", True, C_TEXT_DIM),
                         (margin + 10, bot_y + 40))
-            hover_regions.append((margin, bot_y + 20, pt_w, 40, "BASE FORMULA ONLY",
-                ["No condition-specific add-ons prescribed", "Patient receives mechanisms #0-21 only",
-                 "This is the standard ChiefJuice regimen for healthy individuals"]))
+            hover_regions.append((margin, bot_y + 20, pt_w, 40, "NO CONDITION ADD-ONS",
+                ["No condition-specific research hypotheses are selected", "The base mechanism stack remains experimental and unvalidated",
+                 "This software does not recommend treatment for healthy individuals"]))
 
         # Right: cost analysis
         cost_x = margin + pt_w + 6
@@ -15683,14 +16503,14 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         screen.blit(font_sm.render("COST & ECONOMIC ANALYSIS", True, C_ACCENT), (cost_x + 10, bot_y + 8))
 
         cost_items = [
-            ("Cost per dose", f"${CHIEF_JUICE['cost_per_dose_usd']}"),
-            ("Loading phase (3 doses)", f"${CHIEF_JUICE['cost_per_dose_usd'] * 3:,}"),
-            ("Year 1 (15 doses)", f"${CHIEF_JUICE['cost_per_dose_usd'] * 15:,}"),
-            ("Annual maintenance (12 doses)", f"${CHIEF_JUICE['cost_per_dose_usd'] * 12:,}"),
-            ("10-year total", f"${CHIEF_JUICE['cost_per_dose_usd'] * 150:,}"),
-            ("50-year total", f"${CHIEF_JUICE['cost_per_dose_usd'] * 600:,}"),
-            ("Cost per year of life gained", f"${CHIEF_JUICE['cost_per_dose_usd'] * 12 / 10:,.0f} (est.)"),
-            ("vs. end-of-life care ($80k/yr)", "92% cheaper"),
+            ("Cost placeholder", f"${CHIEF_JUICE['cost_per_dose_usd']}/dose (grade D)"),
+            ("Nominal 3-pulse cost", f"${CHIEF_JUICE['cost_per_dose_usd'] * 3:,}"),
+            ("Nominal 12-pulse year", f"${CHIEF_JUICE['cost_per_dose_usd'] * 12:,}"),
+            ("GMP reality", "unknown; no product exists"),
+            ("Cost-effectiveness", "not estimable"),
+            ("Reason", "no demonstrated clinical benefit"),
+            ("Scale-up cost", "speculative extrapolation"),
+            ("Economic claim", "none supported"),
         ]
         col_w = (cost_w - 20) // 2
         for i, (label, val) in enumerate(cost_items):
@@ -15701,7 +16521,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             screen.blit(font_sm.render(label, True, C_TEXT_DIM), (x, y))
             screen.blit(font_sm.render(val, True, C_GOOD), (x, y + 12))
             hover_regions.append((x, y, col_w, 32, label,
-                [f"Value: {val}", "Economic analysis of ChiefJuice therapy", "Cost decreases with scale"]))
+                [f"Displayed value: {val}", "Cost figures are speculative placeholders, not quotations or validated GMP estimates", "Cost-effectiveness cannot be estimated without demonstrated clinical benefit"]))
 
     def draw_biomarkers(rect):
         """Draw comprehensive biomarker dashboard with time-series charts and radar plot."""
@@ -15728,7 +16548,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             ("IMMUNE %", treated.immune_function, ctrl.immune_function, 100, (255, 80, 80), (0, 220, 100), True),
         ]
 
-        for ci, (title, tdata, cdata, scale, ctrl_col, treat_col, higher_better) in enumerate(charts):
+        for ci, (title, tdata, cdata, scale, ctrl_col, treat_col, _higher_better) in enumerate(charts):
             col = ci % 3
             row = ci // 3
             cx = margin + col * (chart_w + margin)
@@ -15943,7 +16763,11 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                 [f"Treated: {tv}", f"Control: {cv}", "Extended biomarker metric"]))
 
     def draw_clinical(rect):
-        """Draw clinical trial data: efficacy endpoints, adverse events, organ function, patient response."""
+        """Draw model outputs in a clinical-style dashboard.
+
+        This is not clinical trial data: no cohort, endpoint, adverse-event rate,
+        or efficacy estimate shown here is measured in humans.
+        """
         margin = 10
         top_y = rect.y + 6
         content_h = rect.h - 12
@@ -15958,14 +16782,14 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         eff_w = (rect.w - 5 * margin) // 4
 
         endpoints = [
-            ("LIFESPAN EXTENSION", f"+{treated.final_state.age_years - 60:.0f} yr", "vs untreated",
-             max(0, (treated.final_state.age_years - 60) / 50), C_GOOD),
-            ("BIO AGE REVERSAL", f"-{60 - treated.biological_age[idx]:.0f} yr", "epigenetic clock",
-             max(0, (60 - treated.biological_age[idx]) / 60), C_ACCENT),
-            ("CANCER PREVENTION", f"{treated.cancer_risk[idx]:.1f}%", "residual risk",
-             1.0 - treated.cancer_risk[idx] / 50, (0, 220, 100)),
-            ("QUALITY OF LIFE", f"{treated.organ_average[idx]:.0f}/100", "organ function score",
-             treated.organ_average[idx] / 100, C_WARN),
+            ("MODELED SURVIVAL", f"{treated.final_state.age_years:.0f} yr", "scenario endpoint, not observed",
+             max(0, min(1, (treated.final_state.age_years - 60) / 50)), C_GOOD),
+            ("MODELED AGE STATE", f"{treated.biological_age[idx]:.0f} yr", "governor output, not an epigenetic measurement",
+             max(0, min(1, (60 - treated.biological_age[idx]) / 60)), C_ACCENT),
+            ("MODELED CANCER RISK", f"{treated.cancer_risk[idx]:.1f}%", "residual scenario hazard",
+             max(0, min(1, 1.0 - treated.cancer_risk[idx] / 50)), (0, 220, 100)),
+            ("MODELED ORGAN SCORE", f"{treated.organ_average[idx]:.0f}/100", "composite simulation index",
+             max(0, min(1, treated.organ_average[idx] / 100)), C_WARN),
         ]
 
         for i, (title, value, subtitle, frac, col) in enumerate(endpoints):
@@ -15978,7 +16802,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             screen.blit(val_img, (ex + eff_w // 2 - val_img.get_width() // 2, top_y + 30))
             screen.blit(font_sm.render(subtitle, True, C_TEXT_DIM), (ex + eff_w // 2 - 40, top_y + 56))
             hover_regions.append((ex, top_y, eff_w, eff_h, title,
-                [value, subtitle, f"Achievement: {frac*100:.0f}%", "Primary efficacy endpoint"]))
+                [value, subtitle, f"Normalized display fraction: {frac*100:.0f}%", "Scenario output only -- not a clinical endpoint measurement"]))
 
             # Progress ring
             cx = ex + eff_w // 2
@@ -16008,7 +16832,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         # Left: Organ function scores (bar chart)
         left_w = int(rect.w * 0.35) - margin
         _panel(screen, margin, mid_y, left_w, mid_h, alpha=220)
-        screen.blit(font_sm.render("ORGAN FUNCTION SCORES (0-100)", True, C_ACCENT), (margin + 10, mid_y + 8))
+        screen.blit(font_sm.render("MODELED ORGAN FUNCTION INDICES (0-100)", True, C_ACCENT), (margin + 10, mid_y + 8))
 
         state = treated.final_state
         organs = [
@@ -16035,13 +16859,13 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             pygame.draw.rect(screen, col, (bx, y + 3, fill, 8), border_radius=2)
             screen.blit(font_sm.render(f"{score:.0f}", True, col), (bx + bar_w + 4, y))
             hover_regions.append((margin, y, left_w, 16, name,
-                [f"Score: {score:.0f}/100", "Organ function maintained by ChiefJuice", "Targeted by tissue-specific LNP variant"]))
+                [f"Modeled index: {score:.0f}/100", "Simulation state variable, not a clinical organ-function measurement", "Tissue-specific delivery remains hypothetical"]))
 
         # Middle: Adverse event monitoring
         mid_x = margin + left_w + 6
         mid_w = int(rect.w * 0.30) - 6
         _panel(screen, mid_x, mid_y, mid_w, mid_h, alpha=220)
-        screen.blit(font_sm.render("ADVERSE EVENT MONITORING", True, C_BAD), (mid_x + 10, mid_y + 8))
+        screen.blit(font_sm.render("MODELED RESIDUAL HAZARDS (NOT OBSERVED AE RATES)", True, C_BAD), (mid_x + 10, mid_y + 8))
 
         # Driven by the SIMULATED safety model, not hardcoded. This table used to
         # be literals asserting "Teratoma 0.0%" and "Severe adverse event 0.0%",
@@ -16088,10 +16912,10 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         right_x = mid_x + mid_w + 6
         right_w = rect.w - right_x - margin
         _panel(screen, right_x, mid_y, right_w, mid_h, alpha=220)
-        screen.blit(font_sm.render("PATIENT RESPONSE DISTRIBUTION", True, C_ACCENT), (right_x + 10, mid_y + 8))
+        screen.blit(font_sm.render("RESPONSE-VARIABILITY INPUTS (UNCALIBRATED)", True, C_ACCENT), (right_x + 10, mid_y + 8))
         screen.blit(font_sm.render(
-            f"{BIO['nonresponder_fraction']*100:.0f}% non-responders, "
-            f"{BIO['hyperresponder_fraction']*100:.0f}% hyper-responders", True, C_TEXT_DIM),
+            f"model assumptions: {BIO['nonresponder_fraction']*100:.0f}% non-responder, "
+            f"{BIO['hyperresponder_fraction']*100:.0f}% hyper-responder", True, C_TEXT_DIM),
             (right_x + 10, mid_y + 24))
 
         # Bell curve (animated)
@@ -16130,34 +16954,34 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             screen.blit(font_sm.render(label, True, col), (mid_x2 - 25, cy + ch // 2 + 4))
             pygame.draw.line(screen, col, (px1, cy + ch // 2), (px1, cy + ch // 2 + 3), 1)
 
-        # Animated patient marker
+        # Animated illustrative marker; it does not represent any person or cohort member.
         patient_sigma = 0.5 + 1.0 * abs(math.sin(t * 0.5))
         px = right_x + 15 + int(cw * (patient_sigma + 2) / 4)
         py = cy + ch // 2 - int(ch * 0.7 * math.exp(-patient_sigma * patient_sigma / 2) / math.sqrt(2 * math.pi))
         pygame.draw.circle(screen, C_WARN, (px, py), 6)
-        screen.blit(font_sm.render("current patient", True, C_WARN), (px - 30, py - 18))
-        hover_regions.append((right_x, mid_y, right_w, mid_h, "PATIENT RESPONSE DISTRIBUTION",
-            ["Normal distribution of treatment response", "Zones: Non-responder, Partial, Good, Exceptional", "Animated marker = current patient position", "Response-class shares are modeled assumptions, not cohort measurements"]))
+        screen.blit(font_sm.render("illustrative scenario point", True, C_WARN), (px - 30, py - 18))
+        hover_regions.append((right_x, mid_y, right_w, mid_h, "RESPONSE-VARIABILITY INPUTS",
+            ["Stylized normal response curve", "Zones are illustrative, not probability-calibrated", "Animated marker is not a patient or cohort estimate", "Response-class shares are modeled assumptions, not cohort measurements"]))
 
         # Bottom: Clinical summary stats
         bot_y = mid_y + mid_h + 6
         bot_h = content_h - eff_h - mid_h - 12
         _panel(screen, margin, bot_y, rect.w - 2 * margin, bot_h, alpha=220)
-        screen.blit(font_sm.render("CLINICAL SUMMARY", True, C_ACCENT), (margin + 10, bot_y + 8))
+        screen.blit(font_sm.render("IN-SILICO SCENARIO SUMMARY (NO CLINICAL TRIAL)", True, C_ACCENT), (margin + 10, bot_y + 8))
 
         stats = [
-            ("Trial Phase", "none -- in-silico only"),
-            ("Cohort", "1 treated + 1 control"),
-            ("Duration", "50 years"),
-            ("Lifespan (treated)", f"{treated.final_state.age_years:.0f} yr"),
-            ("Lifespan (control)", f"{ctrl.final_state.age_years:.0f} yr"),
-            ("Control cause of death", ctrl.final_state.cause_of_death[:18]),
-            ("Lifespan delta", f"+{treated.final_state.age_years - ctrl.final_state.age_years:.0f} yr"),
-            ("Bio age at end", f"{treated.biological_age[idx]:.0f} yr"),
-            ("Stem cells generated", f"{treated.total_stem_cells:.2e}"),
-            ("Fat used", f"{treated.total_fat_used_kg:.1f} kg"),
-            ("Total doses", f"{treated.total_doses}"),
-            ("Severe-event risk", f"{treated.final_state.cumulative_severe_risk_pct:.2f}%"),
+            ("Trial phase", "none -- in-silico only"),
+            ("Trajectories", "1 treated + 1 untreated scenario"),
+            ("Horizon", "50 model years"),
+            ("Modeled survival (treated)", f"{treated.final_state.age_years:.0f} yr"),
+            ("Modeled survival (control)", f"{ctrl.final_state.age_years:.0f} yr"),
+            ("Control terminal cause", ctrl.final_state.cause_of_death[:18]),
+            ("Scenario age delta", f"+{treated.final_state.age_years - ctrl.final_state.age_years:.0f} yr"),
+            ("Governor age output", f"{treated.biological_age[idx]:.0f} yr"),
+            ("Stem cells (ledger)", f"{treated.total_stem_cells:.2e}"),
+            ("Fat used (ledger)", f"{treated.total_fat_used_kg:.1f} kg"),
+            ("Nominal exposure count", f"{treated.total_doses}"),
+            ("Residual severe hazard", f"{treated.final_state.cumulative_severe_risk_pct:.2f}%"),
         ]
         col_w = (rect.w - 2 * margin - 20) // 6
         for i, (label, val) in enumerate(stats):
@@ -16168,7 +16992,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             screen.blit(font_sm.render(label, True, C_TEXT_DIM), (x, y))
             screen.blit(font_sm.render(val, True, C_GOOD), (x, y + 12))
             hover_regions.append((x, y, col_w, 32, label,
-                [f"Value: {val}", "Clinical trial summary statistic", "Simulated Phase III data"]))
+                [f"Value: {val}", "In-silico deterministic scenario statistic", "Not clinical-trial data; uncertainty intervals are in --uncertainty"]))
 
     def draw_science(rect):
         """Draw scientific evidence panel: mechanism validation, citations, feasibility scores."""
@@ -16183,8 +17007,8 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         _panel(screen, margin, top_y, rect.w - 2 * margin, banner_h, alpha=220)
         screen.blit(font_big.render("SCIENTIFIC VALIDATION & FEASIBILITY ANALYSIS", True, C_ACCENT),
                     (margin + 10, top_y + 6))
-        screen.blit(font_sm.render("Review #14  |  100% Working Score  |  25 adversarial issues + 10 gap closures  |  6 regulatory precedents",
-                    True, C_GOOD), (margin + 10, top_y + 32))
+        screen.blit(font_sm.render("Evidence-audit dashboard  |  corrections are code/citation fixes, not validation  |  product status: UNTESTED",
+                    True, C_WARN), (margin + 10, top_y + 32))
 
         # Middle: 3 columns
         mid_y = top_y + banner_h + 6
@@ -16198,61 +17022,61 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                     (margin + 10, mid_y + 8))
 
         mechanisms_sci = [
-            ("LNP mRNA delivery", "REAL PLATFORM", "COVID-19 vaccines (Pfizer/Moderna)", C_GOOD),
-            ("saRNA self-amplifying", "REAL PLATFORM", "ARCT-154 saRNA COVID vaccine approved", C_GOOD),
-            ("OSKM reprogramming", "REAL PLATFORM", "Takahashi & Yamanaka 2006, Cell", C_GOOD),
-            ("Partial reprogramming", "REAL PLATFORM", "Ocampo et al. 2016, Nature", C_GOOD),
+            ("LNP mRNA delivery", "PLATFORM", "COVID-19 vaccines (Pfizer/Moderna)", C_GOOD),
+            ("saRNA self-amplifying", "PLATFORM", "ARCT-154 saRNA COVID vaccine approved", C_GOOD),
+            ("OSKM reprogramming", "PLATFORM", "Takahashi & Yamanaka 2006, Cell", C_GOOD),
+            ("Partial reprogramming", "PLATFORM", "Ocampo et al. 2016, Nature", C_GOOD),
             ("Adipocyte targeting", "PRECLINICAL", "Kolonin 2004 mouse fat vasculature; primates later", (255, 200, 80)),
-            ("Endosomal escape", "GRADE D", "modeled 78%; published <=15% (r15)", C_BAD),
-            ("Reprogramming 75.6%", "GRADE D", "modeled scenario; published ex-vivo <=1%", C_BAD),
-            ("Telomerase activation", "LIKELY", "Harley et al. 2011, Rejuvenation Res", (255, 200, 80)),
-            ("Senolytics (D+Q)", "REAL PLATFORM", "Zhu et al. 2015, Aging Cell", C_GOOD),
+            ("Endosomal escape", "GRADE D", f"modeled {CHIEF_JUICE['lnp']['net_endosomal_escape_pct']:.0f}%; published <=15% (r15)", C_BAD),
+            ("Reprogramming conversion", "GRADE D", f"modeled {active_net_conversion_efficiency_pct():.1f}%; published ex-vivo <=1%", C_BAD),
+            ("Telomerase activation", "PLAUSIBLE", "Harley et al. 2011, Rejuvenation Res", (255, 200, 80)),
+            ("Senolytics (D+Q)", "PLATFORM", "Zhu et al. 2015, Aging Cell", C_GOOD),
             ("Senolytic 50%/round", "MODELED", "93.75%/yr arithmetic; resistance assumed away", (255, 200, 80)),
-            ("NAD+ repletion", "REAL PLATFORM", "Mills et al. 2016, Cell Metab", C_GOOD),
-            ("mTOR inhibition", "REAL PLATFORM", "Harrison et al. 2009, Nature", C_GOOD),
-            ("Mitophagy (Urolithin A)", "REAL PLATFORM", "Singh et al. 2016, Nature Med", C_GOOD),
-            ("DNA repair enhancement", "LIKELY", "NAD+/PARP well-established", (255, 200, 80)),
+            ("NAD+ repletion", "PLATFORM", "Mills et al. 2016, Cell Metab", C_GOOD),
+            ("mTOR inhibition", "PLATFORM", "Harrison et al. 2009, Nature", C_GOOD),
+            ("Mitophagy (Urolithin A)", "PLATFORM", "Singh et al. 2016, Nature Med", C_GOOD),
+            ("DNA repair enhancement", "PLAUSIBLE", "NAD+/PARP well-established", (255, 200, 80)),
             ("Exosome therapy", "EMERGING", "Bari et al. 2019, Cells", (100, 200, 255)),
-            ("Immune rejuvenation", "LIKELY", "IL-7 thymic regrowth, Perales 2018", (255, 200, 80)),
-            ("Epigenetic reversal", "REAL PLATFORM", "Horvath 2013, Genome Biology", C_GOOD),
-            ("ECM remodeling", "LIKELY", "Hyaluronic acid well-studied", (255, 200, 80)),
-            ("Hormone restoration", "REAL PLATFORM", "DHEA/GH replacement therapy", C_GOOD),
+            ("Immune rejuvenation", "PLAUSIBLE", "IL-7 thymic regrowth, Perales 2018", (255, 200, 80)),
+            ("Epigenetic reversal", "PLATFORM", "Horvath 2013, Genome Biology", C_GOOD),
+            ("ECM remodeling", "PLAUSIBLE", "Hyaluronic acid well-studied", (255, 200, 80)),
+            ("Hormone restoration", "PLATFORM", "DHEA/GH replacement therapy", C_GOOD),
             ("Plasma exchange", "EMERGING", "Conboy et al. 2005, Nature", (100, 200, 255)),
-            ("Proteostasis", "LIKELY", "Autophagy/proteasome established", (255, 200, 80)),
-            ("Nutrient sensing", "REAL PLATFORM", "AMPK/mTOR/Sirtuin pathways", C_GOOD),
+            ("Proteostasis", "PLAUSIBLE", "Autophagy/proteasome established", (255, 200, 80)),
+            ("Nutrient sensing", "PLATFORM", "AMPK/mTOR/Sirtuin pathways", C_GOOD),
             ("Intercellular comm.", "EMERGING", "GDF11/TIMP2 contested", (100, 200, 255)),
-            ("ROS shielding", "REAL PLATFORM", "MitoQ clinical trials", C_GOOD),
-            ("Cancer safeguards", "REAL PLATFORM", "iCasp9 in CAR-T, Brentjens 2013", C_GOOD),
-            ("Neural repair", "LIKELY", "BDNF/GDF11 preclinical", (255, 200, 80)),
-            ("PEG immune mitigation", "FIXED r10", "PEG-lipid cycling every 6mo", C_GOOD),
-            ("Drug interaction screen", "FIXED r10", "CYP450 + staggered dosing", C_GOOD),
-            ("BBB crossing (TfR)", "FIXED r11", "Transferrin RMT + FUS + intranasal", C_GOOD),
-            ("Multi-tissue targeting", "FIXED r11", "6 organ-specific LNP variants", C_GOOD),
-            ("Immune evasion", "FIXED r11", "Autologous + PD-L1 + Treg boost", C_GOOD),
-            ("Epigenetic memory", "FIXED r11", "5-aza + VitC + 2i/LIF erasure", C_GOOD),
-            ("Teratoma prevention", "MODELED r15", "0.5%/cycle modeled; non-zero (Abad 2013)", (255, 200, 80)),
-            ("Regulatory (RMAT)", "FIXED r11", "RMAT + orphan + breakthrough", C_GOOD),
-            ("Clinical roadmap", "FIXED r11", "19 components in human trials", C_GOOD),
-            ("Cost reduction", "FIXED r11", "$850 -> $50/dose at scale", C_GOOD),
-            ("cMyc -> L-Myc/Lin28", "FIXED r12", "Oncogenic risk eliminated (Nakagawa 2010)", C_GOOD),
-            ("Personalized dosing", "FIXED r12", "AI Bayesian: age/gender/comorbidity/genetics", C_GOOD),
-            ("Microbiome integration", "FIXED r12", "Precision probiotic + 16S monitoring", C_GOOD),
-            ("mtDNA heteroplasmy", "FIXED r12", "mtRE + DdCBE + mitophagy (Bacman 2013)", C_GOOD),
-            ("Immune paradox", "FIXED r12", "Treg expansion + tolerance checkpoint", C_GOOD),
-            ("Global regulatory", "FIXED r12", "FDA+EMA+PMDA+NMPA+MHRA, Japan RM Act Y8", C_GOOD),
-            ("Clinical bridging", "CORRECTED r15", "Adipotide = mice/primates, not human Ph1; NTLA-2001 real", (255, 200, 80)),
-            ("Telomerase-cancer safety", "FIXED r13", "Transient + tissue-specific + OncoShield", C_GOOD),
-            ("Stem cell homing", "FIXED r13", "SDF-1/CXCR4 + AMD3100 + in situ LNP", C_GOOD),
-            ("Immune memory", "FIXED r13", "Memory T cells resist senolytics (Lanna 2017)", C_GOOD),
-            ("Liver sequestration", "FIXED r13", "SC route + SORT lipids + decoy LNPs", C_GOOD),
-            ("Hormonal cycling", "FIXED r13", "Pulsatile + 3wk on/1wk off + hCG", C_GOOD),
-            ("Senolytic resistance", "FIXED r13", "Rotation: D+Q/Fisetin/Navitoclax/uPAR CAR-T", C_GOOD),
-            ("Aging clocks (4)", "FIXED r13", "DunedinPACE + GrimAge + PhenoAge + Horvath", C_GOOD),
-            ("Regulatory precedents", "FIXED r13", "6 'impossible' approvals: CAR-T/mRNA/CRISPR", C_GOOD),
-            ("PBPK + TDM", "FIXED r13", "SimCYP + NONMEM + AI PK + monthly TDM", C_GOOD),
-            ("PEG-free pSar LNP", "CLOSED r14", "Polysarcosine primary, PEG backup", C_GOOD),
-            ("Dose corrections", "DONE r15", "urolithin A 500, MitoQ 20, rapa 6mg/wk, folate 1mg", C_GOOD),
-            ("Epi-memory = feature", "CLOSED r14", "5% mesoderm bias = 5% repair boost", C_GOOD),
+            ("ROS shielding", "PLATFORM", "MitoQ clinical trials", C_GOOD),
+            ("Cancer safeguards", "PLATFORM", "iCasp9 in CAR-T, Brentjens 2013", C_GOOD),
+            ("Neural repair", "PLAUSIBLE", "BDNF/GDF11 preclinical", (255, 200, 80)),
+            ("PEG immune mitigation", "HYPOTHESIS", "lipid cycling/polymer rotation unvalidated for repeat exposure", (255, 200, 80)),
+            ("Drug interaction screen", "MODELED", "interaction constants are scenario inputs, not clinical screening", (255, 200, 80)),
+            ("BBB crossing (TfR)", "CONCEPT", "RMT/FUS/intranasal approaches are platform research, not proven here", (255, 200, 80)),
+            ("Multi-tissue targeting", "CONCEPT", "organ-specific coverage fractions are unvalidated model inputs", (255, 200, 80)),
+            ("Immune evasion", "CONCEPT", "autologous/PD-L1/Treg concepts do not establish universal evasion", (255, 200, 80)),
+            ("Epigenetic memory", "CONCEPT", "media-based erasure concepts do not validate in-vivo reprogramming", (255, 200, 80)),
+            ("Teratoma prevention", "MODELED", "0.5%/cycle modeled; non-zero residual hazard retained", (255, 200, 80)),
+            ("Regulatory pathways", "CONTEXT", "RMAT/orphan/breakthrough designations are not evidence of efficacy", C_WARN),
+            ("Clinical roadmap", "CONTEXT", "some component technologies are in trials; the combination is not", C_WARN),
+            ("Cost reduction", "SPECULATIVE", "$50/dose is a scale-up aspiration with no GMP product", C_BAD),
+            ("cMyc -> L-Myc/Lin28", "RISK MODEL", "oncogenic risk may be reduced, not eliminated (Nakagawa 2010)", C_WARN),
+            ("Personalized dosing", "HYPOTHESIS", "no trained optimizer or outcome-calibrated decision rule exists", C_BAD),
+            ("Microbiome integration", "SPECULATIVE", "precision-probiotic benefit in this context is unproven", C_BAD),
+            ("mtDNA heteroplasmy", "PRECLINICAL", "mitochondrial editing is research-stage; delivery remains hard", C_WARN),
+            ("Immune paradox", "OPEN RISK", "clearance vs immune suppression remains an unresolved trade-off", C_WARN),
+            ("Global regulatory", "CONTEXT", "jurisdiction mapping is administrative planning, not validation", C_WARN),
+            ("Clinical bridging", "CORRECTED", "Adipotide = mice/primates, not human Ph1; NTLA-2001 is real", (255, 200, 80)),
+            ("Telomerase-cancer safety", "OPEN RISK", "transient/tissue-specific activation is an unvalidated mitigation", C_BAD),
+            ("Stem cell homing", "CONCEPT", "CXCR4/AMD3100 and in-situ production do not guarantee engraftment", C_WARN),
+            ("Immune memory", "REFERENCE", "memory-cell persistence complicates senolytic exposure (Lanna 2017)", C_WARN),
+            ("Liver sequestration", "OPEN RISK", "SC route/decoy/SORT concepts do not remove RES uptake", C_BAD),
+            ("Hormonal cycling", "HYPOTHESIS", "pulsatile scheduling is a conceptual mitigation, not proven", C_BAD),
+            ("Senolytic resistance", "OPEN RISK", "rotation may not prevent resistant senescent-cell populations", C_WARN),
+            ("Aging clocks", "MONITORING", "epigenetic clocks are imperfect surrogates and do not prove rejuvenation", C_WARN),
+            ("Regulatory precedents", "CONTEXT", "CAR-T/mRNA/CRISPR precedents show platform evolution, not this outcome", C_WARN),
+            ("PBPK + TDM", "CONCEPT", "pharmacometric tooling is useful only after validated measurements exist", C_WARN),
+            ("PEG-free pSar LNP", "CONCEPT", "polysarcosine is a candidate stealth polymer, not a validated solution here", C_WARN),
+            ("Dose corrections", "CORRECTED", "reference dose labels fixed; co-administration remains unvalidated", C_GOOD),
+            ("Epi-memory modeling", "MODELED", "5% mesoderm bias is an explicit benefit coefficient, not evidence", C_WARN),
         ]
         for i, (name, status, evidence, col) in enumerate(mechanisms_sci):
             y = mid_y + 28 + i * 16
@@ -16263,7 +17087,9 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             screen.blit(font_sm.render(status, True, col), (margin + 14, y + 2))
             screen.blit(font_sm.render(name, True, C_TEXT), (margin + 72, y + 2))
             hover_regions.append((margin, y, col_w, 16, name,
-                [f"Status: {status}", f"Evidence: {evidence}", "Graded vs published science (see --audit)"]))
+                [f"Status: {status}", f"Evidence/context: {evidence}",
+                 "PLATFORM means the underlying technology exists elsewhere; it does not validate this formulation",
+                 "CONTEXT/HYPOTHESIS/MODELED rows are not experimental proof of efficacy or safety"]))
 
         # Middle: Evidence audit (self-scores removed in review #15)
         mid_x = margin + col_w + margin
@@ -16329,63 +17155,31 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
 
         # Chemistry checklist
         chem_checks = [
-            ("NMN formula C11H15N2O8P", "VERIFIED", C_GOOD),
-            ("Metformin C4H11N5", "VERIFIED", C_GOOD),
-            ("Rapamycin C51H79NO13", "VERIFIED", C_GOOD),
-            ("Dasatinib C22H26ClN7O2S", "VERIFIED", C_GOOD),
-            ("Quercetin C15H10O7", "VERIFIED", C_GOOD),
-            ("Resveratrol C14H12O3", "VERIFIED", C_GOOD),
-            ("Fisetin C15H10O6", "VERIFIED", C_GOOD),
-            ("Alpha-KG C5H6O5", "VERIFIED", C_GOOD),
-            ("Spermidine C7H19N3", "VERIFIED", C_GOOD),
-            ("Methylene Blue C16H18ClN3S", "VERIFIED", C_GOOD),
-            ("Dihexa C25H38N4O5", "FIXED r8", C_GOOD),
-            ("Valproic Acid C8H16O2", "VERIFIED", C_GOOD),
-            ("MitoQ C37H44BrO5", "FIXED r8", C_GOOD),
-            ("Epitalon C14H24N4O8", "FIXED r8", C_GOOD),
-            ("Cycloastragenol C30H50O5", "FIXED r8", C_GOOD),
-            ("Urolithin A C9H6O4", "VERIFIED", C_GOOD),
-            ("NAD+ C21H27N7O14P2", "VERIFIED", C_GOOD),
-            ("Vitamin C C6H8O6", "VERIFIED", C_GOOD),
-            ("LNP: DLin-MC3-DMA pKa 6.44", "VERIFIED", C_GOOD),
-            ("LNP ratio 50:10:38.5:1.5", "VERIFIED", C_GOOD),
-            ("Dasatinib dose 100mg (D+Q)", "FIXED r9", C_GOOD),
-            ("Spermidine dose from dict", "FIXED r9", C_GOOD),
-            ("pH trigger 6.5 endosome", "VERIFIED", C_GOOD),
-            ("CKGGRAKDC -> prohibitin-1", "VERIFIED", C_GOOD),
-            ("Endosomal escape (modeled 78%)", "GRADE D", C_BAD),
-            ("Reprogramming 75.6% (scenario)", "GRADE D", C_BAD),
-            ("saRNA 5-7 day expression", "FIXED r10", C_GOOD),
-            ("PEG immune cycling 6mo", "FIXED r10", C_GOOD),
-            ("Drug interaction screening", "FIXED r10", C_GOOD),
-            ("Senolytic 50%/round x4/yr", "FIXED r10", C_GOOD),
-            ("Staggered dosing protocol", "FIXED r10", C_GOOD),
-            ("BBB: TfR transcytosis + FUS", "FIXED r11", C_GOOD),
-            ("Multi-tissue LNP (6 variants)", "FIXED r11", C_GOOD),
-            ("Immune evasion (autologous)", "CONCEPT", (255, 200, 80)),
-            ("Epigenetic memory erasure", "FIXED r11", C_GOOD),
-            ("Teratoma prevention (0.5%/cy modeled)", "MODELED r15", (255, 200, 80)),
-            ("RMAT regulatory pathway", "FIXED r11", C_GOOD),
-            ("19 components in human trials", "FIXED r11", C_GOOD),
-            ("cMyc -> L-Myc/Lin28", "FIXED r12", C_GOOD),
-            ("Personalized AI dosing", "FIXED r12", C_GOOD),
-            ("Microbiome probiotic", "FIXED r12", C_GOOD),
-            ("mtDNA heteroplasmy mgmt", "FIXED r12", C_GOOD),
-            ("Immune paradox (Treg)", "FIXED r12", C_GOOD),
-            ("Global regulatory (5 agencies)", "FIXED r12", C_GOOD),
-            ("Clinical bridging data", "FIXED r12", C_GOOD),
-            ("Telomerase-cancer safety", "FIXED r13", C_GOOD),
-            ("Stem cell homing (CXCR4)", "FIXED r13", C_GOOD),
-            ("Immune memory preserved", "FIXED r13", C_GOOD),
-            ("Liver sequestration (SORT)", "FIXED r13", C_GOOD),
-            ("Hormonal cycling protocol", "FIXED r13", C_GOOD),
-            ("Senolytic rotation (4-drug)", "FIXED r13", C_GOOD),
-            ("4 aging clocks validated", "FIXED r13", C_GOOD),
-            ("6 regulatory precedents", "FIXED r13", C_GOOD),
-            ("PBPK + TDM model", "FIXED r13", C_GOOD),
-            ("pSar PEG-free LNP", "CLOSED r14", C_GOOD),
-            ("20/20 doses verified", "CLOSED r14", C_GOOD),
-            ("10 gap closures", "CLOSED r14", C_GOOD),
+            (f"{name}: {COMPOUND_REFERENCE[name]['formula']} / {COMPOUND_REFERENCE[name]['mw_g_mol']:.2f} g/mol",
+             "PUBCHEM", C_GOOD)
+            for name in (
+                "NMN", "Metformin", "Rapamycin", "Dasatinib", "Quercetin",
+                "Resveratrol", "Fisetin", "Alpha-KG", "Spermidine",
+                "Methylene Blue", "Dihexa", "Valproic Acid", "MitoQ",
+                "Epitalon", "Urolithin A", "NAD+", "Cycloastragenol",
+                "CI994", "Vitamin C", "NR"
+            )
+        ] + [
+            ("LNP: DLin-MC3-DMA pKa 6.44", "PLATFORM", C_GOOD),
+            ("LNP ratio 50:10:38.5:1.5", "PLATFORM", C_GOOD),
+            (f"Endosomal escape {CHIEF_JUICE['lnp']['net_endosomal_escape_pct']:.0f}% is a grade-D scenario input", "GRADE D", C_BAD),
+            (f"Reprogramming conversion {active_net_conversion_efficiency_pct():.1f}% is a grade-D scenario input", "GRADE D", C_BAD),
+            ("Published ex-vivo conversion <=1%", "REFERENCE", C_GOOD),
+            ("2i/HDAC values are MEDIA concentrations", "LABEL", C_WARN),
+            ("D+Q dose labels match small pilot literature", "CORRECTED", C_GOOD),
+            ("Navitoclax dose is oncology precedent, not senolytic proof", "WARNING", C_BAD),
+            ("Senolytic pulses are modeled quarterly", "MODELED", (255, 200, 80)),
+            ("Nakagawa L-Myc citation corrected to PNAS 2010", "CORRECTED", C_GOOD),
+            ("D+Q pilot DOIs corrected to EBioMedicine", "CORRECTED", C_GOOD),
+            ("MitoQ vascular-trial DOI corrected", "CORRECTED", C_GOOD),
+            ("Structures in UI are schematic, not stereochemistry", "LABEL", C_WARN),
+            ("No compound formula implies efficacy", "WARNING", C_BAD),
+            ("No part of the combination is clinically validated", "WARNING", C_BAD),
         ]
         for i, (item, status, col) in enumerate(chem_checks):
             y = mid_y + 28 + i * 15
@@ -16423,7 +17217,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         add(f"Evidence audit: {ev['total']} parameters graded -- "
             f"A{ev['A']} B{ev['B']} C{ev['C']} D{ev['D']} "
             f"({ev['speculative_fraction'] * 100:.0f}% speculative)", C_TEXT, 0)
-        add("Verification: 85-check suite (test_chiefjuice.py), CI on push", C_TEXT, 0)
+        add("Verification: run test_chiefjuice.py --quick / full suite; CLI smoke modes", C_TEXT, 0)
 
         # === FORMULATION OVERVIEW ===
         add_section("FORMULATION OVERVIEW")
@@ -16446,14 +17240,14 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                         _all_comps.append((name, v.get("delivery", ""), v["role"]))
                     else:
                         _scan_comps(v, prefix + k + ".")
-        for mk, md in CHIEF_JUICE.items():
+        for _mk, md in CHIEF_JUICE.items():
             if isinstance(md, dict):
                 _scan_comps(md)
         add(f"Total components: {len(_all_comps)}", C_TEXT, 0)
         add(f"Delivery: saRNA-LNP (self-amplifying RNA in lipid nanoparticles)", C_TEXT, 0)
-        add(f"Target tissues: 6 (adipose, brain, bone, muscle, lung, immune)", C_TEXT, 0)
-        add(f"Administration: Monthly cycle, 30-day staggered protocol", C_TEXT, 0)
-        add(f"Duration: 50-year simulation, adaptive frequency (monthly->quarterly->semi-annual)", C_TEXT, 0)
+        add(f"Target tissues: 6 hypothesized classes (adipose, brain, bone, muscle, lung, immune)", C_TEXT, 0)
+        add(f"Administration: abstract monthly-cycle bookkeeping, not a clinical protocol", C_TEXT, 0)
+        add(f"Duration: 50-year simulation horizon, adaptive nominal-frequency assumption", C_TEXT, 0)
 
         # === MODEL MECHANICS (what the engine computes vs what it claims) ===
         add_section("MODEL MECHANICS -- WHAT IS COMPUTED, NOT CLAIMED")
@@ -16476,12 +17270,14 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         add("    published-range (<=1%) failure of the core mechanism; it is also a", C_TEXT, 1)
         add("    Monte Carlo prior (0.013-1.4x) so uncertainty bands price it in", C_TEXT, 1)
         add("  Cancer: malignancy-named conditions enrol WITH detectable disease --", C_ACCENT2, 0)
-        add("    treated -> cured, untreated -> terminal. The cure path is real", C_TEXT, 1)
+        add("    the treated arm can enter a MODELLED cure state while the untreated arm progresses;", C_TEXT, 1)
+        add("    this is a scenario branch, not evidence of a real pan-cancer cure", C_TEXT, 1)
         add("  Files: TESTING.md (calibration targets) | GOVERNANCE.md (ethics,", C_GOOD, 0)
         add("    supersedes former RULES) | requirements.txt | CI on push", C_GOOD, 1)
 
         # === KEY COMPONENTS ===
-        add_section("KEY COMPONENTS & DOSES")
+        add_section("KEY COMPONENTS & REFERENCE/SCENARIO AMOUNTS")
+        add("  Inventory/reference amounts are not validated patient doses or co-administration instructions.", C_WARN, 0)
         for name, dose, role in sorted(_all_comps, key=lambda x: x[0]):
             add(f"  {name}: {dose}  [{role[:50]}]", C_TEXT, 0)
 
@@ -16498,19 +17294,20 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                     add(f"  {k}: {v}", C_TEXT, 0)
 
         # === LNP DELIVERY ===
-        add_section("LNP DELIVERY SYSTEM (6 ORGAN-SPECIFIC VARIANTS)")
+        add_section("LNP DELIVERY SYSTEM (6 HYPOTHETICAL ORGAN-SPECIFIC VARIANTS)")
+        add("  Uptake fractions below are grade-D model inputs; none are measured ChiefJuice values.", C_WARN, 0)
         mtt = CHIEF_JUICE.get("multi_tissue_targeting", {})
         lnp_vars = mtt.get("lnp_variants", {})
         for name, data in lnp_vars.items():
             add(f"  {name}:", C_ACCENT2, 0)
-            add(f"    Ligand: {data.get('targeting_ligand', 'N/A')}", C_TEXT, 1)
-            add(f"    Receptor: {data.get('receptor', 'N/A')}", C_TEXT, 1)
-            add(f"    Uptake: {data.get('uptake_efficiency_pct', 'N/A')}%", C_TEXT, 1)
-            add(f"    Cargo: {data.get('cargo', 'N/A')}", C_TEXT, 1)
+            add(f"    Ligand concept: {data.get('targeting_ligand', 'N/A')}", C_TEXT, 1)
+            add(f"    Receptor hypothesis: {data.get('receptor', 'N/A')}", C_TEXT, 1)
+            add(f"    Uptake input: {data.get('uptake_efficiency_pct', 'N/A')}% (unvalidated)", C_TEXT, 1)
+            add(f"    Cargo concept: {data.get('cargo', 'N/A')}", C_TEXT, 1)
             if 'net_brain_uptake_pct' in data:
-                add(f"    Net brain uptake: {data['net_brain_uptake_pct']}%", C_GOOD, 1)
-        add(f"  Dose split: {mtt.get('dose_split', 'N/A')}", C_TEXT, 0)
-        add(f"  Off-target: {mtt.get('off_target_pct', 'N/A')}%", C_TEXT, 0)
+                add(f"    Net brain uptake input: {data['net_brain_uptake_pct']}% (modeled)", C_WARN, 1)
+        add(f"  Nominal dose split input: {mtt.get('dose_split', 'N/A')}", C_TEXT, 0)
+        add(f"  Off-target input: {mtt.get('off_target_pct', 'N/A')}% (not measured)", C_TEXT, 0)
 
         # === SENOLYTICS ===
         add_section("SENOLYTIC PROTOCOL")
@@ -16811,7 +17608,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                 add(f"  {k}: {v}", C_TEXT, 0)
 
         # === FINAL OPTIMIZATION ===
-        add_section("FINAL OPTIMIZATION (ALL DOMAINS 100%)")
+        add_section("FINAL OPTIMIZATION ASSUMPTIONS (MODEL INPUTS -- NO DOMAIN IS 100% VALIDATED)")
         fo = CHIEF_JUICE.get("final_optimization", {})
         for k, v in fo.items():
             if isinstance(v, dict):
@@ -16861,8 +17658,9 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
 
         # === PERSONALIZED TREATMENTS ===
         add_section("PERSONALIZED TREATMENT MODULES")
-        add(f"  Base formula: 22 systemic mechanisms (#0-21) for all patients", C_TEXT, 0)
-        add(f"  Extension modules (#22-29): prescribed only for diagnosed conditions", C_TEXT, 0)
+        add(f"  Numbering convention: 37 user-facing modules 1-37 map to internal indices 0-36", C_TEXT, 0)
+        add(f"  Base formula: core internal indices 0-21 (user-facing 1-22) for all patients", C_TEXT, 0)
+        add(f"  Extension modules: internal indices 22-36 (user-facing 23-37), prescribed only for diagnosed conditions", C_TEXT, 0)
         add(f"  Targeted treatments: condition-specific formulations added on top", C_TEXT, 0)
         add(f"  Healthy patients: receive base formula only (no add-ons)", C_GOOD, 0)
         add(f"", C_TEXT, 0)
@@ -16880,69 +17678,66 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         for _ptk, _ptv in PERSONALIZED_TREATMENTS.items():
             add(f"    {_ptv['label']}  [{_ptv['tier_upgrade']}]", C_TEXT_DIM, 0)
 
-        # === PRESCRIPTION GENERATOR ===
-        add_section("PRESCRIPTION GENERATOR")
-        add(f"  Patients check their conditions on the {_HEAL_PROGRESS['total_surveyed']}-condition list, and the", C_TEXT, 0)
-        add(f"  system generates a complete personalized prescription formulation.", C_TEXT, 0)
-        add(f"  The factory automation system uses this to manufacture the exact", C_TEXT, 0)
-        add(f"  dose set for each individual patient.", C_TEXT, 0)
+        # === CONDITION-MATCHED SCENARIO GENERATOR ===
+        add_section("CONDITION-MATCHED SCENARIO GENERATOR")
+        add(f"  The CLI can match user-entered conditions from the {_HEAL_PROGRESS['total_surveyed']}-condition survey", C_TEXT, 0)
+        add(f"  to conceptual extension modules. This is an exploratory model artifact only.", C_TEXT, 0)
+        add(f"  It is not a prescription, compounding instruction, manufacturing order, or patient-use plan.", C_WARN, 0)
         add(f"", C_TEXT, 0)
         add(f"  CLI:  python ChiefJuiceV1.17.py --prescribe", C_ACCENT2, 0)
         add(f"        python ChiefJuiceV1.17.py --prescribe --conditions \"Condition1,Condition2\"", C_ACCENT2, 0)
         add(f"        python ChiefJuiceV1.17.py --list-conditions  (shows all {_HEAL_PROGRESS['total_surveyed']})", C_ACCENT2, 0)
         add(f"", C_TEXT, 0)
-        add(f"  Output per prescription:", C_TEXT, 0)
-        add(f"    1. Patient profile (matched conditions from checklist)", C_TEXT_DIM, 1)
-        add(f"    2. Condition healing details (tier, mechanisms, notes per condition)", C_TEXT_DIM, 1)
-        add(f"    3. Base formulation (22 mechanisms #0-21, always included)", C_TEXT_DIM, 1)
-        add(f"    4. Extension modules (#22-29, prescribed per condition)", C_TEXT_DIM, 1)
-        add(f"    5. Personalized treatment add-ons (unique additives per condition)", C_TEXT_DIM, 1)
-        add(f"       Each add-on includes step-by-step FORMULATION INSTRUCTIONS:", C_TEXT_DIM, 2)
-        add(f"       protein expression, purification, LNP encapsulation, dosing schedule", C_TEXT_DIM, 2)
-        add(f"    6. Complete manufacturing manifest (all components + doses + units)", C_TEXT_DIM, 1)
+        add(f"  Output per matched scenario:", C_TEXT, 0)
+        add(f"    1. Entered profile (matched conditions from checklist)", C_TEXT_DIM, 1)
+        add(f"    2. Mechanism coverage details (internal tier, modeled pathways, caveats)", C_TEXT_DIM, 1)
+        add(f"    3. Conceptual base module inventory (core indices 0-21)", C_TEXT_DIM, 1)
+        add(f"    4. Conceptual extension modules (indices 22-36 matched by condition)", C_TEXT_DIM, 1)
+        add(f"    5. Research-hypothesis add-ons with evidence notes", C_TEXT_DIM, 1)
+        add(f"       No step in this output is validated as a formulation or dosing instruction.", C_WARN, 2)
+        add(f"    6. Inventory manifest for model bookkeeping, not manufacturing", C_TEXT_DIM, 1)
         add(f"", C_TEXT, 0)
-        add(f"  {len(PERSONALIZED_TREATMENTS)} personalized treatment modules available.", C_ACCENT2, 0)
-        add(f"  Each has unique additives with full manufacturing instructions:", C_TEXT_DIM, 0)
-        add(f"    protein expression system, purification method, LNP targeting,", C_TEXT_DIM, 1)
-        add(f"    encapsulation protocol, delivery route, and dosing schedule.", C_TEXT_DIM, 1)
+        add(f"  {len(PERSONALIZED_TREATMENTS)} condition-matched research modules available.", C_ACCENT2, 0)
+        add(f"  Module notes may discuss development concepts, but they do not authorize", C_TEXT_DIM, 0)
+        add(f"  synthesis, compounding, encapsulation, administration, or dosing.", C_TEXT_DIM, 1)
         add(f"", C_TEXT, 0)
         _rx_demo = generate_prescription(PROJECT_OWNER_CONDITIONS)
         add(f"  Demo (project owner's {len(PROJECT_OWNER_CONDITIONS)} conditions):", C_ACCENT2, 0)
         add(f"    {_rx_demo['summary']}", C_GOOD, 1)
         add(f"    Extension modules: {', '.join(m[1] for m in _rx_demo['extension_mechanisms'])}", C_TEXT_DIM, 1)
-        add(f"    Total components to manufacture: {_rx_demo['total_components']}", C_TEXT_DIM, 1)
+        add(f"    Total modeled components: {_rx_demo['total_components']}", C_TEXT_DIM, 1)
         add(f"", C_TEXT, 0)
-        add(f"  {_HEAL_PROGRESS['total_surveyed']} conditions surveyed -- {_HEAL_PROGRESS['healed']} HEALED "
-            f"({_HEAL_PROGRESS['pct_of_goal']:.0f}% of goal), {_HEAL_PROGRESS['remaining']} not yet healed", C_GOOD, 0)
+        add(f"  {_HEAL_PROGRESS['total_surveyed']} conditions surveyed -- {_HEAL_PROGRESS['healed']} in internal HEALED tier "
+            f"({_HEAL_PROGRESS['pct_of_goal']:.0f}% of goal), {_HEAL_PROGRESS['remaining']} remain below that rubric", C_GOOD, 0)
         add(f"  Tiers are DERIVED from each condition's own note, never asserted:", C_TEXT_DIM, 0)
         add(f"    {_HEAL_PROGRESS['tier_counts']}", C_TEXT_DIM, 0)
         add(f"  See CONDITIONS tab for the full {_HEAL_PROGRESS['total_surveyed']}-condition list with notes", C_TEXT_DIM, 0)
 
-        # === HEALING PROOFS ===
-        add_section("HEALING PROOFS (29 PERSONALIZED TREATMENT MODULES)")
-        add(f"  Each personalized treatment module includes a HEALING PROOF that explains", C_TEXT, 0)
-        add(f"  the scientific evidence and mechanism by which the condition is healed.", C_TEXT, 0)
-        add(f"  Proofs cite specific clinical trials, FDA approvals, and peer-reviewed studies.", C_TEXT_DIM, 0)
-        add(f"  Each proof follows the formula: component mechanism + clinical evidence +", C_TEXT_DIM, 0)
-        add(f"  combined outcome = healing explanation with proof level (FDA/Phase/Preclinical).", C_TEXT_DIM, 0)
+        # === EVIDENCE RATIONALES ===
+        add_section("EVIDENCE RATIONALES (29 PERSONALIZED TREATMENT MODULES)")
+        add(f"  Each personalized module includes a mechanistic rationale and evidence notes.", C_TEXT, 0)
+        add(f"  These are NOT proofs of healing: component-level evidence does not validate", C_TEXT, 0)
+        add(f"  the combined formulation, dose, delivery route, or claimed outcome.", C_WARN, 0)
+        add(f"  Notes cite trials/approvals where they exist and explicitly distinguish", C_TEXT_DIM, 0)
+        add(f"  FDA/Phase/preclinical evidence from speculation.", C_TEXT_DIM, 0)
         add(f"", C_TEXT, 0)
         _pt_proofs = list(PERSONALIZED_TREATMENTS.items())
         for _ptk, _ptv in _pt_proofs:
             add(f"  {_ptv['label']}  [{_ptv['tier_upgrade']}]", C_ACCENT2, 0)
-            _proof = _ptv.get("healing_proof", "")
+            _proof = _ptv.get("mechanistic_rationale", "")
             if _proof:
                 for _pline in _wrap_text(font_sm, _proof, rect.w - 80):
                     add(f"    {_pline}", C_GOOD, 1)
             add(f"", C_TEXT, 0)
 
         # === VISUALIZATION ===
-        add_section("INTERACTIVE VISUALIZATION (21 MODES)")
+        add_section("INTERACTIVE VISUALIZATION (22 MODES)")
         add(f"  Window: 1400x880 pygame, 60 FPS", C_TEXT, 0)
         add(f"  Modes: OVERVIEW, RECIPE, DELIVERY, LNP, MOLECULAR, CELLULAR, BODY,", C_TEXT, 0)
         add(f"         MECHANISMS, SYNERGY, COMPARISON, BIOMARKERS, TIMELINE, SAFETY,", C_TEXT, 0)
         add(f"         MANUFACTURING, PHARMACOLOGY, DOSING, CLINICAL, SCIENCE, CONDITIONS,", C_TEXT, 0)
         add(f"         SIM, ABOUT", C_TEXT, 0)
-        add(f"  Hover regions: tooltips on all interactive elements across all 21 modes", C_GOOD, 0)
+        add(f"  Hover regions: tooltips on interactive elements across all 22 modes", C_GOOD, 0)
         add(f"  Controls: TAB cycle | SPACE play/pause | ,/. speed | [/] anim | H help | ESC quit", C_TEXT_DIM, 0)
         add(f"  Animation: ANIM_SPEED=3x slowdown for readability", C_TEXT_DIM, 0)
 
@@ -17001,7 +17796,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             ("r15", "Fake 'drugs' labelled CONCEPTUAL (PTEN activator etc.)"),
             ("r15", "CHK1 inhibitor removed (genotoxic, not protective)"),
             ("r15", "Doses: urolithin A 500, MitoQ 20, rapa 6mg/wk, folate 1mg, IL-7 700ug"),
-            ("r15", "Navitoclax 25->250mg (Hickson 2019) + thrombocytopenia warning"),
+            ("r15", "Navitoclax relabeled as oncology-dosing precedent (not a validated senolytic dose) + thrombocytopenia warning"),
             ("r15", "Telomerase +100bp/div -> +10bp (sustained lengthening unproven)"),
             ("r15", "TH5487 role corrected (OGG1 inhibitor, not fat-identity switch)"),
             ("r15", "GDF11 marked contested; resveratrol SIRT1-activation refuted"),
@@ -17022,32 +17817,32 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         ]
         for year, name, desc in precedents:
             add(f"  {year} {name}: {desc}", C_TEXT, 0)
-        add(f"  Every ChiefJuice component has a regulatory precedent.", C_GOOD, 0)
-        add(f"  The COMBINATION is novel but each PIECE has precedent.", C_GOOD, 0)
+        add(f"  Some individual platforms have regulatory precedent; many components do not.", C_WARN, 0)
+        add(f"  Precedent for one product does not validate this novel combination or regimen.", C_WARN, 0)
 
         # === KEY LITERATURE ===
         add_section("KEY LITERATURE REFERENCES")
         refs = [
-            "Nakagawa 2010 (Nat Genet) -- L-Myc generates iPSCs with lower oncogenic risk",
-            "Yu 2007 (Science) -- Lin28 as reprogramming factor",
-            "Esteban 2010 (Cell Stem Cell) -- Human ASC reprogramming 18% base rate",
-            "Rais 2017 (Nat Commun) -- 70%+ reprogramming with small molecules",
-            "Huangfu 2008 (Nat Biotech) -- VPA enhances reprogramming 1.8x",
-            "Belsky 2022 (eLife) -- DunedinPACE aging clock",
-            "Lu 2019 (Aging) -- GrimAge mortality predictor clock",
+            "Nakagawa 2010 (PNAS, DOI 10.1073/pnas.1009374107) -- L-Myc promotes reprogramming with lower transformation activity",
+            "Yu 2007 (Science) -- Lin28/Nanog-factor human iPSC reprogramming",
+            "Esteban 2010 (Cell Stem Cell) -- vitamin C enhances reprogramming; does NOT establish an 18% human adipose in-vivo rate",
+            "Rais 2013 (Nature) -- near-deterministic reprogramming required Mbd3 depletion/optimized ex-vivo conditions and is contested",
+            "Huangfu 2008 (Nat Biotechnol) -- VPA enhances ex-vivo reprogramming in defined media contexts",
+            "Belsky 2022 (eLife) -- DunedinPACE aging-rate clock (measurement tool, not outcome proof)",
+            "Lu 2019 (Aging, DOI 10.18632/aging.101684) -- GrimAge mortality predictor clock",
             "Levine 2018 (Aging) -- PhenoAge epigenetic clock",
-            "Lanna 2017 (Nat Cell Biol) -- Memory T cells resist senolytics",
-            "Amor 2020 (Nature) -- CAR-T senolytic targeting uPAR",
-            "Cheng 2020 (Nat Nanotech) -- SORT lipids for organ targeting",
-            "Blakney 2021 (J Control Release) -- Polysarcosine LNP (PEG-free)",
-            "Singh 2022 (Cell Rep Med) -- Urolithin A mitophagy in humans",
-            "Klatzmann 2012 (Sci Transl Med) -- Low-dose IL-2 Treg expansion",
-            "Alvarez-Erviti 2011 (Nat Biotech) -- Exosome BBB crossing",
-            "Kim 2010 (Nature) -- Adipocyte iPSC epigenetic memory",
-            "Polo 2010 (Nat Biotech) -- Epigenetic memory is lineage-specific",
-            "Sellaturay 2021 (Front Allergy) -- Anti-PEG antibody 0.2% incidence",
-            "Chang 2016 (Nat Med) -- Navitoclax senolytic for D+Q-resistant cells",
-            "Zhu 2017 -- Fisetin senolytic for adipose tissue",
+            "Justice 2019 (EBioMedicine, DOI 10.1016/j.ebiom.2018.12.052) -- first-in-human D+Q IPF pilot",
+            "Hickson 2019 (EBioMedicine, DOI 10.1016/j.ebiom.2019.08.069) -- D+Q senescent-marker pilot in diabetic kidney disease",
+            "Lanna 2017 (Nat Cell Biol) -- memory T cells resist senolytics",
+            "Amor 2020 (Nature) -- uPAR CAR-T senolytic concept in mice",
+            "Cheng 2020 (Nat Nanotechnol) -- SORT lipids alter organ tropism in mice",
+            "Andreux 2019 (Nat Metab, DOI 10.1038/s42255-019-0073-4) -- urolithin A safety/mitochondrial biomarkers in humans",
+            "Martens 2018 (Nat Commun, DOI 10.1038/s41467-018-03421-7) -- NR raises NAD+ in humans",
+            "Yoshino 2021 (Science, DOI 10.1126/science.abe9985) -- NMN muscle insulin-sensitivity trial",
+            "Rossman 2018 (Hypertension, DOI 10.1161/HYPERTENSIONAHA.117.10787) -- small MitoQ vascular trial",
+            "Yang/Lai anti-PEG literature -- contemporary prevalence is assay-dependent and often far above the old 0.2% figure",
+            "Chang 2016 (Nat Med) -- navitoclax clears senescent cells in mice; not a validated human senolytic regimen",
+            "Yousefzadeh 2018 (EBioMedicine) -- fisetin senotherapeutic evidence is preclinical/early translational",
         ]
         for ref in refs:
             add(f"  - {ref}", C_TEXT_DIM, 0)
@@ -17092,9 +17887,10 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                     (margin + 8, hint_y))
 
     def draw_conditions(rect):
-        """List of Healing / List of Things Yet to Heal: ChiefJuice's 37 mechanisms
-        cross-referenced, category by category, against a real 242-condition survey.
-        Informational only -- see DISEASE_COVERAGE for tier definitions & methodology."""
+        """Cross-reference 37 modeled modules against the 304-condition survey.
+
+        Tiers are an internal mechanism/evidence rubric, not clinical outcomes.
+        Informational only -- see DISEASE_COVERAGE for methodology."""
         nonlocal conditions_scroll_offset
         margin = 16
         top_y = rect.y + 6
@@ -17110,44 +17906,42 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                 all_diseases.extend(DISEASE_COVERAGE[cat_key]["diseases"])
         tier_totals = Counter(d["tier"] for d in all_diseases)
 
-        add(f"LIST OF HEALING -- {_HEAL_PROGRESS['healed']}/{_HEAL_PROGRESS['total_surveyed']} CONDITIONS HEALED "
+        add(f"MODEL COVERAGE SURVEY -- {_HEAL_PROGRESS['healed']}/{_HEAL_PROGRESS['total_surveyed']} ENTRIES TIERED 'HEALED' "
             f"({_HEAL_PROGRESS['pct_of_goal']:.0f}% of goal)", C_ACCENT, 0)
         add("=" * 70, C_PANEL_HI, 0)
-        add(f"ChiefJuice's 37 mechanisms cross-referenced against {_HEAL_PROGRESS['total_surveyed']} real conditions "
-            "(incl. the 6 you listed in Problems.md). Each condition has a specific "
-            "healing note explaining how the mechanisms reverse it.", C_TEXT_DIM, 0)
-        add("Prescription Generator: check conditions on this list, run --prescribe to "
-            "generate a personalized manufacturing formulation.", C_GOOD, 0)
+        add(f"ChiefJuice's 37 modeled modules are cross-referenced against {_HEAL_PROGRESS['total_surveyed']} real conditions. "
+            "A HEALED tier means the internal mechanism/evidence rubric is satisfied -- NOT clinical proof "
+            "that the condition is cured.", C_TEXT_DIM, 0)
+        add("Condition-matched scenario output is a conceptual research artifact, not a prescription, manufacturing order, or patient-use instruction.", C_WARN, 0)
         if patient_conditions:
             active_mechs = sorted(get_prescribed_mechanisms(patient_conditions))
-            add(f"YOUR ACTIVE PRESCRIPTION: {', '.join(patient_conditions)}", C_WARN, 0)
-            add(f"  Extension modules dosed for this profile: {', '.join(MECH_NODES[m][0] for m in active_mechs)}", C_TEXT_DIM, 0)
+            add(f"ENTERED CONDITIONS: {', '.join(patient_conditions)}", C_WARN, 0)
+            add(f"  Conceptual extension modules matched to this profile: {', '.join(MECH_NODES[m][0] for m in active_mechs)}", C_TEXT_DIM, 0)
             _rx = generate_prescription(patient_conditions)
-            add(f"  Total components to manufacture: {_rx['total_components']}  |  "
+            add(f"  Modeled inventory entries: {_rx['total_components']}  |  "
                 f"Extension modules: {len(_rx['extension_mechanisms'])}  |  "
-                f"Personalized add-ons: {len(_rx['personalized_treatments'])}", C_TEXT_DIM, 0)
+                f"Research-hypothesis modules: {len(_rx['personalized_treatments'])}", C_TEXT_DIM, 0)
         else:
-            add("PATIENT PROFILE: healthy -- normal base formulation only (mechanisms #0-21), no condition-specific add-ons dosed", C_WARN, 0)
+            add("ENTERED PROFILE: no condition add-ons selected; core scenario only (internal indices 0-21); no clinical use is recommended", C_WARN, 0)
         add(f"HEALED {tier_totals.get('HEALED',0)}   MANAGED {tier_totals.get('MANAGED',0)}   "
-            f"PARTIAL {tier_totals.get('PARTIAL',0)}   NOT YET HEALED {tier_totals.get('GAP',0)}   "
+            f"PARTIAL {tier_totals.get('PARTIAL',0)}   GAP {tier_totals.get('GAP',0)}   "
             f"(of {len(all_diseases)} surveyed)", C_GOOD, 0)
         n_total = max(1, len(all_diseases))
         healed_pct = 100.0 * tier_totals.get('HEALED', 0) / n_total
         relief_pct = 100.0 * (tier_totals.get('HEALED', 0) + tier_totals.get('MANAGED', 0)) / n_total
         add("")
-        add(f"MIRACLE CURE INDEX: {healed_pct:.1f}% of all surveyed disease fully HEALED (root cause reversed)", C_WARN, 0)
-        add(f"  RELIEF INDEX: {relief_pct:.1f}% HEALED+MANAGED (halted/controlled, if not fully reversed)", C_TEXT_DIM, 0)
-        add(f"  Not a single miracle cure -- {len(MECH_NODES)} stacked mechanisms, condition by condition. "
-            f"{tier_totals.get('GAP',0)} of {n_total} remain honestly unsolved (see NOT YET HEALED below); "
-            f"a body cannot outlive an aging engine that only slows aging without also curing what's already "
-            f"broken -- that's the throughline connecting this list to the project's 'living forever' goal.", C_TEXT_DIM, 0)
+        add(f"MECHANISM-MATCH INDEX: {healed_pct:.1f}% of surveyed entries meet the internal HEALED rubric", C_WARN, 0)
+        add(f"  MODEL RELIEF INDEX: {relief_pct:.1f}% HEALED+MANAGED by the same internal rubric", C_TEXT_DIM, 0)
+        add(f"  These indexes measure coverage of a hypothetical mechanism portfolio, condition by condition. "
+            f"{tier_totals.get('GAP',0)} of {n_total} remain unsolved in the model. They are not cure rates, "
+            f"clinical outcomes, or evidence for lifespan extension.", C_TEXT_DIM, 0)
         add("")
         _prog = get_healing_progress()
         _bar_slots = 40
         _filled = int(_bar_slots * _prog["healed"] / max(1, _prog["goal"]))
         _bar = "#" * _filled + "." * (_bar_slots - _filled)
         add(f"TARGET: {HEALING_TARGET['label']}  --  [{_bar}]  {_prog['healed']}/{_prog['goal']} ({_prog['pct_of_goal']:.1f}%)", C_WARN, 0)
-        add(f"  {_prog['remaining']} conditions still need a mechanism upgrade from MANAGED/PARTIAL to HEALED. "
+        add(f"  {_prog['remaining']} surveyed entries remain below the internal HEALED rubric. "
             f"{HEALING_TARGET['description']}", C_TEXT_DIM, 0)
         add("")
         for tier_key in ("HEALED", "MANAGED", "PARTIAL", "GAP"):
@@ -17171,15 +17965,15 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
                 col = TIER_COLORS.get(tier, C_TEXT)
                 mech_names = ", ".join(MECH_NODES[m][0] for m in d.get("mechanisms", []) if 0 <= m < len(MECH_NODES))
                 add(f"[{DISEASE_COVERAGE_TIERS[tier]['label']}] {d['name']}", col, 0)
-                add(f"    Healing mechanisms: {mech_names}", C_ACCENT3, 1)
+                add(f"    Model-targeted mechanisms: {mech_names}", C_ACCENT3, 1)
                 note_text = d.get("note", "")
                 if note_text:
-                    add(f"    How healed:", C_TEXT, 1)
+                    add(f"    Mechanism/evidence note:", C_TEXT, 1)
                     for note_line in _wrap_text(font_sm, note_text, rect.w - 160):
                         add(f"      {note_line}", C_TEXT_DIM, 2)
-                proof_text = d.get("healing_proof", "")
+                proof_text = d.get("mechanistic_rationale", "")
                 if proof_text:
-                    add(f"    Healing proof:", C_GOOD, 1)
+                    add(f"    Mechanistic rationale (not outcome proof):", C_GOOD, 1)
                     for proof_line in _wrap_text(font_sm, proof_text, rect.w - 160):
                         add(f"      {proof_line}", C_GOOD, 2)
 
@@ -17223,12 +18017,11 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         _panel(screen, 0, 0, W, 34, alpha=225)
         screen.blit(font_big.render("ChiefJuiceV1.17", True, C_ACCENT), (12, 2))
         screen.blit(font_sm.render(CHIEF_JUICE['tagline'], True, C_TEXT_DIM), (200, 10))
-        # Review counter and working score
-        REVIEW_COUNT = 14
-        WORKING_SCORE = 100
-        score_col = C_GOOD if WORKING_SCORE >= 80 else (C_WARN if WORKING_SCORE >= 60 else C_BAD)
-        review_str = f"Reviews: {REVIEW_COUNT}  |  Sim Tests: {REVIEW_COUNT}  |  Working Score: {WORKING_SCORE}%"
-        screen.blit(font_sm.render(review_str, True, score_col), (460, 10))
+        # Evidence status is data-derived; there is no self-assigned "working score".
+        _ev = get_evidence_summary()
+        status_str = (f"Evidence A{_ev['A']}/B{_ev['B']}/C{_ev['C']}/D{_ev['D']}  |  "
+                      "UNTESTED CONCEPT")
+        screen.blit(font_sm.render(status_str, True, C_WARN), (430, 10))
         mode_str = f"[{mode_idx+1}/{len(MODES)}] {MODES[mode_idx]}"
         screen.blit(font.render(f"MODE: {mode_str}  [TAB] cycle  [H] help", True, C_TEXT),
                     (W - 320, 8))
@@ -17251,7 +18044,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
         x, y = W // 2 - 320, H // 2 - 330
         screen.blit(font_big.render("CONTROLS", True, C_ACCENT), (x, y))
         lines = [
-            "TAB ............... Cycle view modes (21 modes)",
+            "TAB ............... Cycle view modes (22 modes)",
             "SPACE ............. Play/pause simulation (SIM view)",
             ", / . ............. Decrease/increase sim speed (SIM view)",
             "UP/DOWN ........... Scroll (ABOUT / CONDITIONS view)",
@@ -17270,8 +18063,8 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             "MOLECULAR: 20 chemical structure diagrams (atoms + bonds)",
             "CELLULAR: Cell biology, endosomal escape, nuclear reprogramming",
             "BODY: Human body silhouette + organ targeting map",
-            "MECHANISMS: All 30 animated biological mechanism diagrams",
-            "SYNERGY: Network of 30 pathways + disease-category map (9 categories)",
+            "MECHANISMS: All 37 animated mechanism diagrams (core 1-22 + extensions 23-37)",
+            "SYNERGY: Network of 37 modeled pathways + disease-category map",
             "COMPARISON: Treated vs untreated aging side-by-side",
             "BIOMARKERS: 6 time-series charts + radar + 24-metric panel",
             "TIMELINE: 50-year treatment Gantt chart with milestones",
@@ -17281,10 +18074,11 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             "DOSING: Dose schedule, component breakdown, AI personalization",
             "CLINICAL: Efficacy endpoints, adverse events, organ scores",
             "SCIENCE: Mechanism validation, chemistry verification, citations",
-            f"CONDITIONS: {_HEAL_PROGRESS['healed']}/{_HEAL_PROGRESS['total_surveyed']} HEALED (derived) -- shows healing note + mechanisms",
-            "            Prescription Generator: --prescribe --conditions \"...\"",
+            f"CONDITIONS: {_HEAL_PROGRESS['healed']}/{_HEAL_PROGRESS['total_surveyed']} entries tiered HEALED by internal rubric",
+            "            Prescription Generator (concept only): --prescribe --conditions \"...\"",
             "SIM: Live simulation playback with biomarker charts",
-            "ABOUT: Complete formulation database + healing proofs + prescription generator (scrollable)",
+            "ABOUT: Formulation database + evidence rationales + conceptual prescription output",
+            "RISK: Dose-limiting toxicities, benefit/risk logic, and scenario sensitivities",
         ]
         for i, l in enumerate(lines):
             screen.blit(font_sm.render(l, True, C_TEXT), (x, y + 35 + i * 18))
@@ -17304,13 +18098,13 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
             f"Doses: {sim_result.total_doses}",
             f"Fat used: {sim_result.total_fat_used_kg:.1f} kg",
             f"Stem cells: {sim_result.total_stem_cells:.1e}",
-            f"Senolytic cleared: {sim_result.total_senescent_cleared:.0f}%",
+            f"Senolytic cleared: {sim_result.total_senescent_cleared:.1e} cells",
             f"Peak bio age: {sim_result.peak_biological_age:.1f}",
             f"Lowest bio age: {sim_result.lowest_biological_age:.1f}",
             f"Years gained: {'inf' if sim_result.years_gained == float('inf') else f'{sim_result.years_gained:.1f}'}",
             f"Stacking: {state.stacking_multiplier:.2f}x",
             f"Cancer risk: {state.cancer_risk_pct:.2f}%",
-            f"Cancer cured: {state.cancer_cured}",
+            f"Modeled cancer-control state: {state.cancer_cured}",
         ]
         for i, l in enumerate(info):
             screen.blit(font_sm.render(l, True, C_TEXT), (x, y + 28 + i * 18))
@@ -17349,7 +18143,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
     # --- Main loop ---
     running = True
     while running:
-        dt = clock.tick(60) / 1000.0
+        clock.tick(60)
 
         for e in pygame.event.get():
             if e.type == pygame.QUIT:
@@ -17486,7 +18280,7 @@ def export_results_json(result: SimulationResult, filepath: str):
         "simulation": {
             "start_age": result.chronological_age[0] if result.chronological_age else 0,
             "end_age": result.chronological_age[-1] if result.chronological_age else 0,
-            "duration_months": len(result.months),
+            "duration_months": result.months[-1] if result.months else 0,
             "immortal": result.immortal,
             "years_gained": result.years_gained if result.years_gained != float('inf') else "infinite",
             "total_doses": result.total_doses,
@@ -17509,6 +18303,8 @@ def export_results_json(result: SimulationResult, filepath: str):
             "organ_average_pct": [round(o, 2) for o in result.organ_average],
             "immune_function_pct": [round(i, 2) for i in result.immune_function],
             "body_fat_pct": [round(f, 2) for f in result.body_fat_pct],
+            "dna_damage_lesions_per_cell": [round(d, 1) for d in result.dna_damage],
+            "dna_repaired_cumulative_per_cell": [round(d, 1) for d in result.dna_repaired_cumulative],
             "cancer_risk_pct": [round(c, 2) for c in result.cancer_risk],
             "cognitive_function_pct": [round(c, 2) for c in result.cognitive_function],
             "myelination_pct": [round(m, 2) for m in result.myelination],
@@ -17547,7 +18343,7 @@ def export_results_json(result: SimulationResult, filepath: str):
         "biological_constants": BIO,
     }
     with open(filepath, 'w') as f:
-        json.dump(data, f, indent=2)
+        json.dump(data, f, indent=2, allow_nan=False)
     print(f"  Results exported to {filepath}")
 
 
@@ -17557,7 +18353,14 @@ def export_results_json(result: SimulationResult, filepath: str):
 
 def main():
     import argparse
-    parser = argparse.ArgumentParser(description="ChiefJuiceV1.17 -- Injectable Fat-to-Stem-Cell Immortality Engine")
+    # Legacy consoles (e.g. cp850) can't encode condition names like
+    # "Creutzfeldt–Jakob" -- degrade to '?' instead of UnicodeEncodeError.
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    parser = argparse.ArgumentParser(description="ChiefJuiceV1.17 -- fat-to-stem-cell reprogramming scenario model")
     parser.add_argument("--report", action="store_true", help="Print formulation report")
     parser.add_argument("--feasibility", action="store_true", help="Print feasibility analysis")
     parser.add_argument("--proof", action="store_true", help="Print math-consistency check (arithmetic, not biology)")
@@ -17577,7 +18380,7 @@ def main():
     parser.add_argument("--runs", type=int, default=200,
                         help="Monte Carlo sample count for --uncertainty (default 200)")
     parser.add_argument("--roadmap", action="store_true",
-                        help="Print the route to 100% proven: every not-yet-HEALED condition "
+                        help="Print the route to 100%% proven: every not-yet-HEALED condition "
                              "grouped by the engineering workstream that would resolve it")
     parser.add_argument("--sim", action="store_true", help="Run text-only simulation (no visualization)")
     parser.add_argument("--age", type=float, default=60.0, help="Starting age (default: 60)")
@@ -17610,7 +18413,7 @@ def main():
                         help="Accelerated regeneration protocol: ex vivo bioreactor expansion, "
                              "intra-blastemal delivery port, scaffold cell retention, anabolic "
                              "support. Cuts whole-leg regrowth from ~23 years to ~1.3 AND raises "
-                             "all cell-limited regeneration (endocrine/nerve/mucosa ~75->96%), "
+                             "all cell-limited regeneration (endocrine/nerve/mucosa ~75->96%%), "
                              "since expansion feeds the shared reserve. Removes adipose supply "
                              "as the limiting factor -- baseline keeps that constraint.")
     parser.add_argument("--no-supplements", action="store_true",
@@ -17630,7 +18433,7 @@ def main():
     parser.add_argument("--compare", action="store_true", help="Run comparative (with vs without)")
     parser.add_argument("--export", type=str, default="", help="Export results to JSON file")
     parser.add_argument("--prescribe", action="store_true",
-                         help="Generate a personalized prescription based on --conditions (the prescription generator)")
+                         help="Generate a hypothetical condition-matched research scenario (NOT a prescription or dosing instruction)")
     parser.add_argument("--list-conditions", action="store_true",
                          help="List all surveyed conditions from DISEASE_COVERAGE")
     parser.add_argument("--visual", action="store_true", help="Launch pygame interactive visualization (default)")
@@ -17642,12 +18445,31 @@ def main():
                               "own 6 listed conditions; --sim/--compare/--export default to healthy.")
     args = parser.parse_args()
 
+    # argparse's type=float accepts 'nan'/'inf' literals; NaN propagates
+    # silently through the engine and int(inf) crashes outright.
+    for _opt, _val in (("--age", args.age), ("--years", args.years),
+                       ("--target-age", args.target_age),
+                       ("--risk-weight", args.risk_weight),
+                       ("--conversion-efficiency-pct", args.conversion_efficiency_pct)):
+        if _val is not None and not math.isfinite(_val):
+            parser.error(f"{_opt} must be a finite number")
+
     # Mechanism-failure / premise-sensitivity override. The engine's entire
     # fat->stem-cell supply chain scales linearly with this one parameter;
     # setting it to published ex-vivo values (<=1%) or 0 shows what the model
     # predicts when the central mechanism does not work as hoped.
     if args.conversion_efficiency_pct is not None:
+        if not 0.0 <= args.conversion_efficiency_pct <= 100.0:
+            parser.error("--conversion-efficiency-pct must be between 0 and 100")
         BIO["net_conversion_efficiency_pct"] = args.conversion_efficiency_pct
+
+    # Validate --regrow names up front so a typo is a clean CLI error instead
+    # of a traceback deep inside initialize_body(). Same normalization as there.
+    regrow_names = [r.strip() for r in args.regrow.split(",") if r.strip()] if args.regrow else []
+    for _r in regrow_names:
+        if _r.lower().replace(" ", "_").replace("-", "_") not in BIO["appendages"]:
+            parser.error(f"unknown appendage {_r!r} for --regrow. "
+                         f"Known: {', '.join(sorted(BIO['appendages']))}")
 
     def _parse_conditions(raw, default):
         # raw is None => --conditions wasn't passed at all => use the caller's default.
@@ -17657,7 +18479,23 @@ def main():
             return default
         if raw.strip().lower() in ("healthy", "none", ""):
             return []
-        return [c.strip() for c in raw.split(",") if c.strip()]
+        names = [c.strip() for c in raw.split(",") if c.strip()]
+        known = {d["name"].strip().lower()
+                 for cat in DISEASE_COVERAGE.values() for d in cat["diseases"]}
+        bad = [c for c in names if c.lower() not in known]
+        if bad:
+            print(f"  WARNING: {len(bad)} condition(s) not recognized: {', '.join(bad)}")
+            print( "  Names must match the DISEASE_COVERAGE survey; unmatched names add no")
+            print( "  extension mechanisms. Use --list-conditions to see valid names.")
+        return names
+
+    # --export only applies to the --sim/--compare run below; paired with a
+    # report mode it would otherwise be dropped without a word.
+    if args.export and not (args.sim or args.compare) and (
+            args.report or args.feasibility or args.proof or args.audit
+            or args.roadmap or args.optimize or args.uncertainty
+            or args.list_conditions or args.prescribe):
+        print("  WARNING: --export only applies to --sim/--compare; ignoring it.")
 
     if args.report:
         print_formulation_report()
@@ -17698,7 +18536,7 @@ def main():
         print(f"\n  ChiefJuiceV1.17 -- {_prog['total_surveyed']} Surveyed Conditions (DISEASE_COVERAGE)")
         print("  Tiers are DERIVED from each condition's own note, never asserted.")
         print("=" * 80)
-        for cat_key, cat in DISEASE_COVERAGE.items():
+        for _cat_key, cat in DISEASE_COVERAGE.items():
             print(f"\n  {cat['label']}:")
             for d in cat["diseases"]:
                 tier = d.get("tier", "PARTIAL")
@@ -17710,9 +18548,9 @@ def main():
         print(f"\n  MECHANISM COVERAGE: {_prog['covered']}/{_prog['total_surveyed']} "
               f"({_prog['pct_covered']:.1f}%) -- every surveyed condition has a")
         print( "    mechanism aimed at its root cause. NOT a claim that they work.")
-        print(f"  EVIDENCE (HEALED):  {_prog['healed']}/{_prog['total_surveyed']} "
-              f"({100.0*_prog['healed']/max(1,_prog['total_surveyed']):.1f}%) -- how many of those")
-        print( "    routes are actually proven. Quote this one about real patients.")
+        print(f"  INTERNAL HEALED TIER: {_prog['healed']}/{_prog['total_surveyed']} "
+              f"({100.0*_prog['healed']/max(1,_prog['total_surveyed']):.1f}%) -- entries meeting the")
+        print( "    mechanism/evidence rubric. This is NOT a clinical proof rate for real patients.")
         _nh = _prog["total_surveyed"] - _prog["healed"]
         print(f"  TRACTABILITY:       {_prog['tractable']}/{_nh} ({_prog['pct_tractable']:.1f}%) of the")
         print(f"    not-yet-proven have an identified engineering route; "
@@ -17721,11 +18559,11 @@ def main():
         _sp = _prog["split"]
         print("\n  And the evidence figure itself mixes two very different populations:")
         print(f"    Common/acute illness : {_sp['common_acute']['healed']:3d}/"
-              f"{_sp['common_acute']['total']:<4d} healed ({_sp['common_acute']['pct']:.0f}%)"
-              f"  <- everyday sickness, mostly already curable")
+              f"{_sp['common_acute']['total']:<4d} internal-HEALED ({_sp['common_acute']['pct']:.0f}%)"
+              f"  <- often reflects existing standard care, not ChiefJuice evidence")
         print(f"    Severe/chronic       : {_sp['severe_chronic']['healed']:3d}/"
-              f"{_sp['severe_chronic']['total']:<4d} healed ({_sp['severe_chronic']['pct']:.0f}%)"
-              f"  <- where the hard problems are")
+              f"{_sp['severe_chronic']['total']:<4d} internal-HEALED ({_sp['severe_chronic']['pct']:.0f}%)"
+              f"  <- the hard problems; internal tier is especially uncertain here")
         print("=" * 80)
         return
 
@@ -17733,12 +18571,12 @@ def main():
         conditions = _parse_conditions(args.conditions, default=None)
         if conditions is None:
             # Interactive: prompt user for conditions
-            print("\n  ChiefJuiceV1.17 -- PRESCRIPTION GENERATOR")
+            print("\n  ChiefJuiceV1.17 -- CONDITION-MATCHED SCENARIO GENERATOR")
             print("=" * 80)
-            print("  Check your conditions from the list below.")
-            print("  Enter condition names separated by commas (or 'healthy' for base formula only):")
+            print("  HYPOTHETICAL RESEARCH OUTPUT ONLY -- NOT A PRESCRIPTION, DOSE, OR USE INSTRUCTION.")
+            print("  Enter condition names separated by commas (or 'healthy' for no add-ons):")
             print()
-            for cat_key, cat in DISEASE_COVERAGE.items():
+            for _cat_key, cat in DISEASE_COVERAGE.items():
                 print(f"  {cat['label']}:")
                 for d in cat["diseases"]:
                     print(f"    [ ] {d['name']}")
@@ -17755,13 +18593,13 @@ def main():
     if args.sim or args.compare or args.export:
         conditions = _parse_conditions(args.conditions, default=None)  # CLI text modes default to healthy
         print("\n" + "=" * 80)
-        print("  ChiefJuiceV1.17 -- Injectable Fat-to-Stem-Cell Conversion & Immortality Engine")
-        print("  \"Your fat is your cure. Your body is your pharmacy. Forever.\"")
+        print("  ChiefJuiceV1.17 -- Fat-to-Stem-Cell Reprogramming Scenario Model")
+        print("  \"Unvalidated computational hypothesis -- not a therapy, cure, or medical advice.\"")
         print("=" * 80)
         if conditions:
             print(f"  Patient profile: {', '.join(conditions)}")
         else:
-            print("  Patient profile: healthy (no diagnosed conditions -- base formulation only)")
+            print("  Patient profile: healthy (core model only; no clinical use is recommended)")
 
         if args.compare:
             control, treated = run_comparative_simulation(
@@ -17773,7 +18611,10 @@ def main():
             print_simulation_report(treated, "ChiefJuiceV1.17 (Treated)")
 
             if args.export:
-                export_results_json(treated, args.export)
+                try:
+                    export_results_json(treated, args.export)
+                except (OSError, ValueError) as e:
+                    parser.error(f"cannot write export file: {e}")
         else:
             cj_active = not args.no_cj
             result = simulate_chief_juice(
@@ -17781,7 +18622,7 @@ def main():
                 chief_juice_active=cj_active, verbose=True,
                 patient_conditions=conditions,
                 target_age=args.target_age, sex=args.sex,
-                regrow=_parse_conditions(args.regrow, default=None),
+                regrow=regrow_names or None,
                 hypercaloric_support=not args.no_nutrition,
                 nutrient_support=not args.no_supplements,
                 accelerated_regen=args.accelerated,
@@ -17792,7 +18633,10 @@ def main():
             print_simulation_report(result, label)
 
             if args.export:
-                export_results_json(result, args.export)
+                try:
+                    export_results_json(result, args.export)
+                except (OSError, ValueError) as e:
+                    parser.error(f"cannot write export file: {e}")
         return
 
     # Default: launch interactive visualization (defaults to the project

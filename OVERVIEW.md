@@ -2,9 +2,9 @@
 
 ## System Summary
 
-ChiefJuiceV1.17 is a single-file Python application (17,804 lines) modelling an
+ChiefJuiceV1.17 is a single-file Python application (18,648 lines) modelling an
 injectable fat-to-stem-cell conversion therapy, paired with `test_chiefjuice.py`
-(~650 lines, 85 checks in 13 suites) and `FatStemCells.py` (library interface,
+(~840 lines, 109 checks in 15 suites) and `FatStemCells.py` (library interface,
 147 lines). Supporting files: `requirements.txt` (numpy; pygame optional),
 `TESTING.md` (reproducibility + calibration targets), `GOVERNANCE.md`
 (research ethics; supersedes the former `RULES` file),
@@ -12,9 +12,9 @@ injectable fat-to-stem-cell conversion therapy, paired with `test_chiefjuice.py`
 Py3.11/3.13).
 
 It combines a monthly time-step simulation engine (37 mechanism functions), a
-22-mode pygame visualization (~6,400 lines), a 304-condition disease survey
+22-mode pygame visualization (~6,800 lines), a 304-condition disease survey
 with **derived** coverage tiers, a prescription generator, 29 personalized
-treatment modules, an evidence audit of 219 graded parameters across 72
+treatment modules, an evidence audit of 220 graded parameters across 72
 modules, and subsystems for safety, withdrawal, individual variation, drug
 interactions, and uncertainty quantification.
 
@@ -34,21 +34,21 @@ The same IDs appear in `DISEASE_COVERAGE` `mechanisms` lists and
 
 | Section | Line range | Size | Contents |
 |---|---|---|---|
-| 1 | 164–2485 | ~2,320 | `CHIEF_JUICE` formulation dict — 89 top-level modules, 2,100+ nested keys |
-| 1C | 2486–3329 | ~840 | `EVIDENCE_AUDIT` (219 entries) + `get_evidence_summary()` + `print_evidence_audit()` |
-| 1B | 3330–4323 | ~990 | `DISEASE_COVERAGE` survey + `get_healing_progress()` + `HEALING_TARGET` |
-| — | 4324–5361 | ~1,040 | `PERSONALIZED_TREATMENTS` (29 modules) + condition lookup + tier upgrades |
-| — | 5362–5528 | ~170 | Derived-tier resolver (`_derive_tier`, `_derive_coverage`, `_derive_tractability`), integrity locks, `get_prescribed_mechanisms`, `EXTENSION_FIELD_PROFILE`, `apply_patient_profile` |
-| 2 | 5529–6417 | ~890 | `BIO` dict — 480+ biological constants |
-| 3 | 6418–6993 | ~580 | `BodyState` dataclass + `SimulationResult` dataclass |
-| 4 | 6994–8575 | ~1,580 | 37 mechanism functions + failure/variability models + competing-risk mortality (`disease_mortality_step`) |
-| 5 | 8576–9705 | ~1,130 | `simulate_chief_juice()` monthly engine + setpoint governor + `MONTE_CARLO_PRIORS`/`RECOMMENDED_PROTOCOL` + `run_monte_carlo`/`optimize_protocol` |
-| 6 | 9706–9871 | ~165 | `run_comparative_simulation()` |
-| 7 | 9872–11102 | ~1,230 | Report functions (formulation, feasibility, math-proof, prescription, roadmap, uncertainty, audit, JSON export) |
-| 8 | 11103–17472 | ~6,370 | `run_visualization()` — 22-mode pygame GUI |
-| 9 | 17473–17804 | ~250 | `main()` argparse CLI |
+| 1 | 300–2570 | ~2,270 | `CHIEF_JUICE` formulation dict — 89 top-level modules, 2,100+ nested keys |
+| 1C | 2571–3416 | ~845 | `EVIDENCE_AUDIT` (220 entries) + `get_evidence_summary()` + `print_evidence_audit()` |
+| 1B | 3417–4507 | ~1,090 | `DISEASE_COVERAGE` survey + `get_healing_progress()` + `HEALING_TARGET` |
+| — | 4508–5487 | ~980 | `PERSONALIZED_TREATMENTS` (29 modules) + condition lookup + tier upgrades |
+| — | 5488–5765 | ~280 | Derived-tier resolver (`_derive_tier`, `_derive_coverage`, `_derive_tractability`), integrity locks, `get_prescribed_mechanisms`, `EXTENSION_FIELD_PROFILE`, `apply_patient_profile` |
+| 2 | 5766–6668 | ~900 | `BIO` dict — 480+ biological constants |
+| 3 | 6669–7271 | ~600 | `BodyState` dataclass + `SimulationResult` dataclass |
+| 4 | 7272–8960 | ~1,690 | 37 mechanism functions + failure/variability models + competing-risk mortality (`disease_mortality_step`) |
+| 5 | 8961–10156 | ~1,195 | `simulate_chief_juice()` monthly engine + setpoint governor + `MONTE_CARLO_PRIORS`/`RECOMMENDED_PROTOCOL` + `run_monte_carlo`/`optimize_protocol` |
+| 6 | 10157–10328 | ~170 | `run_comparative_simulation()` |
+| 7 | 10329–11567 | ~1,240 | Report functions (formulation, feasibility, math-proof, prescription, roadmap, uncertainty, audit, JSON export) |
+| 8 | 11568–18350 | ~6,780 | `run_visualization()` — 22-mode pygame GUI |
+| 9 | 18351–18648 | ~298 | `main()` argparse CLI |
 
-## Section 1: Formulation Constants (`CHIEF_JUICE` dict, lines 164–2485)
+## Section 1: Formulation Constants (`CHIEF_JUICE` dict, lines 300–2570)
 
 The complete recipe as a nested dictionary — 89 top-level modules, 2,100+
 nested keys. Scalar metadata entries: `name` ("ChiefJuiceV1.17"), `version`
@@ -148,24 +148,24 @@ Safety, quality, platform & commercial modules:
 | `clinical_enhanced` / `clinical_roadmap` | Bridging data, first-in-human strategy, adaptive platform trial, go/no-go criteria |
 | `verification_status` | Honest summary: what is grounded vs not established vs largest gaps |
 
-### Section 1C: Evidence Audit (`EVIDENCE_AUDIT`, lines 2486–3329)
+### Section 1C: Evidence Audit (`EVIDENCE_AUDIT`, lines 2571–3416)
 
-Every load-bearing parameter graded against published science — 219 entries
+Every load-bearing parameter graded against published science — 220 entries
 across 72 distinct modules, each with: `module`, `parameter`, `modeled` value,
 `published` value, `grade` (A–D), `source` (citation), `note`.
 
 | Grade | Meaning | Count |
 |---|---|---|
-| A | Replicated human clinical data | 30 |
-| B | Preliminary human data | 61 |
-| C | Animal or in-vitro data only | 59 |
-| D | Speculative — no measured evidence | 69 |
+| A | Replicated human clinical data | 29 |
+| B | Preliminary human data | 57 |
+| C | Animal or in-vitro data only | 63 |
+| D | Speculative — no measured evidence | 71 |
 
 `get_evidence_summary()` returns grade counts + speculative fraction.
-`print_evidence_audit()` / `--audit` prints all 219 entries grouped by grade
+`print_evidence_audit()` / `--audit` prints all 220 entries grouped by grade
 with modeled vs published values, citations, and an honest verdict.
 
-## Section 1B: Disease Coverage Survey (lines 3330–4323)
+## Section 1B: Disease Coverage Survey (lines 3417–4507)
 
 Per-condition cross-reference of all 37 mechanisms against 304 real
 diseases/conditions in 10 categories (`DISEASE_COVERAGE_CATEGORY_ORDER`):
@@ -198,7 +198,7 @@ Tier semantics:
 - `GAP` — no credible mechanism even in this model plausibly reverses the root
   cause
 
-### The derivation resolver (lines 5362–5528)
+### The derivation resolver (lines 5488–5710)
 
 `_derive_tier(note, mechanisms, precedent)` scans each note against four phrase
 lists in precedence order:
@@ -227,24 +227,24 @@ Two independent axes derived at import alongside tier:
 Resolved totals (`get_healing_progress()`):
 
 ```python
-{'healed': 243, 'goal': 304, 'total_surveyed': 304, 'pct_of_goal': 79.93,
- 'remaining': 61,
- 'tier_counts': {'HEALED': 243, 'MANAGED': 16, 'PARTIAL': 37, 'GAP': 8},
- 'split': {'common_acute': {'healed': 54, 'total': 57, 'pct': 94.7},
-           'severe_chronic': {'healed': 189, 'total': 247, 'pct': 76.5}},
+{'healed': 53, 'goal': 304, 'total_surveyed': 304, 'pct_of_goal': 17.4,
+ 'remaining': 251,
+ 'tier_counts': {'HEALED': 53, 'MANAGED': 8, 'PARTIAL': 228, 'GAP': 15},
+ 'split': {'common_acute': {'healed': 33, 'total': 57, 'pct': 57.9},
+           'severe_chronic': {'healed': 20, 'total': 247, 'pct': 8.1}},
  'covered': 304, 'pct_covered': 100.0, 'uncovered': [],
- 'tractable': 61, 'fundamental': [], 'pct_tractable': 100.0,
+ 'tractable': 143, 'fundamental': [108 entries], 'pct_tractable': 57.0,
  'roadmap': {workstream: [conditions...]}}
 ```
 
 `HEALING_TARGET` = `{'goal': 304, ...}` — aspirational; denominator tracks the
 survey so `pct_of_goal` can't inflate by adding conditions.
 
-The evidence split is the figure to quote: **54/57 (95%)** of common/acute
+The evidence split is the figure to quote: **33/57 (58%)** of common/acute
 conditions earn HEALED honestly (mostly conditions medicine already cures) vs
-**189/247 (77%)** of the original severe/chronic survey. The combined 243/304
-(80%) headline moved 77% → 80% purely by enlarging the denominator — report the
-split, not the headline.
+**20/247 (8%)** of the original severe/chronic survey. The combined 53/304
+(17%) headline more than doubles the severe/chronic figure purely by enlarging
+the denominator — report the split, not the headline.
 
 ### Integrity history (why derivation exists)
 
@@ -259,7 +259,7 @@ The healed count was gamed three times before it became derived:
 
 Lesson encoded: any safeguard keyed on a field that can be bulk-edited will be
 bulk-edited. `tier` is no longer stored at all. An import-time assertion also
-pins the expected count of `"precedent": "clinical"` flags (25) — the one
+pins the expected count of `"precedent": "clinical"` flags (37) — the one
 remaining data edit that can raise HEALED without changing biology.
 
 **Scope limit:** the engine does not model individual conditions — it models
@@ -267,7 +267,7 @@ generic aging biology plus extension modules. Two patients with different
 diagnoses produce nearly identical trajectories; a tier is a reasoned
 literature claim, not a simulation output.
 
-## Section — Personalized Treatments (lines 4324–5361)
+## Section — Personalized Treatments (lines 4508–5487)
 
 `PERSONALIZED_TREATMENTS`: 29 condition-specific targeted formulation modules
 added ON TOP of the base regimen. Each contains:
@@ -285,7 +285,7 @@ added ON TOP of the base regimen. Each contains:
 `get_personalized_treatments(patient_conditions)` maps condition names →
 treatment keys via a reverse lookup built at import.
 
-## Section — Prescription logic (lines 5474–5528)
+## Section — Prescription logic (lines 5711–5765)
 
 `get_prescribed_mechanisms(patient_conditions)` — mechanisms #0–21 are the
 universal base (every patient); #22–36 are prescribed only when a matching
@@ -323,9 +323,9 @@ Healing proofs exist for the 29 `PERSONALIZED_TREATMENTS` modules only (they
 cite specific trials/FDA approvals with proof levels FDA-approved / Phase 1–3 /
 Preclinical), not for survey entries.
 
-## Section 2: Biological Constants (`BIO` dict, lines 5529–6417)
+## Section 2: Biological Constants (`BIO` dict, lines 5766–6668)
 
-482 published biological parameters used by the simulation models, organized by
+480 published biological parameters used by the simulation models, organized by
 body system:
 
 - **Adipose tissue**: adipocyte density (1e6/g), total adipocytes, SVF stem
@@ -397,9 +397,9 @@ body system:
 - **Monte Carlo / protocol**: see `MONTE_CARLO_PRIORS` and
   `RECOMMENDED_PROTOCOL` in Section 5
 
-## Section 3: Data Structures (lines 6418–6993)
+## Section 3: Data Structures (lines 6669–7271)
 
-### `BodyState` (~143 dataclass fields)
+### `BodyState` (~161 dataclass fields)
 
 Complete simulated-body state at a point in time. Grouped:
 
@@ -531,7 +531,7 @@ plasma_young/pro_aging) plus: `final_state`, `total_doses`,
 non-decreasing by construction; exported so reviewers can verify the curve
 directly rather than trusting the final figure).
 
-## Section 4: Biological Models (lines 6994–8575)
+## Section 4: Biological Models (lines 7272–8960)
 
 Each mechanism is an independent function that modifies `BodyState`. Effect
 magnitudes are **modeled values** (post-correction), not measured outcomes;
@@ -584,7 +584,7 @@ pro-aging clearance; mouse parabiosis), `inflammation_model`,
 `assess_benefit_risk`, `nutrient_dynamics_model`,
 `regeneration_supply_factor`.
 
-## Section 5: Simulation Engine (lines 8576–9705)
+## Section 5: Simulation Engine (lines 8961–10156)
 
 `simulate_chief_juice()` runs a monthly time-step simulation:
 
@@ -753,27 +753,27 @@ for stem-cell production equals fat removed from the body to 0.0000 kg.
   band is the honest cost of sampling the conversion premise and shared
   hazard factors). `accelerate_if`: risk weight < 7.9.
 
-## Section 6: Comparative Analysis (lines 9706–9871)
+## Section 6: Comparative Analysis (lines 10157–10328)
 
 `run_comparative_simulation()` runs two simulations in parallel — control
 (natural aging, no ChiefJuice) vs treated — for the COMPARISON visualization
 mode and `--compare` CLI.
 
-## Section 7: Reporting (lines 9872–11102)
+## Section 7: Reporting (lines 10329–11567)
 
 | Function | Output |
 |---|---|
 | `print_formulation_report()` | Complete recipe with doses and rationale (`--report`) |
 | `print_feasibility_report()` | Clinical evidence grounding with literature citations (`--feasibility`) |
 | `print_math_proof()` | Arithmetic-consistency check (consistent math ≠ biological proof) (`--proof`) |
-| `print_evidence_audit()` | All 219 audit entries by grade (`--audit`) |
+| `print_evidence_audit()` | All 220 audit entries by grade (`--audit`) |
 | `print_prescription_report()` | Personalized prescription manifest + healing proofs (`--prescribe`) |
 | `print_simulation_report()` | Text summary of a run (`--sim`) |
 | `print_roadmap()` | Workstreams × unlocked conditions (`--roadmap`) |
 | `print_uncertainty_report()` | Monte Carlo percentile table (`--uncertainty`) |
 | `export_results_json()` | Full simulation results to JSON (`--export`) |
 
-## Section 8: Pygame Visualization (lines 11103–17472, ~6,400 lines)
+## Section 8: Pygame Visualization (lines 11568–18350, ~6,800 lines)
 
 `run_visualization()` launches a 1400×880 interactive window with 22 view
 modes (`MODES` list). It pre-runs simulation + control before launch, and
@@ -828,7 +828,7 @@ samples the Monte Carlo once at startup for the RISK view (never per frame).
 `CHIEF_JUICE` safety dicts (claims); RISK renders computed simulation output.
 The gap between the two panels is the point.
 
-## Section 9: Main / CLI (lines 17473–17804)
+## Section 9: Main / CLI (lines 18351–18648)
 
 `main()` with `argparse`. Default (no flags) → `run_visualization()`.
 Dispatch order: `--report` → `--feasibility` → `--proof` → `--audit` →
@@ -880,12 +880,13 @@ SimulationResult (time-series arrays + final_state + risk_breakdown)
 
 ## Verification
 
-`test_chiefjuice.py` — 85 checks across 13 suite functions; each suite loads a
+`test_chiefjuice.py` — 109 checks across 15 suite functions; each suite loads a
 fresh module instance so `BIO` mutations cannot leak between suites.
 
 | Suite | Checks |
 |---|---|
 | `test_survey_integrity` | Derived tiers match note text; tamper resistance vs bulk overwrite; counts/splits |
+| `test_time_series_alignment` | Monthly series stay index-aligned; no off-by-one drift between sim clock and recorded biomarkers |
 | `test_mass_balance` | Fat debit = fat removed to 0.0000 kg; essential-floor halt |
 | `test_setpoint` | Holding ages reached/held exactly; floor semantics; rate limit |
 | `test_regeneration` | Cell-count gating, biomass gating, stall accounting, completion caps |
@@ -897,7 +898,9 @@ fresh module instance so `BIO` mutations cannot leak between suites.
 | `test_doc_consistency` | Doc-quoted numbers match code outputs |
 | `test_uncertainty` | Monte Carlo priors restored; percentile sanity |
 | `test_evidence_audit_and_honesty` | Audit counts/grades; speculative fraction; honesty locks |
+| `test_chemistry_reference_integrity` | Compound formulas/weights vs `COMPOUND_REFERENCE`; citations resolve to real literature |
 | `test_critique_regressions` | External-review pins: cumulative risk cannot decay during pauses (unit calls + live `risk_trajectory`); DSMB halt permanent; cancer cure reachable (malignancy enrollees start detected, treated → cured, untreated → not); untreated 60y median ~82 actuarial with p90−median >4y (no kill wall) and female > male by the ~SSA gap; 0% conversion → 0 cells; 1% (published ceiling) → ~76× weaker; `--no-governor` exposes the raw overshoot (~5 months to floor); shared hazard factors correlate failure classes |
+| `test_cli_report_regression` | `--report` exits 0; growth-factor metadata renders without corrupting components |
 
 ```
 python test_chiefjuice.py           # all suites
@@ -964,10 +967,10 @@ figure that can be asserted.
 - REVIEW #15 CORRECTION: the old "31 domains at 100% / 20/20 verified /
   22/22 validated" self-scores were REMOVED — self-assigned, not evidence,
   and masked real chemistry errors
-- REVIEW #16 EXPANSION: `EVIDENCE_AUDIT` grew 58 → **219 graded parameters
-  across 72 modules** (A=30, B=61, C=59, D=69 — run `--audit`), and `BIO`
-  grew 213 → **482 constants** covering every body system
-- What is actually verified: **64/64 internal-consistency checks pass**
+- REVIEW #16 EXPANSION: `EVIDENCE_AUDIT` grew 58 → **220 graded parameters
+  across 72 modules** (A=29, B=57, C=63, D=71 — run `--audit`), and `BIO`
+  grew 213 → **480 constants** covering every body system
+- What is actually verified: **109/109 internal-consistency checks pass**
   (mass balance, setpoint control, safety interlocks, survey integrity,
   honesty locks, Monte Carlo). Consistent math is not biological proof.
 - Chemistry/doses corrected to published values where published values exist
@@ -980,8 +983,8 @@ figure that can be asserted.
 - 6 regulatory precedents (Kymriah, Zolgensma, Comirnaty, ARCT-154, CASGEVY,
   Lonafarnib)
 - 22 visualization modes with comprehensive hover tooltip coverage
-- 243/304 conditions HEALED (80%), derived from per-condition notes — 61 not
-  yet healed, 8 still GAP
+- 53/304 conditions HEALED (17%), derived from per-condition notes — 251 not
+  yet healed, 15 still GAP
 - 29 personalized treatment modules with step-by-step formulation
   instructions and healing proofs for unique condition-specific additives
 - **Nothing is experimentally validated.** 32% of audited parameters are

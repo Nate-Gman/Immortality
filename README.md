@@ -2,12 +2,12 @@
 
 > **"Your fat is your cure. Your body is your pharmacy."**
 
-A computational biology model (17,804 lines, single file) of an injectable
+A computational biology model (18,648 lines, single file) of an injectable
 formulation that reprograms adipose tissue into stem cells in vivo, then deploys
 them to reverse the hallmarks of aging, hold the patient at a chosen biological
 age, regrow missing structures, and treat a 304-condition disease survey.
 Includes a 22-mode interactive visualization, a prescription generator, safety
-and uncertainty modelling, and a 64-check verification suite.
+and uncertainty modelling, and a 109-check verification suite.
 
 > ### Read this before quoting any number
 >
@@ -22,11 +22,11 @@ and uncertainty modelling, and a 64-check verification suite.
 > | | Result | Means |
 > |---|---|---|
 > | Mechanism coverage | **304/304 — 100%** | Every condition has a mechanism aimed at its root cause. **Not a claim any of them work.** |
-> | Engineering tractability | **61/61 — 100%**, 0 fundamental | Every unproven blocker has a *named experimental route*. Not a claim the experiments will succeed. |
-> | **Evidence (HEALED)** | **243/304 — 80%** | How many routes are actually proven. **This is the number that matters for a real person.** |
+> | Engineering tractability | **143/251 — 57%**, 108 fundamental | Of the not-yet-HEALED entries, how many have a *named experimental route*. Not a claim the experiments will succeed. |
+> | **Evidence (HEALED)** | **53/304 — 17%** | How many routes are actually proven. **This is the number that matters for a real person.** |
 >
 > And the evidence figure mixes two populations that should not be averaged:
-> **common/acute illness 54/57 (95%)** vs **severe/chronic 189/247 (77%)**. The
+> **common/acute illness 33/57 (58%)** vs **severe/chronic 20/247 (8%)**. The
 > first is mostly diseases medicine already cures.
 >
 > **The model does not endorse this for healthy people.** Its own benefit/risk
@@ -42,8 +42,8 @@ and uncertainty modelling, and a 64-check verification suite.
 
 ```
 Immortality.2/
-  ChiefJuiceV1.17.py    # Main engine: 17,804 lines, sections 1-9 (see Architecture)
-  test_chiefjuice.py    # Verification suite: ~660 lines, 85 checks in 13 suites
+  ChiefJuiceV1.17.py    # Main engine: 18,648 lines, sections 1-9 (see Architecture)
+  test_chiefjuice.py    # Verification suite: ~840 lines, 109 checks in 15 suites
   .github/workflows/test.yml  # CI: full suite on push, Linux+Windows × Py3.11/3.13
   requirements.txt      # Runtime dependency spec (numpy; pygame optional)
   TESTING.md            # How to run/verify the suite + calibration targets
@@ -182,7 +182,7 @@ No flags → launches the interactive pygame visualization (22 modes).
 | `--report` | switch | off | Full formulation report (all components, doses, rationale) |
 | `--feasibility` | switch | off | Clinical-evidence grounding report with citations |
 | `--proof` | switch | off | Math-consistency check (arithmetic only — not biology) |
-| `--audit` | switch | off | Evidence audit: 219 parameters graded A–D vs published science |
+| `--audit` | switch | off | Evidence audit: 220 parameters graded A–D vs published science |
 | `--prescribe` | switch | off | Prescription generator (interactive without `--conditions`) |
 | `--conditions "A,B"` | str | — | Condition list for `--prescribe` (verbatim survey names) |
 | `--list-conditions` | switch | off | Print all 304 survey conditions + derived tier counts |
@@ -263,7 +263,7 @@ python ChiefJuiceV1.17.py --roadmap
 ### Verification suite
 
 ```bash
-python test_chiefjuice.py           # 85 checks across 13 suites (--quick: 81)
+python test_chiefjuice.py           # 109 checks across 15 suites (--quick: 105)
 python test_chiefjuice.py --quick   # skip the slow Monte Carlo suite
 ```
 
@@ -294,17 +294,17 @@ leak into another.
 ### Evidence audit (`--audit`)
 
 Every load-bearing parameter in the formulation is graded against published
-science in `EVIDENCE_AUDIT` — 219 entries across 72 distinct modules.
+science in `EVIDENCE_AUDIT` — 220 entries across 72 distinct modules.
 
 | Grade | Meaning | Count | Share |
 |---|---|---|---|
-| **A** | Replicated human clinical data | 30 | 14% |
-| **B** | Preliminary human data | 61 | 28% |
-| **C** | Animal or in-vitro data only | 59 | 27% |
-| **D** | Speculative — no measured evidence | 69 | 32% |
+| **A** | Replicated human clinical data | 29 | 13% |
+| **B** | Preliminary human data | 57 | 26% |
+| **C** | Animal or in-vitro data only | 63 | 29% |
+| **D** | Speculative — no measured evidence | 71 | 32% |
 
 The model's headline outcome — indefinite lifespan maintenance — rests openly
-on its 69 grade-D assumptions. The three largest:
+on its 71 grade-D assumptions. The three largest:
 
 - **In-vivo conversion efficiency**: 75.6% modeled vs ≤1% published (ex-vivo)
   and unquantified in vivo
@@ -317,7 +317,7 @@ bone, hemo, proteoclear, nutrisense, commrepair, oxidshield, hormonebalance,
 plasmasync, ecm, memory, lung, immunoeternal, eternal_youth_pro, all 15
 extension modules, safety systems, monitoring, personalized medicine,
 drug interactions, PK/PD, stability, and 70+ `BIO` constants) plus a `BIO`
-section with 482 biological constants covering hematology, body composition,
+section with 480 biological constants covering hematology, body composition,
 cell biology, telomere dynamics, DNA damage/repair, senescence, mitochondrial
 function, stem cell pools, immune system, inflammation, organ function, cancer
 statistics, pharmacokinetics, nutritional requirements, growth factor PK, drug
@@ -637,23 +637,25 @@ turns out to be checkable, not just optimistic. `_derive_tractability()`
 requires each remaining blocker to match a **named experimental path** — a
 specific platform, trial, or scale-up — or it is classified FUNDAMENTAL.
 
-**Result: 61/61 tractable, 0 fundamental.** Nothing in the survey is blocked by
-missing physics or unrecoverable information. The 61 group into 7 workstreams:
+**Result: 143 of 251 not-yet-HEALED entries tractable; the other 108 are
+FUNDAMENTAL** — no identified experimental route. The tractable 143 group into
+7 workstreams:
 
 | Conditions | Workstream | The step |
 |---|---|---|
-| **18** | Clinical trial | Mechanism has preclinical support and a delivery route; needs a Phase 1. Regulatory and funding, not scientific unknown |
-| **12** | Stratification | Syndromic labels covering several distinct pathologies — resolve into biologically defined subtypes with measurable targets |
-| **10** | Cell replacement | Tissue replacement rather than rescue: iPSC grafts + scaffold-guided circuit reconstruction (bemdaneprocel precedent) |
+| **84** | Clinical trial | Mechanism has preclinical support and a delivery route; needs a Phase 1. Regulatory and funding, not scientific unknown |
+| **18** | Stratification | Syndromic labels covering several distinct pathologies — resolve into biologically defined subtypes with measurable targets |
+| **12** | Cell replacement | Tissue replacement rather than rescue: iPSC grafts + scaffold-guided circuit reconstruction (bemdaneprocel precedent) |
 | **10** | Morphogenesis | Blastema induction, scaffold-guided growth, de novo field induction — embryo/rodent literature into adult human |
-| **5** | Delivery platform | Directed-evolution capsids, focused-ultrasound BBB opening, convection infusion, PEG-shielded redosing |
-| **3** | Cargo/scale | Targeted chromosome elimination, in vivo XIST, integrase multi-megabase cassettes |
-| **3** | Translation | Demonstrated in vitro; package into a vehicle, large-animal efficacy, IND |
+| **9** | Delivery platform | Directed-evolution capsids, focused-ultrasound BBB opening, convection infusion, PEG-shielded redosing |
+| **5** | Cargo/scale | Targeted chromosome elimination, in vivo XIST, integrase multi-megabase cassettes |
+| **5** | Translation | Demonstrated in vitro; package into a vehicle, large-animal efficacy, IND |
 
 `python ChiefJuiceV1.17.py --roadmap` prints this with the conditions each
-workstream unlocks. The delivery-platform workstream is the highest leverage per
-unit of work; the clinical-trial bucket is the largest but is 18 separate
-programs.
+workstream unlocks — and lists the 108 FUNDAMENTAL entries under UNKNOWN, the
+honest wall of blockers with no named route. The delivery-platform workstream
+is the highest leverage per unit of work; the clinical-trial bucket is the
+largest and is 84 separate programs.
 
 ## Common & Acute Illness (57 conditions) — and an honest warning about the percentage
 
@@ -663,24 +665,25 @@ absent** — no influenza, no UTI, no strep throat, no appendicitis, no acne, no
 peptic ulcer. As a picture of "what people get sick with," it was badly skewed.
 
 57 common conditions were added. Most genuinely resolve or are cured by existing
-standard of care, so **54 of 57 earn HEALED honestly** — H. pylori eradication
+standard of care, so **33 of 57 earn HEALED honestly** — H. pylori eradication
 really does cure peptic ulcer disease, penicillin really does cure strep throat,
-appendectomy really is definitive. The three that don't: irritable bowel
-syndrome (functional, no consistent lesion), migraine (pathophysiology
-incompletely understood), and osteoarthritis (cartilage regeneration unproven
-in humans).
+appendectomy really is definitive. The other 24 are the everyday *chronic*
+burden medicine manages rather than cures — hypertension, GERD, osteoarthritis,
+migraine, atopic dermatitis, depression, insomnia, obesity, and the rest of the
+metabolic/mental-health cluster — where "controlled" is not "cured".
 
 ### ⚠️ This raised the headline number without curing anything hard
 
 | Population | Healed | Rate |
 |---|---|---|
-| **Common & acute illness** | 54/57 | **95%** — everyday sickness, mostly already curable |
-| **Severe & chronic** (the original survey) | 189/247 | **77%** — where the hard problems are |
-| Combined headline | 243/304 | 80% |
+| **Common & acute illness** | 33/57 | **58%** — everyday sickness; the chronic share manages, not cures |
+| **Severe & chronic** (the original survey) | 20/247 | **8%** — where the hard problems are |
+| Combined headline | 53/304 | 17% |
 
-The overall figure moved 77% → 80% purely because easier conditions were added
-to the denominator. **Not one severe or chronic condition improved.** Prion
-disease, Down syndrome and whole-limb amputation are exactly where they were.
+Adding the easier population more than doubled the headline — 8% severe/chronic
+became 17% combined — **without one severe or chronic condition improving.**
+Prion disease, Down syndrome and whole-limb amputation are exactly where they
+were.
 
 This is a real way to make a coverage number look better while accomplishing
 nothing, so the split is computed in `get_healing_progress()["split"]` and
@@ -714,9 +717,11 @@ a regrown bowel segment without peristalsis is present but not working.
 
 ### What this actually moved
 
-**GAP fell from 15 to 11.** HEALED stayed at 180 — because the same pass made
-the honesty test *stricter*, and that correctly demoted entries which had been
-passing on hedged language.
+**The derived tally is now HEALED 53, MANAGED 8, PARTIAL 228, GAP 15.** The
+same pass that added the modules also made the honesty test *stricter*, which
+correctly demoted entries that had been passing on hedged language — most of
+the survey sits at PARTIAL because "addressed in the model" is not "reversed
+in a patient".
 
 Two loopholes were closed in the resolver:
 
@@ -730,24 +735,28 @@ Two loopholes were closed in the resolver:
    the clean example: pirfenidone really is approved, but it slows fibrosis,
    it does not rebuild airway architecture. Precedent relief now requires an
    explicit `"precedent": "clinical"` flag asserting that an approved therapy
-   achieves *that entry's own* endpoint. 25 conditions qualify; a bulk edit
+   achieves *that entry's own* endpoint. 37 conditions qualify; a bulk edit
    adding more fails an import-time assertion.
 
 ### Why 100% is not reachable
 
 The push toward 100% produced two more modules (**DeliverMax** #35,
-**ChromoBalance** #36) and moved the severe/chronic count 180 → **189/247
-(77%)**. Then it hit a wall that is not made of code. Those remaining 59 break
-down as:
+**ChromoBalance** #36) — and then hit a wall that is not made of code. The
+251 not-yet-HEALED entries break down by the route that would resolve them
+(the same workstreams `--roadmap` prints):
 
-| # | Blocker | Can more mechanisms fix it? |
+| # | Route to resolution | Can more code fix it? |
 |---|---|---|
-| **25** | Mechanism exists; **evidence is immature** — never done in a human | **No.** Needs trials, not code |
-| **20** | **Intrinsic limit** — aneuploidy, destroyed tissue, no positional template | No |
-| **12** | **Polygenic / circuit-level** — the root cause is not a lesion | No |
-| 2 | Residual uncertainty only | Possibly |
+| **108** | **No identified experimental route** (FUNDAMENTAL / UNKNOWN) | No |
+| **84** | Mechanism exists; **evidence is immature** — needs a Phase 1 | **No.** Needs trials, not code |
+| **18** | **Stratification** — syndromic labels covering distinct pathologies | No — needs subtyping science |
+| **12** | **Cell replacement** — iPSC grafts + scaffold reconstruction | No — needs translational work |
+| **10** | **Morphogenesis** — blastema / field induction | No — needs developmental biology |
+| **9** | **Delivery platform** — capsids, BBB opening, infusion | No — needs delivery engineering |
+| **5** | **Translation** — in-vitro shown, vehicle missing | No — needs large-animal efficacy |
+| **5** | **Cargo/scale** — chromosome-scale editing | No — needs editing-scale advances |
 
-The 25 in the first row are the honest core of it. Huntington's has a real
+The 84 in the clinical-trial row are the honest core of it. Huntington's has a real
 contraction mechanism (Cas9-nickase, demonstrated in patient cells) and a real
 delivery route — but nobody has contracted a repeat tract in a living human
 brain. No module written here changes that. Writing a note that omits it would
@@ -762,11 +771,13 @@ and the module refuses to pretend otherwise. A delivery module that reported
 90% everywhere would have "healed" a dozen more conditions on the strength of
 nothing.
 
-### The irreducible 8 (GAP)
+### The irreducible 15 (GAP)
 
-Prion disease, Down syndrome, Prader-Willi, Williams, corticobasal
-degeneration, locked-in syndrome, severe autism, irreversible blindness/
-deafness — the final GAP count reported by the derived resolver is 8
+Prion disease, fatal familial insomnia, Down syndrome, Prader-Willi, Williams,
+Noonan, the RASopathy cluster, corticobasal degeneration, locked-in syndrome,
+alien hand syndrome, severe autism, severe spina bifida, progressive
+pneumoconioses, DIPNECH, irreversible blindness/deafness — the final GAP
+count reported by the derived resolver is 15
 (`get_healing_progress()["tier_counts"]["GAP"]`).
 
 ChromoBalance genuinely improved the aneuploidy story — XIST silencing of
@@ -789,7 +800,7 @@ regrown with working peristalsis, and a fibrotic lung rebuilt to normal
 architecture. Those are experiments. **A model that reported 100% would be
 reporting that those experiments succeeded, which they have not.**
 
-The 61 non-healed entries are the honest to-do list, and most of them are
+The 251 not-yet-HEALED entries are the honest to-do list, and most of them are
 waiting on laboratories rather than on this repository.
 
 ## What this model cannot show
@@ -798,10 +809,10 @@ An external scientific review identified real defects in this project; each
 is now fixed and pinned by a regression test (`test_critique_regressions`).
 The remaining limits are structural — no code change removes them:
 
-- **The 80% figure is mechanism coverage, not efficacy.** `HEALED` means the
+- **The 17% figure is a rubric, not efficacy.** `HEALED` means the
   note text asserts root-cause reversal *if the modelled mechanisms work as
-  assumed*. It counts conditions ordinary medicine already cures (54/57
-  common/acute) alongside the hard ones (189/247 severe/chronic). It is a
+  assumed*. It counts conditions ordinary medicine already cures (33/57
+  common/acute) alongside the hard ones (20/247 severe/chronic). It is a
   hypothesis inventory, not evidence.
 - **The governor is an algorithm, not a result.** The setpoint governor
   interpolates biomarker changes so the modeled biological-age average lands
@@ -897,20 +908,20 @@ a literal returns.
 
 | Section | Lines | Contents |
 |---|---|---|
-| 1 | ~164–2485 | Formulation constants (`CHIEF_JUICE`) — 89 top-level modules, 2,100+ nested keys |
-| 1C | ~2486–3329 | Evidence audit (`EVIDENCE_AUDIT`) — 219 graded parameters across 72 modules |
-| 1B | ~3330–4323 | Disease coverage survey (`DISEASE_COVERAGE`) — tiers **derived**, never asserted |
-| — | ~4324–5361 | Personalized treatments (29 modules with formulation instructions) |
-| — | ~5362–5528 | Tier derivation resolver + integrity locks + prescription logic |
-| 2 | ~5529–6417 | Biological constants (`BIO`) — 480+ constants covering all body systems |
-| 3 | ~6418–6993 | Data structures (`BodyState` ~150 fields, `SimulationResult`) |
-| 4 | ~6994–8575 | Biological models (37 mechanism functions + failure/competing-risk models) |
-| 5 | ~8576–9705 | Simulation engine (monthly step, actuarial + competing-risk mortality, setpoint governor, safety interlock) |
+| 1 | ~300–2570 | Formulation constants (`CHIEF_JUICE`) — 89 top-level modules, 2,100+ nested keys |
+| 1C | ~2571–3416 | Evidence audit (`EVIDENCE_AUDIT`) — 220 graded parameters across 72 modules |
+| 1B | ~3417–4507 | Disease coverage survey (`DISEASE_COVERAGE`) — tiers **derived**, never asserted |
+| — | ~4508–5487 | Personalized treatments (29 modules with formulation instructions) |
+| — | ~5488–5765 | Tier derivation resolver + integrity locks + prescription logic |
+| 2 | ~5766–6668 | Biological constants (`BIO`) — 480+ constants covering all body systems |
+| 3 | ~6669–7271 | Data structures (`BodyState` ~160 fields, `SimulationResult`) |
+| 4 | ~7272–8960 | Biological models (37 mechanism functions + failure/competing-risk models) |
+| 5 | ~8961–10156 | Simulation engine (monthly step, actuarial + competing-risk mortality, setpoint governor, safety interlock) |
 | 5B | inside 4–5 | Failure/variability modelling — safety, rebound, variation, interactions, Monte Carlo |
-| 6 | ~9706–9871 | Comparative analysis |
-| 7 | ~9872–11102 | Reporting (formulation, feasibility, roadmap, uncertainty, protocol, audit) |
-| 8 | ~11103–17472 | Pygame visualization (22 modes, ~6,400 lines) |
-| 9 | ~17473–17804 | CLI (argparse) |
+| 6 | ~10157–10328 | Comparative analysis |
+| 7 | ~10329–11567 | Reporting (formulation, feasibility, roadmap, uncertainty, protocol, audit) |
+| 8 | ~11568–18350 | Pygame visualization (22 modes, ~6,800 lines) |
+| 9 | ~18351–18648 | CLI (argparse) |
 
 See `OVERVIEW.md` for the full technical architecture document.
 
