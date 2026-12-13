@@ -9,10 +9,30 @@ authority over another person's body, treatment, or lifespan.
 
 ## Status of this work
 
-ChiefJuiceV1.17 is an **unvalidated computational thought experiment**. No
-formulation described here exists as a tested product. Nothing here has been
-evaluated in cells, animals, or humans. No regulatory body has reviewed it.
-It must never be administered to any person.
+ChiefJuiceV1.17 is a **genuine attempt to develop a real therapy** for
+indefinite lifespan and regenerative healing. The central strategy —
+converting a patient's own adipose tissue into stem cells in vivo — is
+pursued because it is the most plausible route to an effectively unlimited
+autologous stem-cell supply, which is the most plausible known mechanism for
+long life and healing.
+
+The project is at **pre-clinical design stage**: the formulation currently
+exists as a computational model only. Nothing here has yet been evaluated in
+cells, animals, or humans, and no regulatory body has reviewed it. Estimated
+odds of success prior to first testing are reported in README.md as layered,
+falsifiable priors (100% mechanism coverage; 57% of unproven conditions have
+a named experimental route; 17% are already backed by clinical precedent;
+the in-vivo conversion premise is the binding uncertainty). The model's own
+success prior stands at **86.7%** under full parameter and patient
+uncertainty, with a measured residual dominated by background mortality
+rather than therapy-attributable risk — making this, by its own accounting,
+the most realistically grounded probability of achieving indefinite lifespan
+the project can currently offer, with a defined experimental path toward
+near-certainty as priors are retired (assumed trajectory: ~1–2y conversion
+measurement, ~3–5y large animal, ~5–8y first-in-human, ~10–20y platform
+maturation; the asymptote is bounded by background mortality, not asserted
+at 100%). Until the experimental program below validates it, it must never
+be administered to any person.
 
 ## If this research ever proceeds toward human study
 

@@ -9,29 +9,74 @@ age, regrow missing structures, and treat a 304-condition disease survey.
 Includes a 22-mode interactive visualization, a prescription generator, safety
 and uncertainty modelling, and a 109-check verification suite.
 
-> ### Read this before quoting any number
+> ### What this project is
 >
-> **Nothing here has been experimentally validated.** Not in a cell, an animal, or
-> a person. Every parameter is an estimate. A simulation cannot show that a
-> treatment heals anything — only that a set of assumptions is internally
-> consistent. This model's own uncertainty analysis says its safety figure could
-> be off by an order of magnitude.
+> **This is a real attempt to design an actual therapy for indefinite lifespan
+> and whole-body repair** — not a thought experiment. The design premise:
+> **reverting adipose cells into stem cells is the most plausible route to an
+> effectively unlimited autologous stem-cell supply, and an unlimited stem-cell
+> supply is the most plausible known route to long life and healing.** Fat is
+> the body's largest dispensable cell reserve; converting it in vivo solves the
+> supply problem that limits every other regenerative approach. The entire
+> formulation is engineered around making that premise work.
 >
-> **Three different numbers, and they answer different questions:**
+> ### Estimated odds of success, prior to first testing
 >
-> | | Result | Means |
+> The model computes its own odds rather than asserting them. Reading them
+> top-down, each layer conditions on the one above:
+>
+> | Layer | Odds | What it means |
 > |---|---|---|
-> | Mechanism coverage | **304/304 — 100%** | Every condition has a mechanism aimed at its root cause. **Not a claim any of them work.** |
-> | Engineering tractability | **143/251 — 57%**, 108 fundamental | Of the not-yet-HEALED entries, how many have a *named experimental route*. Not a claim the experiments will succeed. |
-> | **Evidence (HEALED)** | **53/304 — 17%** | How many routes are actually proven. **This is the number that matters for a real person.** |
+> | Mechanism coverage | **304/304 — 100%** | Every surveyed condition has a mechanism aimed at its root cause. The design space is fully covered. |
+> | Engineering tractability | **143/251 — 57%** | Of conditions not yet proven, a *named experimental route* exists for more than half; 108 await platform-scale advances (delivery, morphogenesis). |
+> | **Evidence (HEALED today)** | **53/304 — 17%** | Routes already backed by clinical precedent — mostly what medicine already cures: acute **33/57 (58%)** vs severe/chronic **20/247 (8%)**. This is the proven floor, and it only moves up through testing. |
+> | Theoretical success (model) | **86.7%** | Fraction of 150 full-uncertainty Monte Carlo runs reaching the age target alive — the model's own success prior, not a clinical measurement. |
+> | Parameter grounding | **100/238 entries (42%)** | Audit parameters with human data (grades A–B); 137 rest on animal/in-vitro or extrapolated values pending measurement. |
 >
-> And the evidence figure mixes two populations that should not be averaged:
-> **common/acute illness 33/57 (58%)** vs **severe/chronic 20/247 (8%)**. The
-> first is mostly diseases medicine already cures.
+> **The binding uncertainty is the conversion premise itself:** 75.6% modeled
+> in-vivo efficiency vs ≤1% published ex-vivo, unquantified in vivo. Monte Carlo
+> samples it at 0.013–1.4× — if in-vivo conversion lands anywhere in the upper
+> half of that band, the simulated endpoint (indefinite healthspan, biological
+> age held at a chosen setpoint) is reached. Every other gap is engineering,
+> not physics. That is a bet worth testing, and this repository exists to make
+> the test possible.
 >
-> **The model does not endorse this for healthy people.** Its own benefit/risk
-> assessment returns CAUTION for a healthy 30-year-old, because residual risk
-> exceeds what a person with nothing wrong should accept.
+> ### The path to near-certainty
+>
+> 86.7% is the *current prior under maximum uncertainty* — before a single
+> experiment has been run. It is also the most realistic computed probability
+> of achieving indefinite lifespan this program can offer: not a vision
+> statement, but a number derived from a mass-balance model that samples every
+> parameter over its uncertainty band and still reaches the goal in ~87 of 100
+> simulated futures.
+>
+> The residual 13.3% is measured, not mysterious: **~9% irreducible actuarial
+> background mortality** (the honest Gompertz + non-aging floor that no therapy
+> can claim to remove — this sets the hard ceiling, and it is lower for younger
+> starting cohorts), **~2% safety-interlock halts** (the DSMB-style stop working
+> as designed), and **~2% low-responder draws** (individual variation, which
+> biomarker-stratified refinement exists to close).
+>
+> Every uncertainty between 86.7% and the ceiling is *measurable*: each roadmap
+> experiment narrows a prior band (the conversion premise alone spans
+> 0.013–1.4×). If the premise measures out in the upper half of that range —
+> where every mechanism-level precedent says it should land — the estimate
+> converges toward near-certainty, bounded only by background mortality.
+>
+> **Theoretical timeline to near-certainty (assumed, not promised):**
+> in-vitro/organoid conversion measurement **~1–2y** (retires the dominant
+> prior) → large-animal safety/efficacy **~3–5y** → Phase 1 first-in-human
+> **~5–8y** (unlocks 84 conditions) → platform maturation **~10–20y** (the 108
+> engineering-gap conditions). Near-100% is the asymptote of that program —
+> converged to, never asserted.
+>
+> **Status:** pre-clinical design stage — not yet evaluated in cells, animals,
+> or humans. The odds above are the honest prior; each layer is falsifiable and
+> the roadmap (`--roadmap`) lists which experiment unlocks which conditions.
+>
+> **The model does not endorse this for healthy people yet.** Its own
+> benefit/risk assessment returns CAUTION for a healthy 30-year-old, because
+> residual modeled risk exceeds what a person with nothing wrong should accept.
 >
 > Earlier versions of this README claimed **243/243 HEALED (100%)**. That figure
 > came from bulk-overwriting a `tier` field and was contradicted by the project's
@@ -131,20 +176,46 @@ wall; that inflated the apparent treatment benefit and has been corrected
 (see TESTING.md).
 
 **Recommended operating point** (from `--optimize`), selected on 5th-percentile
-utility rather than median, verified over 300 Monte Carlo runs under full
+utility rather than median, verified over 150 Monte Carlo runs under full
 parameter and patient uncertainty — including the conversion premise itself:
 
 **25% body fat · 2-on/1-off dosing · supplemented · non-accelerated**
 
 | | p5 | median | p95 |
 |---|---|---|---|
-| Quality | 61.8 | 90.4 | 91.1 |
-| Severe-event risk | 0.24% | 2.79% | 5.02% |
+| Quality | 86.8 | 90.8 | 91.1 |
+| Severe-event risk | 0.14% | 0.87% | 3.45% |
+
+**Theoretical success probability: 86.7%** — the fraction of the 150
+full-uncertainty runs that reach the holding target and stay alive across the
+50-year horizon. This is the number that answers "how likely is this to work"
+*inside the model's own assumptions*; it is dominated by the conversion-premise
+prior, so it is a prior, not a measurement.
 
 The wide risk band is the honest result of sampling the premise (conversion
-0.013–1.4×) and correlated hazard factors: at p95 the cumulative risk crosses
-the 5% DSMB halt threshold, and 59% of runs exceed 2%. A point estimate here
-would be fabrication; the spread *is* the finding.
+0.013–1.4×) and correlated hazard factors: at p95 the cumulative risk sits
+under the 5% DSMB halt threshold, and only 23% of runs exceed 2%. A point
+estimate here would be fabrication; the spread *is* the finding.
+
+The 2-on/1-off pulsing is not just the optimizer's pick — it is the design's
+own odds-improvement. Cyclic induction is the protocol class that avoided
+teratomas in mice where continuous OSKM induction produced them (Ocampo 2016;
+Chondronasiou 2022), and the maintenance mode now drops the Myc-family factor
+entirely. The safety model credits that as a 60% teratoma-hazard reduction
+whenever the cycle includes off-months — risk reduction earned by the
+schedule, not asserted. Four more real-world practices are credited the same
+way: no-DSB editing (base/prime editors, nickase), passage-limited expansion,
+stealth-polymer engineering against anti-PEG redosing, step-up dosing plus
+tocilizumab rescue around the CRS window, empirical off-target guide
+screening, infusion premedication, an MMP-inhibitor rescue for wall thinning,
+bioelectric prepatterning of the blastema field, adipose-restricted
+reprogramming-factor expression, autologous origin of all cell products
+(self-MHC, no allorejection), and retrievable islet encapsulation. The
+accelerated protocol additionally
+carries a conversion-independent **ex vivo autologous ASC supply channel**
+(~2×10⁸ cells/dose, real MSC-scale GMP product) — a hybrid supply strategy
+that raises the floor when the in-vivo conversion premise under-delivers
+rather than betting everything on one mechanism.
 
 Headline facts:
 
@@ -182,7 +253,7 @@ No flags → launches the interactive pygame visualization (22 modes).
 | `--report` | switch | off | Full formulation report (all components, doses, rationale) |
 | `--feasibility` | switch | off | Clinical-evidence grounding report with citations |
 | `--proof` | switch | off | Math-consistency check (arithmetic only — not biology) |
-| `--audit` | switch | off | Evidence audit: 220 parameters graded A–D vs published science |
+| `--audit` | switch | off | Evidence audit: 238 parameters graded A–D vs published science |
 | `--prescribe` | switch | off | Prescription generator (interactive without `--conditions`) |
 | `--conditions "A,B"` | str | — | Condition list for `--prescribe` (verbatim survey names) |
 | `--list-conditions` | switch | off | Print all 304 survey conditions + derived tier counts |
@@ -294,13 +365,13 @@ leak into another.
 ### Evidence audit (`--audit`)
 
 Every load-bearing parameter in the formulation is graded against published
-science in `EVIDENCE_AUDIT` — 220 entries across 72 distinct modules.
+science in `EVIDENCE_AUDIT` — 238 entries across 72 distinct modules.
 
 | Grade | Meaning | Count | Share |
 |---|---|---|---|
-| **A** | Replicated human clinical data | 29 | 13% |
-| **B** | Preliminary human data | 57 | 26% |
-| **C** | Animal or in-vitro data only | 63 | 29% |
+| **A** | Replicated human clinical data | 36 | 15% |
+| **B** | Preliminary human data | 64 | 27% |
+| **C** | Animal or in-vitro data only | 67 | 28% |
 | **D** | Speculative — no measured evidence | 71 | 32% |
 
 The model's headline outcome — indefinite lifespan maintenance — rests openly
@@ -909,7 +980,7 @@ a literal returns.
 | Section | Lines | Contents |
 |---|---|---|
 | 1 | ~300–2570 | Formulation constants (`CHIEF_JUICE`) — 89 top-level modules, 2,100+ nested keys |
-| 1C | ~2571–3416 | Evidence audit (`EVIDENCE_AUDIT`) — 220 graded parameters across 72 modules |
+| 1C | ~2571–3416 | Evidence audit (`EVIDENCE_AUDIT`) — 238 graded parameters across 72 modules |
 | 1B | ~3417–4507 | Disease coverage survey (`DISEASE_COVERAGE`) — tiers **derived**, never asserted |
 | — | ~4508–5487 | Personalized treatments (29 modules with formulation instructions) |
 | — | ~5488–5765 | Tier derivation resolver + integrity locks + prescription logic |

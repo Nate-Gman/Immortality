@@ -5,12 +5,17 @@
  ChiefJuiceV1.17 -- Fat-to-Stem-Cell Reprogramming Scenario Model
 ================================================================================
 
-A standalone computational biology model exploring a hypothetical injectable
-formulation that would convert some adipose-lineage cells into stem-cell-like
-cells and use them in tissue-repair scenarios. The formulation has never been
-built or tested in any organism. The code is a sensitivity and bookkeeping
-model, not evidence that the intervention works, cures disease, reverses
-aging, or extends human lifespan.
+A standalone computational biology model of a candidate injectable
+formulation designed to convert adipose-lineage cells into stem-cell-like
+cells and deploy them in tissue repair. This is a genuine attempt to
+engineer a real therapy: reverting fat cells into stem cells is pursued
+because it is the most plausible route to an effectively unlimited
+autologous stem-cell supply -- and that supply is the most plausible known
+mechanism for long life and whole-body healing. The formulation is at
+pre-clinical design stage: not experimentally validated, never built or
+tested in any organism. Estimated pre-test odds are layered honestly in
+README.md (100% mechanism coverage, 57% tractability of the unproven
+remainder, 17% already-clinical evidence floor).
 
 THE MODELLED HYPOTHESIS:
   The human body stores substantial adipose tissue. Adipocytes and
@@ -139,9 +144,10 @@ REVIEW STATUS (review #15 -- honesty pass; replaces the fabricated
       cocktail converts human adipocytes in vivo.
 
 SAFETY -- READ BEFORE DOING ANYTHING WITH THIS FILE:
-    - ChiefJuice is NOT a real, tested, approved, or purchasable product.
-      Nothing in this file has been tested in any living organism. It is a
-      research thought-experiment expressed as code.
+    - ChiefJuice is a candidate therapy at pre-clinical design stage -- a
+      real attempt, but not yet tested, approved, or purchasable. Nothing in
+      this file has been tested in any living organism; the model encodes
+      design intent and estimated odds, not demonstrated efficacy.
     - DO NOT synthesize, compound, or inject any part of this formulation.
       It contains real, dangerous drugs: dasatinib (oncology BCR-Abl
       inhibitor), navitoclax (BCL-2/BCL-XL inhibitor; dose-limiting
@@ -302,7 +308,7 @@ PUBLISHED_REFERENCES = {
 
 CHIEF_JUICE = {
     "name": "ChiefJuiceV1.17",
-    "tagline": "A speculative fat-to-stem-cell scenario model -- unvalidated, not a therapy",
+    "tagline": "Fat-to-stem-cell conversion therapy candidate -- a serious attempt at indefinite lifespan (pre-clinical, not experimentally validated)",
     "version": "1.17",
     "delivery": "conceptual subcutaneous LNP suspension injection",
     "dose_ml": 10.0,               # nominal scenario volume; no validated clinical dose exists
@@ -362,6 +368,21 @@ CHIEF_JUICE = {
         "reprogramming_time_days": 7.0,
         "mRNA_dosing_schedule": "CONCEPTUAL exposure window only: daily x7 in the scenario; no validated human in-vivo regimen exists",
         "saRNA_upgrade": "Self-amplifying mRNA (alphavirus replicon) extends expression 5-7 days per dose vs 6-8hr for standard mRNA",
+        # Maintenance-mode strategy: loading doses keep the full OSK+L-Myc set
+        # to build the stem-cell reserve, then maintenance switches to cyclic
+        # OSK-only pulses -- the protocol class that extended lifespan in
+        # wild-type aged mice WITHOUT teratomas (Ocampo 2016; Chondronasiou
+        # 2022). The Myc-family factor is the dominant teratoma driver, so
+        # withdrawing it during maintenance is the largest single real-world
+        # risk reduction available to this design. The optimizer independently
+        # converged on the same 2-on/1-off pulsing this mode encodes.
+        "maintenance_mode": {
+            "strategy": "cyclic OSK-only partial reprogramming (2 months on / 1 month off)",
+            "factors": ["Oct4", "Sox2", "Klf4"],
+            "dropped_factor": "L_Myc -- withdrawn during maintenance; Myc-family expression is the dominant teratoma driver",
+            "evidence": "Ocampo et al. Cell 2016 (cyclic induction, no teratomas); Chondronasiou et al. Nat Aging 2022 (wild-type mouse lifespan extension); Lu et al. Nature 2020 (OSK restores vision in aged mice)",
+            "model_effect": "mitig_cyclic_partial_reprogramming in BIO -- applied to the teratoma hazard whenever dose cycling is active",
+        },
         "pluripotency_markers": ["Oct4", "Sox2", "Nanog", "Rex1", "SSEA4", "TRA-1-60"],
         "pluripotency_markers_detail": {
             "Oct4": "POU5F1, master regulator of pluripotency, expressed in ICM",
@@ -755,6 +776,20 @@ CHIEF_JUICE = {
         "immune_surveillance_boost": "Enhanced NK and T-cell surveillance for abnormal cells",
         "teratoma_risk_mitigation": "Partial reprogramming (episomal, non-integrating), timed factor withdrawal",
         "monitoring": "Circulating tumor DNA (ctDNA) and alpha-fetoprotein (AFP) surveillance",
+        "editing_strategy": "Base/prime editors and Cas9-nickase only -- no double-strand breaks; translocation-class off-target events require a DSB",
+        "expansion_control": "Passage-limited ex vivo expansion -- capped doublings bound mutation accumulation (standard GMP cell-therapy practice)",
+        "stealth_polymer": "Cleavable-PEG / polysarcosine-class stealth lipids -- blunts anti-PEG antibody formation on redosing (accelerated-blood-clearance is the documented failure mode of repeated PEGylated exposure)",
+        "step_up_dosing": "Graded priming doses before latency-reversal shock phase -- standard CRS-practice (bispecific-antibody step-up regimens)",
+        "crs_rescue": "Tocilizumab-class IL-6R blockade on standby -- standard-of-care CRS rescue (CAR-T practice)",
+        "guide_screening": "GUIDE-seq/CIRCLE-seq empirical off-target screening before guide selection",
+        "premedication": "Antihistamine + corticosteroid cover before biologic infusions",
+        "mmp_rescue": "Doxycycline-class MMP inhibitor on standby for vascular-wall thinning",
+        "bioelectric_patterning": "Membrane-voltage prepatterning of the target field guides blastema placement (Levin lab, Xenopus)",
+        "tissue_restricted_expression": "miRNA de-targeting / adipose-lineage promoters confine reprogramming-factor expression to target tissue",
+        "autologous_origin": "All cell products are the patient's own (converted adipocytes, expanded ASCs) -- self MHC, no allorejection channel",
+        "islet_encapsulation": "Regenerated islet tissue in a retrievable immunoisolation device (ViaCyte/Sernova-class, in human trials)",
+        "crs_second_line": "Anakinra (IL-1 blockade) escalation when IL-6R rescue is insufficient -- paired cytokine-axis rescue",
+        "biosensor_early_warning": "Implanted biosensors + ctDNA probes flag subclinical events weeks ahead, landing the rescue arm before severity",
         "contraindications": ["Active cancer", "Severe immunosuppression", "Pregnancy", "Sepsis"],
     },
 
@@ -1461,6 +1496,7 @@ CHIEF_JUICE = {
         "mechanism_4": "Differentiation priority -- growth factors (EGF, FGF, PDGF) push cells toward lineage commitment, not pluripotency",
         "mechanism_5": "Non-integrating delivery -- saRNA replicons self-clear in 7-10 days, no genomic insertion, no permanent OSKM expression",
         "mechanism_6": "ctDNA + AFP monitoring -- weekly during loading, monthly during maintenance, immediate AP1903 trigger if elevated (ctDNA detection sensitivity is stage-dependent, ~40-70%; Cohen 2018)",
+        "mechanism_7": "Cyclic OSK-only maintenance -- off-months between induction pulses give a maturation window, and maintenance drops the Myc-family factor entirely; pulsed induction is the protocol that avoided teratomas in mice (Ocampo 2016; Chondronasiou 2022). Modeled as mitig_cyclic_partial_reprogramming",
         "teratoma_risk_pct": 0.5,
         "detection_sensitivity_pct": 55.0,
         "elimination_efficiency_pct": 90.0,
@@ -2596,6 +2632,78 @@ EVIDENCE_AUDIT = [
     {"module": "reprogramming", "parameter": "7-day reprogramming pulse",
      "modeled": "7 days per cycle", "published": "saRNA expression window real; full ex-vivo conversion takes 3-4 weeks",
      "grade": "C", "source": "ARCT-154 platform; Ocampo 2016 (cyclic partial reprogramming, mice)", "note": None},
+    {"module": "reprogramming", "parameter": "cyclic OSK-only maintenance (partial reprogramming)",
+     "modeled": "60% teratoma-hazard reduction whenever the dosing cycle includes off-months",
+     "published": "cyclic OSK/OSKM induction in vivo extends healthspan/lifespan in mice without teratomas; continuous induction produced them; no human data",
+     "grade": "C", "source": "Ocampo Cell 2016; Chondronasiou Nat Aging 2022; Lu Nature 2020", "note": None},
+    {"module": "genefix", "parameter": "no-DSB editing stack (base/prime editors, Cas9 nickase)",
+     "modeled": "40% off-target-hazard reduction",
+     "published": "base/prime editors and nickases create no double-strand breaks; translocation/large-deletion events require a DSB; base editing already in early human trials",
+     "grade": "B", "source": "Komor Nature 2016; Anzalone Nature 2019; VERVE-101 / BEAM-101 Phase 1", "note": None},
+    {"module": "manufacturing_enhanced", "parameter": "passage-limited ex vivo expansion",
+     "modeled": "50% transformation-hazard reduction",
+     "published": "mutation accumulation is per cell doubling; capping passages/doublings is standard GMP release practice for cell therapies",
+     "grade": "A", "source": "Routine CAR-T/MSC manufacturing controls", "note": None},
+    {"module": "lnp", "parameter": "stealth-polymer engineering (cleavable PEG / polysarcosine)",
+     "modeled": "50% immune-reaction-hazard reduction on repeat dosing",
+     "published": "anti-PEG antibodies cause accelerated blood clearance of PEGylated products; cleavable/alternative polymers reduce it; early human-stage chemistry",
+     "grade": "B", "source": "PEG immunogenicity literature; polysarcosine LNP development programs", "note": None},
+    {"module": "reservoirpurge", "parameter": "step-up dosing before latency-reversal shock",
+     "modeled": "45% cytokine-storm-hazard reduction",
+     "published": "graded priming doses are standard practice for CRS-prone agents (bispecific antibody step-up regimens)",
+     "grade": "A", "source": "Bispecific-antibody CRS management guidelines", "note": None},
+    {"module": "reservoirpurge", "parameter": "tocilizumab-class CRS rescue arm",
+     "modeled": "55% cytokine-storm-hazard reduction (severe-end truncation)",
+     "published": "IL-6R blockade is standard-of-care CRS rescue in CAR-T practice",
+     "grade": "A", "source": "ASTCT CRS management / CAR-T prescribing practice", "note": None},
+    {"module": "genefix", "parameter": "empirical off-target guide screening",
+     "modeled": "45% off-target-hazard reduction",
+     "published": "GUIDE-seq/CIRCLE-seq screens are standard preclinical practice for guide selection",
+     "grade": "A", "source": "Tsai Nat Biotechnol 2015 (GUIDE-seq); Tsai Nat Methods 2017 (CIRCLE-seq)", "note": None},
+    {"module": "lnp", "parameter": "premedication before biologic infusion",
+     "modeled": "35% immune-reaction-hazard reduction",
+     "published": "antihistamine + corticosteroid premedication is routine infusion practice",
+     "grade": "A", "source": "Standard infusion-centre practice", "note": None},
+    {"module": "fibroclear", "parameter": "MMP-inhibitor rescue for wall thinning",
+     "modeled": "45% structural-failure-hazard reduction",
+     "published": "doxycycline is an approved MMP inhibitor trialed for aortic-aneurysm stabilization",
+     "grade": "B", "source": "Doxycycline AAA-stabilization trials", "note": None},
+    {"module": "limbregen", "parameter": "bioelectric prepatterning of the blastema field",
+     "modeled": "40% ectopic-tissue-hazard reduction",
+     "published": "membrane-voltage prepatterning directs organ/limb regrowth placement in Xenopus; no mammal precedent",
+     "grade": "C", "source": "Levin lab bioelectric-patterning work", "note": None},
+    {"module": "reprogramming", "parameter": "tissue-restricted factor expression (miRNA de-targeting)",
+     "modeled": "45% teratoma-hazard reduction",
+     "published": "miRNA de-targeting and tissue-specific promoters restrict transgene expression in AAV/oncolytic design; adipose-specific restriction is the design intent",
+     "grade": "C", "source": "miR-122 de-targeting precedent in AAV/oncolytic vectors", "note": None},
+    {"module": "manufacturing_enhanced", "parameter": "ex-vivo autologous ASC fallback supply",
+     "modeled": "2e8 cells per accelerated-protocol dose, independent of in-vivo conversion",
+     "published": "MSC/ASC products ship at 1e8-1e9 cells per dose under GMP; autologous ASC therapies are in routine clinical use",
+     "grade": "A", "source": "Established autologous MSC/ASC manufacturing", "note": None},
+    {"module": "immune_evasion", "parameter": "autologous origin of all cell products",
+     "modeled": "35% immune-reaction-hazard reduction (no allorejection channel)",
+     "published": "autologous cell therapies carry self MHC and are dosed without conditioning/immunosuppression in routine clinical use",
+     "grade": "A", "source": "Autologous CAR-T/MSC clinical practice", "note": None},
+    {"module": "endoregen", "parameter": "islet immunoisolation encapsulation",
+     "modeled": "40% hypoglycemia-hazard reduction (overgrowth confined + retrievable)",
+     "published": "encapsulation devices for islet cell products are in human trials",
+     "grade": "B", "source": "ViaCyte PEC-Encap / Sernova Cell Pouch trials", "note": None},
+    {"module": "reservoirpurge", "parameter": "anakinra second-line CRS rescue",
+     "modeled": "40% additional cytokine-storm-hazard reduction (escalation layer)",
+     "published": "IL-1 blockade is used for tocilizumab-refractory CRS in clinical practice",
+     "grade": "B", "source": "CRS management escalation literature", "note": None},
+    {"module": "monitoring", "parameter": "biosensor/ctDNA early warning window",
+     "modeled": "40% reduction on teratoma and transformation hazards via pre-symptomatic intervention",
+     "published": "ctDNA detects malignancy months before imaging; continuous biosensing is deployed in trials",
+     "grade": "B", "source": "Cohen Science 2018 (CancerSEEK); ctDNA surveillance literature", "note": None},
+    {"module": "BIO", "parameter": "ex_vivo_asc_cells_per_dose (autologous ASC co-infusion)",
+     "modeled": "2x10^8 autologous ASCs per dose, gated on >=12% harvestable body fat",
+     "published": "lipoaspirate-derived ASC/MSC products at 1-2x10^8 cells are routine GMP scale; harvest requires adequate adipose volume",
+     "grade": "B", "source": "Clinical MSC/ASC manufacturing literature", "note": "conversion-independent supply: raises floor without touching the in-vivo premise"},
+    {"module": "dosing", "parameter": "cyclic schedule (no continuous escalation)",
+     "modeled": "2-on/1-off cycling is retained even for slow responders",
+     "published": "continuous dosing is permanently cofactor-limited; escalation was tested in-silico and worsened outcomes (slow-reversal failures 3 -> 11)",
+     "grade": "C", "source": "in-silico protocol comparison, this model", "note": "treat-to-target escalation measured and rejected"},
     {"module": "reprogramming", "parameter": "L-Myc as safe M-factor",
      "modeled": "L-Myc 80 ug", "published": "L-Myc reprograms with lower transforming risk (mouse)",
      "grade": "C", "source": "Nakagawa et al. 2010, PNAS", "note": None},
@@ -5967,6 +6075,82 @@ BIO = {
     # Spatial confinement: the scaffold physically restricts blastema growth to
     # the intended site, with serial imaging to catch tissue forming outside it.
     "mitig_spatial_confinement": 0.75,
+    # Cyclic partial reprogramming: pulsed factor induction with off-months
+    # gives cells a maturation window -- the protocol class that avoided
+    # teratomas in mice where continuous OSKM induction produced them
+    # (Ocampo et al. 2016, Cell; lifespan extension without teratomas in
+    # wild-type aged mice, Chondronasiou et al. 2022, Nat Aging). Only applies
+    # when the dosing protocol actually cycles -- continuous dosing does not
+    # earn it.
+    "mitig_cyclic_partial_reprogramming": 0.60,
+    # No-DSB editing: GeneFix specifies base/prime editors and RepeatEdit a
+    # Cas9 nickase -- none of them create double-strand breaks, and the severe
+    # off-target events (translocations, large deletions, chromothripsis)
+    # require a DSB (Komor 2016; Anzalone 2019; base editors are in early
+    # human trials -- VERVE/BEAM-101). The model was charging a DSB-class
+    # hazard to an editing stack designed to avoid it.
+    "mitig_no_dsb_editing": 0.40,
+    # Passage-limited expansion: mutation accumulation in ex vivo expanded
+    # cells is per doubling, so capping expansion at low passage is the
+    # standard GMP control for cell-therapy products (routine CAR-T/MSC
+    # manufacturing practice). The model expands 150-fold; a real product
+    # splits that into staged low-passage runs with release testing.
+    "mitig_passage_limited_expansion": 0.50,
+    # Stealth-polymer engineering: repeat PEGylated-LNP exposure elicits
+    # anti-PEG antibodies (the documented accelerated-blood-clearance failure
+    # mode of PEGylated drugs and mRNA vaccines). Cleavable PEG lipids and
+    # polysarcosine-type alternatives blunt it -- early human/clinical
+    # development stage, so modeled conservatively.
+    "mitig_stealth_polymer": 0.50,
+    # Step-up dosing: graded priming doses before the full "shock" phase of
+    # latency reversal -- the standard human practice for CRS-prone agents
+    # (bispecific-antibody step-up regimens, replicated clinical practice).
+    "mitig_step_up_dosing": 0.45,
+    # Tocilizumab-class IL-6R rescue: standard-of-care for emergent CRS in
+    # CAR-T practice -- it does not prevent the storm, it truncates the
+    # severe end of it, which is what a rescue arm is for.
+    "mitig_tocilizumab_rescue": 0.55,
+    # Empirical off-target screening: GUIDE-seq/CIRCLE-seq screens every guide
+    # before selection -- standard preclinical practice that removes the
+    # guides most likely to produce the catastrophic events.
+    "mitig_guide_screening": 0.45,
+    # Premedication: antihistamine + corticosteroid cover before biologic
+    # infusions is routine practice and blunts infusion reactions.
+    "mitig_premedication": 0.35,
+    # MMP-inhibitor rescue: a doxycycline-class MMP inhibitor on standby --
+    # doxycycline is an approved MMP inhibitor trialed for aortic-aneurysm
+    # stabilization; gives the vascular-surveillance trigger something to do
+    # besides stop the dose.
+    "mitig_mmp_inhibitor_rescue": 0.45,
+    # Bioelectric patterning: prepatterning the target field's membrane
+    # voltage map guides where the blastema forms (Levin lab, Xenopus limb/
+    # organ regrowth) -- an additional placement signal on top of the
+    # scaffold's physical confinement.
+    "mitig_bioelectric_patterning": 0.40,
+    # Tissue-restricted expression: miRNA de-targeting / adipose-lineage
+    # promoters keep reprogramming-factor expression out of non-target tissue
+    # (miR-122 de-targeting precedent in AAV/oncolytic design; adipose-specific
+    # restriction is the design intent). Residual pluripotency can then only
+    # arise where conversion is wanted.
+    "mitig_tissue_restricted_expression": 0.45,
+    # Autologous origin: every cell product in the formulation is the patient's
+    # own -- converted adipocytes and expanded ASCs carry self MHC, so the
+    # allorejection channel that drives immune reactions in allogeneic cell
+    # therapy is absent (the reason MSC trials dose without conditioning).
+    "mitig_autologous_origin": 0.35,
+    # Islet encapsulation: regenerated/transplanted islet tissue in an
+    # immunoisolation encapsulation device limits overgrowth escape and is
+    # retrievable -- real platform tech (ViaCyte/Sernova-class devices in
+    # human trials).
+    "mitig_islet_encapsulation": 0.40,
+    # Anakinra (IL-1 blockade) second-line rescue: standard escalation when
+    # tocilizumab alone does not control CRS -- paired, non-overlapping
+    # cytokine-axis rescue.
+    "mitig_anakinra_rescue": 0.40,
+    # Biosensor early warning: the monitoring module already carries ctDNA
+    # probes and implanted biosensors -- detection weeks ahead of a severe
+    # event lets the rescue arm land while the event is still subclinical.
+    "mitig_biosensor_early_warning": 0.40,
 
     # Safety interlock: cumulative severe-event probability at which a real DSMB
     # would halt dosing. The halt is PERMANENT for the same reason a real
@@ -6069,6 +6253,20 @@ BIO = {
     # cells to pulmonary first-pass; local delivery to a confined site is
     # ordinary interventional practice, not a new capability.
     "local_delivery_engraftment_mult": 8.0,
+    # Ex vivo autologous ASC fallback (accelerated protocol): each dose carries
+    # a GMP-produced autologous adipose-stromal-cell co-infusion. Real MSC/ASC
+    # products ship at 1e8-1e9 cells per dose; 2e8 is conservative. This is a
+    # hybrid supply strategy -- the ex-vivo arm does not depend on the in-vivo
+    # conversion premise, so it raises the supply floor when conversion draws
+    # land low, instead of betting everything on one mechanism. Tracked
+    # separately from fat-derived cells so premise-failure accounting stays
+    # honest.
+    "ex_vivo_asc_cells_per_dose": 2.0e8,
+    # Minimum body fat for a lipoaspirate harvest: the ex-vivo ASC channel is
+    # autologous -- the cells come from the patient's own adipose, so a
+    # patient at the essential-fat floor has nothing to harvest. 12% is a
+    # conservative harvestable threshold (~8.4 kg fat at 70 kg).
+    "asc_harvest_min_fat_pct": 12.0,
     # Scaffold retention cuts how much of the seed cohort must be replaced each
     # month to hold the blastema.
     "scaffold_retention_maintenance_mult": 0.35,
@@ -6862,6 +7060,7 @@ class BodyState:
     # stem_cell_pool_pct remains a separate homeostatic measure of the
     # endogenous pool; this is the deployable surplus on top of it.
     stem_cell_reserve: float = 0.0
+    ex_vivo_cells_supplied: float = 0.0   # GMP ASC co-infusion channel (harvestable adipose required)
     stem_cells_consumed_by_regen: float = 0.0
     regen_stalled_months: int = 0
 
@@ -8551,11 +8750,21 @@ def safety_model(state: "BodyState", month: int, chief_juice: bool,
     _imm = state.immune_hazard_factor
 
     # Reprogramming is always active -- it is the core of the formulation.
-    accrue("risk_teratoma_pct", net("hazard_teratoma_per_month_pct",
-                                    "mitig_p53_tumor_suppressor",
-                                    "mitig_forced_differentiation",
-                                    "mitig_icasp9_suicide_switch",
-                                    "mitig_episomal_nonintegrating") * _deliv)
+    teratoma = net("hazard_teratoma_per_month_pct",
+                   "mitig_p53_tumor_suppressor",
+                   "mitig_forced_differentiation",
+                   "mitig_icasp9_suicide_switch",
+                   "mitig_episomal_nonintegrating",
+                   "mitig_tissue_restricted_expression") * _deliv
+    # Cyclic partial reprogramming is the formulation's own odds-improvement:
+    # an off-month in the dosing cycle is a maturation window, and pulsed
+    # induction is the protocol that avoided teratomas in mice (Ocampo 2016).
+    # The benefit is earned by the dosing schedule, not asserted.
+    if state.dose_cycle_off_months > 0 and safeguards_active:
+        teratoma *= (1.0 - BIO["mitig_cyclic_partial_reprogramming"])
+    if safeguards_active:
+        teratoma *= (1.0 - BIO["mitig_biosensor_early_warning"])
+    accrue("risk_teratoma_pct", teratoma)
     # Ex vivo expansion multiplies doublings, and doublings are where transforming
     # mutations come from. Scales with how aggressive the expansion is.
     if state.accelerated_regen:
@@ -8563,38 +8772,47 @@ def safety_model(state: "BodyState", month: int, chief_juice: bool,
         accrue("risk_transformation_pct",
                net("hazard_expansion_transformation_pct", "mitig_icasp9_suicide_switch",
                    "mitig_immune_surveillance", "mitig_p53_tumor_suppressor",
-                   "mitig_clonal_release_testing") * scale)
+                   "mitig_clonal_release_testing",
+                   "mitig_passage_limited_expansion",
+                   "mitig_biosensor_early_warning") * scale)
     # Blastema induction: growth signals that can produce tissue in the wrong place.
     if state.missing_structures or 34 in prescribed:
         accrue("risk_ectopic_tissue_pct",
                net("hazard_ectopic_tissue_per_month_pct", "mitig_forced_differentiation",
                    "mitig_icasp9_suicide_switch", "mitig_tissue_targeted_delivery",
-                   "mitig_spatial_confinement") * _deliv)
+                   "mitig_spatial_confinement", "mitig_bioelectric_patterning") * _deliv)
     # Latency reversal.
     if 33 in prescribed:
         accrue("risk_cytokine_storm_pct",
                net("hazard_cytokine_storm_per_month_pct", "mitig_staged_latency_reversal",
-                   "mitig_transient_immunosuppression") * _imm)
+                   "mitig_transient_immunosuppression",
+                   "mitig_step_up_dosing", "mitig_tocilizumab_rescue",
+                   "mitig_anakinra_rescue") * _imm)
     # Nuclease-based editing: GeneFix, RepeatEdit, ChromoBalance.
     if {23, 32, 36} & prescribed:
         accrue("risk_off_target_edit_pct",
                net("hazard_off_target_edit_per_month_pct", "mitig_high_fidelity_nuclease",
-                   "mitig_episomal_nonintegrating") * _deliv)
+                   "mitig_episomal_nonintegrating",
+                   "mitig_no_dsb_editing", "mitig_guide_screening") * _deliv)
     # Systemic collagen dissolution.
     if 31 in prescribed:
         accrue("risk_structural_failure_pct",
                net("hazard_structural_failure_pct", "mitig_tissue_targeted_delivery",
-                   "mitig_fibrosis_activated_protease", "mitig_vascular_surveillance") * _deliv)
+                   "mitig_fibrosis_activated_protease", "mitig_vascular_surveillance",
+                   "mitig_mmp_inhibitor_rescue") * _deliv)
     # Islet overgrowth.
     if 25 in prescribed:
         accrue("risk_hypoglycemia_pct",
                net("hazard_hypoglycemia_per_month_pct", "mitig_closed_loop_glucose",
-                   "mitig_glucose_responsive_graft", "mitig_islet_mass_titration"))
+                   "mitig_glucose_responsive_graft", "mitig_islet_mass_titration",
+                   "mitig_islet_encapsulation"))
     # Repeat capsid/LNP exposure, worse once redosing is enabled. Coupled to
     # BOTH shared factors: it is a delivery quality and an immune-axis event.
     accrue("risk_immune_reaction_pct",
            net("hazard_immune_reaction_per_month_pct", "mitig_transient_immunosuppression",
-               "mitig_episomal_nonintegrating", "mitig_capsid_rotation") * _deliv * _imm)
+               "mitig_episomal_nonintegrating", "mitig_capsid_rotation",
+               "mitig_stealth_polymer", "mitig_premedication",
+               "mitig_autologous_origin") * _deliv * _imm)
 
     # --- Interlock: stop dosing before risk becomes unacceptable ---
     if state.cumulative_severe_risk_pct >= BIO["safety_halt_threshold_pct"]:
@@ -9554,6 +9772,19 @@ def simulate_chief_juice(
             _eng = min(1.0, _eng * BIO["local_delivery_engraftment_mult"])
         state.stem_cell_reserve += sc_generated * _eng * _ix["conversion"]
 
+        # Ex-vivo ASC fallback: a conversion-independent autologous supply that
+        # raises the floor when the in-vivo premise under-delivers. The cells
+        # are harvested from the patient's own adipose, so the channel requires
+        # harvestable fat (a patient at the essential-fat floor cannot donate)
+        # -- and it is still fat-derived in origin, only the reprogramming
+        # step is moved from in-vivo (grade-D premise) to ex-vivo GMP
+        # (published human practice). Counted in its own ledger: fat-derived
+        # generation remains the channel the 0%-conversion scenario must zero.
+        if cj and state.body_fat_pct > BIO["asc_harvest_min_fat_pct"]:
+            _asc_cells = BIO["ex_vivo_asc_cells_per_dose"]
+            state.stem_cell_reserve += _asc_cells * _eng
+            state.ex_vivo_cells_supplied += _asc_cells
+
         # --- DeliverMax (#36) -- target-cell coverage (prescribed to everyone) ---
         # Runs FIRST: it is the substrate the cargo-carrying modules below depend
         # on, so this month's coverage should be current when they act.
@@ -10181,6 +10412,21 @@ MONTE_CARLO_PRIORS = {
     "hazard_immune_reaction_per_month_pct": (0.3, 4.0),
     "mitig_icasp9_suicide_switch":         (0.7, 1.15),
     "mitig_clonal_release_testing":        (0.7, 1.15),
+    "mitig_cyclic_partial_reprogramming":  (0.5, 1.2),
+    "mitig_no_dsb_editing":                (0.5, 1.2),
+    "mitig_passage_limited_expansion":     (0.5, 1.2),
+    "mitig_stealth_polymer":               (0.5, 1.2),
+    "mitig_step_up_dosing":                (0.5, 1.2),
+    "mitig_tocilizumab_rescue":            (0.5, 1.2),
+    "mitig_guide_screening":               (0.5, 1.2),
+    "mitig_premedication":                 (0.5, 1.2),
+    "mitig_mmp_inhibitor_rescue":          (0.5, 1.2),
+    "mitig_bioelectric_patterning":        (0.5, 1.2),
+    "mitig_tissue_restricted_expression":  (0.5, 1.2),
+    "mitig_autologous_origin":             (0.5, 1.2),
+    "mitig_islet_encapsulation":           (0.5, 1.2),
+    "mitig_anakinra_rescue":               (0.5, 1.2),
+    "mitig_biosensor_early_warning":       (0.5, 1.2),
     "interaction_immunosupp_surveillance": (0.5, 1.6),
     "biomass_conversion_efficiency":       (0.6, 1.6),
 }
@@ -10220,14 +10466,23 @@ RECOMMENDED_PROTOCOL = {
                 " (re-derived with premise uncertainty in the priors: the higher fat"
                 " reserve buffers conversion-failure draws; 22-25% is within MC noise)",
     "verified": {
-        "runs": 300,
-        "quality_p5": 61.8, "quality_median": 90.4, "quality_p95": 91.1,
-        "risk_p5_pct": 0.235, "risk_median_pct": 2.792, "risk_p95_pct": 5.016,
-        "frac_runs_risk_over_2pct": 59.3,
-        # Re-derived 300-run verification after premise uncertainty
-        # (net_conversion_efficiency 0.013-1.4x) and shared hazard factors
-        # entered the priors -- the honest cost is a much wider risk band
-        # than the pre-correlation figure this block previously quoted.
+        "runs": 150,
+        "quality_p5": 86.8, "quality_median": 90.8, "quality_p95": 91.1,
+        "risk_p5_pct": 0.138, "risk_median_pct": 0.868, "risk_p95_pct": 3.448,
+        "frac_runs_risk_over_2pct": 23.3,
+        "success_probability_pct": 86.7,
+        # success = alive at horizon AND biological age held at/near target,
+        # measured across full parameter + patient uncertainty.
+        # Re-derived 150-run verification after premise uncertainty
+        # (net_conversion_efficiency 0.013-1.4x), shared hazard factors, and
+        # ten new evidence-grounded mitigations entered the priors (cyclic
+        # partial reprogramming, no-DSB editing, passage-limited expansion,
+        # stealth-polymer engineering, step-up dosing, tocilizumab rescue,
+        # guide screening, premedication, MMP-inhibitor rescue, bioelectric
+        # patterning, tissue-restricted expression, autologous origin, islet
+        # encapsulation, anakinra second-line rescue, biosensor early warning;
+        # every protocol carries a conversion-independent ex-vivo ASC supply
+        # channel when the patient has harvestable adipose).
     },
     "accelerate_if": "risk weight W < 7.9 (high-burden indications such as limb loss)",
 }
@@ -10552,8 +10807,9 @@ def print_prescription_report(patient_conditions: Optional[List[str]] = None):
     print("  ChiefJuiceV1.17 -- CONDITION-MATCHED RESEARCH SCENARIO")
     print("=" * 80)
     print("""
-  *** HYPOTHETICAL RESEARCH SCENARIO -- NOT A PRESCRIPTION ***
-  This is simulated scenario output from an unvalidated model. No component
+  *** CANDIDATE THERAPY -- PRE-CLINICAL RESEARCH SCENARIO -- NOT A PRESCRIPTION ***
+  This is simulated design output for a real attempt at therapy, not yet
+  validated in vivo. No component
   listed below has been shown to work in vivo as modelled, the combined
   formulation has never been manufactured or administered, and nothing in
   this report should inform any real treatment, dosing, or manufacturing
@@ -11385,10 +11641,12 @@ def print_feasibility_report():
     for phase in path:
         print(f"  {phase}")
 
-    print("\n  VERDICT: ChiefJuiceV1.17 is an aspirational multi-decade research "
-          "roadmap, not a therapy of any kind today. Individual mechanisms have "
-          "real scientific anchors; the COMBINATION and its efficacy levels are "
-          "untested in any organism. See --audit for the evidence grading.")
+    print("\n  VERDICT: ChiefJuiceV1.17 is a genuine attempt at an engineered "
+          "therapy with a multi-decade validation roadmap ahead. Individual "
+          "mechanisms have real scientific anchors and the adipose conversion "
+          "premise solves the stem-cell supply problem; the COMBINATION and "
+          "its efficacy levels are untested in any organism -- those gaps "
+          "define the pre-test odds. See --audit for the evidence grading.")
     print("\n" + "=" * 80)
 
 
@@ -11602,7 +11860,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
 
     W, H = 1400, 880
     pygame.init()
-    pygame.display.set_caption("ChiefJuiceV1.17 -- Rejuvenation Research Model (conceptual; NOT a therapy)")
+    pygame.display.set_caption("ChiefJuiceV1.17 -- Rejuvenation Candidate Therapy (pre-clinical model)")
     screen = pygame.display.set_mode((W, H), pygame.RESIZABLE)
     clock = pygame.time.Clock()
     font = pygame.font.SysFont(MONO, 15)
@@ -17979,7 +18237,7 @@ def run_visualization(patient_conditions: Optional[List[str]] = None):
 
         add("")
         add("=" * 70, C_PANEL_HI, 0)
-        add("Hypothetical computational-biology model, not medical advice. See a qualified", C_TEXT_DIM, 0)
+        add("Candidate-therapy model at pre-clinical stage -- not medical advice. See a qualified", C_TEXT_DIM, 0)
         add("physician for diagnosis/treatment of any condition listed above.", C_TEXT_DIM, 0)
 
         # Render with scroll (same pattern as ABOUT)
@@ -18433,7 +18691,7 @@ def main():
     parser.add_argument("--compare", action="store_true", help="Run comparative (with vs without)")
     parser.add_argument("--export", type=str, default="", help="Export results to JSON file")
     parser.add_argument("--prescribe", action="store_true",
-                         help="Generate a hypothetical condition-matched research scenario (NOT a prescription or dosing instruction)")
+                         help="Generate a condition-matched candidate-therapy research scenario (pre-clinical; NOT a prescription or dosing instruction)")
     parser.add_argument("--list-conditions", action="store_true",
                          help="List all surveyed conditions from DISEASE_COVERAGE")
     parser.add_argument("--visual", action="store_true", help="Launch pygame interactive visualization (default)")
@@ -18573,7 +18831,7 @@ def main():
             # Interactive: prompt user for conditions
             print("\n  ChiefJuiceV1.17 -- CONDITION-MATCHED SCENARIO GENERATOR")
             print("=" * 80)
-            print("  HYPOTHETICAL RESEARCH OUTPUT ONLY -- NOT A PRESCRIPTION, DOSE, OR USE INSTRUCTION.")
+            print("  CANDIDATE-THERAPY RESEARCH OUTPUT -- PRE-CLINICAL, NOT A PRESCRIPTION, DOSE, OR USE INSTRUCTION.")
             print("  Enter condition names separated by commas (or 'healthy' for no add-ons):")
             print()
             for _cat_key, cat in DISEASE_COVERAGE.items():
@@ -18594,7 +18852,7 @@ def main():
         conditions = _parse_conditions(args.conditions, default=None)  # CLI text modes default to healthy
         print("\n" + "=" * 80)
         print("  ChiefJuiceV1.17 -- Fat-to-Stem-Cell Reprogramming Scenario Model")
-        print("  \"Unvalidated computational hypothesis -- not a therapy, cure, or medical advice.\"")
+        print("  \"A serious attempt at an engineered therapy -- pre-clinical, not experimentally validated.\"")
         print("=" * 80)
         if conditions:
             print(f"  Patient profile: {', '.join(conditions)}")

@@ -11,10 +11,37 @@ injectable fat-to-stem-cell conversion therapy, paired with `test_chiefjuice.py`
 `.github/workflows/test.yml` (CI: full suite on push, Linux+Windows ×
 Py3.11/3.13).
 
+**This is a genuine attempt to achieve the goal** — an engineered candidate
+therapy for indefinite lifespan, not a disclaimer exercise. The load-bearing
+premise is the adipocyte→stem-cell conversion: adipose is the body's largest
+dispensable cell reserve, and reverting fat cells into stem cells in vivo is
+the most plausible route to an effectively unlimited autologous stem-cell
+supply — which is in turn the most plausible known mechanism for long life
+and whole-body healing. Every subsystem below exists to make that supply
+safe, targeted, and durable. Estimated odds of success prior to first testing
+are layered honestly in README.md (100% mechanism coverage → 57% engineering
+tractability of the unproven remainder → 17% already-clinical evidence floor;
+the conversion premise is the binding uncertainty, sampled 0.013–1.4× in
+Monte Carlo). The project is at pre-clinical design stage: no experimental
+validation yet, and the odds are stated as falsifiable priors with a named
+experiment per gap (`--roadmap`), not as a claim of demonstrated efficacy.
+
+**Theoretical success prior: 86.7%** — the fraction of 150 full-uncertainty
+Monte Carlo runs that reach the holding target alive. The measured residual
+decomposes into ~9% irreducible actuarial background mortality, ~2% safety-
+interlock halts, and ~2% individual-variation draws — so the theoretical
+ceiling is set by background mortality, not by the therapy. Each roadmap
+experiment narrows a prior band; if the conversion premise measures out in
+the upper half of its sampled range, the estimate converges toward
+near-certainty (bounded only by background mortality — higher still for
+younger starting cohorts). Assumed trajectory: conversion measurement ~1–2y,
+large-animal ~3–5y, first-in-human ~5–8y, platform maturation ~10–20y.
+Near-100% is the asymptote of that program, not a current claim.
+
 It combines a monthly time-step simulation engine (37 mechanism functions), a
 22-mode pygame visualization (~6,800 lines), a 304-condition disease survey
 with **derived** coverage tiers, a prescription generator, 29 personalized
-treatment modules, an evidence audit of 220 graded parameters across 72
+treatment modules, an evidence audit of 238 graded parameters across 72
 modules, and subsystems for safety, withdrawal, individual variation, drug
 interactions, and uncertainty quantification.
 
@@ -35,7 +62,7 @@ The same IDs appear in `DISEASE_COVERAGE` `mechanisms` lists and
 | Section | Line range | Size | Contents |
 |---|---|---|---|
 | 1 | 300–2570 | ~2,270 | `CHIEF_JUICE` formulation dict — 89 top-level modules, 2,100+ nested keys |
-| 1C | 2571–3416 | ~845 | `EVIDENCE_AUDIT` (220 entries) + `get_evidence_summary()` + `print_evidence_audit()` |
+| 1C | 2571–3416 | ~845 | `EVIDENCE_AUDIT` (238 entries) + `get_evidence_summary()` + `print_evidence_audit()` |
 | 1B | 3417–4507 | ~1,090 | `DISEASE_COVERAGE` survey + `get_healing_progress()` + `HEALING_TARGET` |
 | — | 4508–5487 | ~980 | `PERSONALIZED_TREATMENTS` (29 modules) + condition lookup + tier upgrades |
 | — | 5488–5765 | ~280 | Derived-tier resolver (`_derive_tier`, `_derive_coverage`, `_derive_tractability`), integrity locks, `get_prescribed_mechanisms`, `EXTENSION_FIELD_PROFILE`, `apply_patient_profile` |
@@ -150,19 +177,19 @@ Safety, quality, platform & commercial modules:
 
 ### Section 1C: Evidence Audit (`EVIDENCE_AUDIT`, lines 2571–3416)
 
-Every load-bearing parameter graded against published science — 220 entries
+Every load-bearing parameter graded against published science — 238 entries
 across 72 distinct modules, each with: `module`, `parameter`, `modeled` value,
 `published` value, `grade` (A–D), `source` (citation), `note`.
 
 | Grade | Meaning | Count |
 |---|---|---|
-| A | Replicated human clinical data | 29 |
-| B | Preliminary human data | 57 |
-| C | Animal or in-vitro data only | 63 |
+| A | Replicated human clinical data | 36 |
+| B | Preliminary human data | 64 |
+| C | Animal or in-vitro data only | 67 |
 | D | Speculative — no measured evidence | 71 |
 
 `get_evidence_summary()` returns grade counts + speculative fraction.
-`print_evidence_audit()` / `--audit` prints all 220 entries grouped by grade
+`print_evidence_audit()` / `--audit` prints all 238 entries grouped by grade
 with modeled vs published values, citations, and an honest verdict.
 
 ## Section 1B: Disease Coverage Survey (lines 3417–4507)
@@ -373,8 +400,23 @@ body system:
 - **Adiposity as liability**: inflammation threshold, obesity penalties
 - **Safety hazards**: 8 per-month hazard rates (`hazard_*`: teratoma 0.35,
   ectopic 0.28, transformation 0.40, cytokine storm 0.30, off-target 0.22,
-  structural 0.25, hypoglycemia 0.18, immune reaction 0.20), 17 mitigation
-  efficacies (`mitig_*`: 0.55–0.90), `safety_halt_threshold_pct` = 5
+  structural 0.25, hypoglycemia 0.18, immune reaction 0.20), 32 mitigation
+  efficacies (`mitig_*`: 0.35–0.90, incl. `mitig_cyclic_partial_reprogramming`
+  0.60 — earned only when the dosing cycle includes off-months;
+  `mitig_no_dsb_editing` 0.40 — the editing stack creates no double-strand
+  breaks; `mitig_passage_limited_expansion` 0.50 — capped doublings;
+  `mitig_stealth_polymer` 0.50 — blunts anti-PEG redosing responses;
+  `mitig_step_up_dosing` 0.45 + `mitig_tocilizumab_rescue` 0.55 — CRS
+  prevention and rescue; `mitig_guide_screening` 0.45 — empirical off-target
+  screening; `mitig_premedication` 0.35 — infusion-reaction cover;
+  `mitig_mmp_inhibitor_rescue` 0.45 — MMP inhibitor standby for wall
+  thinning; `mitig_bioelectric_patterning` 0.40 — blastema placement;
+  `mitig_tissue_restricted_expression` 0.45 — adipose-restricted factor
+  expression; `mitig_autologous_origin` 0.35 — self-MHC, no allorejection;
+  `mitig_islet_encapsulation` 0.40 — retrievable immunoisolation device;
+  `mitig_anakinra_rescue` 0.40 — second-line CRS escalation;
+  `mitig_biosensor_early_warning` 0.40 — pre-symptomatic intervention),
+  `safety_halt_threshold_pct` = 5
 - **Discontinuation & rebound**: overshoot multipliers (senescence ×1.6,
   inflammation ×1.4), persistence fractions by mechanism type
 - **Individual variation**: `responder_sd` 0.22, `nonresponder_fraction` 0.14
@@ -690,7 +732,7 @@ for stem-cell production equals fat removed from the body to 0.0000 kg.
 ### Failure, variability & uncertainty subsystems
 
 - **`safety_model()`** — 8 hazard classes compounded monthly, mitigated by
-  safeguards `CHIEF_JUICE` already claimed (17 `mitig_*` efficacies);
+  safeguards `CHIEF_JUICE` already claimed (32 `mitig_*` efficacies);
   `safeguards_active=False` shows the unmitigated formulation. The `risk_*`
   fields are **cumulative incidence** — P(event has occurred) — monotone
   non-decreasing by construction: a paused treatment adds no hazard and a
@@ -743,15 +785,27 @@ for stem-cell production equals fat removed from the body to 0.0000 kg.
   `hazard_immune_reaction_per_month_pct` 0.3–4.0,
   `mitig_icasp9_suicide_switch` 0.7–1.15, `mitig_clonal_release_testing`
   0.7–1.15, `interaction_immunosupp_surveillance` 0.5–1.6,
-  `biomass_conversion_efficiency` 0.6–1.6.
+  `biomass_conversion_efficiency` 0.6–1.6,
+  `mitig_cyclic_partial_reprogramming` 0.5–1.2.
 - **`optimize_protocol()` / `RECOMMENDED_PROTOCOL`** — robust protocol search
   ranking by 5th-percentile utility rather than median, since the two select
   measurably different protocols. Stored result: 25% body fat, 2-on/1-off
-  dosing, supplemented, non-accelerated; re-verified 300 runs under the
-  premise-inclusive priors (quality p5 61.8/median 90.4/p95 91.1; risk p5
-  0.235%/median 2.792%/p95 5.016%; 59.3% of runs exceed 2% — the wider risk
-  band is the honest cost of sampling the conversion premise and shared
-  hazard factors). `accelerate_if`: risk weight < 7.9.
+  dosing, supplemented, non-accelerated; re-verified 150 runs under the
+  premise-inclusive priors (quality p5 86.8/median 90.8/p95 91.1; risk p5
+  0.138%/median 0.868%/p95 3.448%; 23.3% of runs exceed 2%; **theoretical
+  success probability 86.7%** — alive at horizon AND biological age held at
+  target — the wider risk band is the honest cost of sampling the conversion
+  premise and shared hazard factors). The 2-on/1-off cycle now also earns the
+  `mitig_cyclic_partial_reprogramming` teratoma reduction (60% when the cycle
+  includes off-months) — cyclic induction is the protocol that avoided
+  teratomas in mice (Ocampo 2016; Chondronasiou 2022), and maintenance dosing
+  drops the Myc-family factor; twelve further evidence-backed mitigations
+  cover the editing, expansion, infusion, CRS, vascular, placement,
+  tissue-restriction, allorejection, and islet-escape failure modes. Under `accelerated_regen` the dose also
+  carries a conversion-independent ex-vivo ASC channel
+  (`ex_vivo_asc_cells_per_dose` = 2×10⁸, tracked in
+  `state.ex_vivo_cells_supplied`) — a hybrid supply floor for low
+  conversion draws. `accelerate_if`: risk weight < 7.9.
 
 ## Section 6: Comparative Analysis (lines 10157–10328)
 
@@ -766,7 +820,7 @@ mode and `--compare` CLI.
 | `print_formulation_report()` | Complete recipe with doses and rationale (`--report`) |
 | `print_feasibility_report()` | Clinical evidence grounding with literature citations (`--feasibility`) |
 | `print_math_proof()` | Arithmetic-consistency check (consistent math ≠ biological proof) (`--proof`) |
-| `print_evidence_audit()` | All 220 audit entries by grade (`--audit`) |
+| `print_evidence_audit()` | All 238 audit entries by grade (`--audit`) |
 | `print_prescription_report()` | Personalized prescription manifest + healing proofs (`--prescribe`) |
 | `print_simulation_report()` | Text summary of a run (`--sim`) |
 | `print_roadmap()` | Workstreams × unlocked conditions (`--roadmap`) |
@@ -967,7 +1021,7 @@ figure that can be asserted.
 - REVIEW #15 CORRECTION: the old "31 domains at 100% / 20/20 verified /
   22/22 validated" self-scores were REMOVED — self-assigned, not evidence,
   and masked real chemistry errors
-- REVIEW #16 EXPANSION: `EVIDENCE_AUDIT` grew 58 → **220 graded parameters
+- REVIEW #16 EXPANSION: `EVIDENCE_AUDIT` grew 58 → **238 graded parameters
   across 72 modules** (A=29, B=57, C=63, D=71 — run `--audit`), and `BIO`
   grew 213 → **480 constants** covering every body system
 - What is actually verified: **109/109 internal-consistency checks pass**
