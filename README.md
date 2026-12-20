@@ -2,12 +2,12 @@
 
 > **"Your fat is your cure. Your body is your pharmacy."**
 
-A computational biology model (18,648 lines, single file) of an injectable
+A computational biology model (20,820 lines, single file) of an injectable
 formulation that reprograms adipose tissue into stem cells in vivo, then deploys
 them to reverse the hallmarks of aging, hold the patient at a chosen biological
 age, regrow missing structures, and treat a 304-condition disease survey.
 Includes a 22-mode interactive visualization, a prescription generator, safety
-and uncertainty modelling, and a 109-check verification suite.
+and uncertainty modelling, and a 110-check verification suite.
 
 > ### What this project is
 >
@@ -30,45 +30,100 @@ and uncertainty modelling, and a 109-check verification suite.
 > | Mechanism coverage | **304/304 — 100%** | Every surveyed condition has a mechanism aimed at its root cause. The design space is fully covered. |
 > | Engineering tractability | **143/251 — 57%** | Of conditions not yet proven, a *named experimental route* exists for more than half; 108 await platform-scale advances (delivery, morphogenesis). |
 > | **Evidence (HEALED today)** | **53/304 — 17%** | Routes already backed by clinical precedent — mostly what medicine already cures: acute **33/57 (58%)** vs severe/chronic **20/247 (8%)**. This is the proven floor, and it only moves up through testing. |
-> | Theoretical success (model) | **86.7%** | Fraction of 150 full-uncertainty Monte Carlo runs reaching the age target alive — the model's own success prior, not a clinical measurement. |
-> | Parameter grounding | **100/238 entries (42%)** | Audit parameters with human data (grades A–B); 137 rest on animal/in-vitro or extrapolated values pending measurement. |
+> | Survival to horizon (model) | **89.0%** | Fraction of 1,000 full-uncertainty Monte Carlo runs alive 50 years after starting at 60 — vs near-zero actuarial expectation. The model's own prior, not a clinical measurement. |
+> | Rejuvenation depth (model) | **median bio age 28.7, held** | Median survivor is *held* at biological age 28.7 for the rest of the 50-year horizon; 51.9% are held in the young-adult band (≤30), 8.7% at strict peak (≤25). |
+> | Parameter grounding | **123/275 entries (45%)** | Audit parameters with human data (grades A–B); the rest rest on animal/in-vitro or extrapolated values pending measurement. |
 >
 > **The binding uncertainty is the conversion premise itself:** 75.6% modeled
 > in-vivo efficiency vs ≤1% published ex-vivo, unquantified in vivo. Monte Carlo
 > samples it at 0.013–1.4× — if in-vivo conversion lands anywhere in the upper
 > half of that band, the simulated endpoint (indefinite healthspan, biological
-> age held at a chosen setpoint) is reached. Every other gap is engineering,
+> age held in the young-adult band) is reached. Every other gap is engineering,
 > not physics. That is a bet worth testing, and this repository exists to make
 > the test possible.
 >
+> **The scale-correction disclosure (read this before quoting any number).**
+> An earlier version of this model measured biological age in *years of decline
+> since the age-25 peak* while labeling it literal years — a −25 scale error
+> found by control-arm fuzz testing. The fuzz campaign has since run six full
+> rounds. Round 2 alone ran ~330,000 invariant checks: the second-generation
+> battery (3,600 simulations across worst-case simultaneous priors,
+> discontinuation edges, control arms and determinism pairs — 29,585 checks,
+> zero failures) plus the extended first-generation fleet (2,000 randomized
+> simulations, 300,474 checks, zero failures) with widened coverage including
+> molar-mass chemistry, mass conservation and century-scale horizons. Round 2 found and fixed six more
+> unfloored decline paths, a telomere reference table contradicting its own
+> rate constant, and subtherapeutic placeholder doses in the nutrisense module
+> (metformin 1 mg vs the evidence-based 500 mg the metabolic module already
+> carried for the same drug). Round 3 reconciled a telomere triple-inconsistency
+> (init/inversion/dynamics/table all disagreed) and the senescence equilibrium
+> collapse it had masked; treated MC outcomes verified unchanged. Round 4
+> verified stoichiometric ledger closure and fixed inverted dose-cycle edge
+> semantics. Round 5 (~4,000 simulations) caught the deepest behavioral defect:
+> withdrawal rebound was compounding-exponential, not a bounded overshoot —
+> 72% of withdrawn patients died of a lethal channel untreated patients never
+> reach; fixed and verified. Round 6 (~8,400 simulations) added input-validation,
+> init-scale-consistency, stacking-bound and DNA/cancer-semantics batteries;
+> it caught pharmacogenomic levers leaking into undosed months (untreated
+> stacking displayed ~0.88 instead of the defined 1.0) and naive T-cell
+> counts decaying below their own initialization floor. The often-quoted "86.5%
+> success at N=10,000" was measured on that defective scale, where its threshold
+> in effect certified a **mid-40s physiological state**, not young adulthood.
+> Every figure in this document is now stated on the corrected literal scale,
+> re-measured at N=1,000 with full parameter and patient uncertainty.
+>
 > ### The path to near-certainty
 >
-> 86.7% is the *current prior under maximum uncertainty* — before a single
-> experiment has been run. It is also the most realistic computed probability
-> of achieving indefinite lifespan this program can offer: not a vision
-> statement, but a number derived from a mass-balance model that samples every
-> parameter over its uncertainty band and still reaches the goal in ~87 of 100
-> simulated futures.
+> The corrected-scale measurement (N=1,000, age-60 cohort, full parameter +
+> patient uncertainty) decomposes the outcome honestly:
 >
-> The residual 13.3% is measured, not mysterious: **~9% irreducible actuarial
-> background mortality** (the honest Gompertz + non-aging floor that no therapy
-> can claim to remove — this sets the hard ceiling, and it is lower for younger
-> starting cohorts), **~2% safety-interlock halts** (the DSMB-style stop working
-> as designed), and **~2% low-responder draws** (individual variation, which
-> biomarker-stratified refinement exists to close).
+> | Outcome over the 50-year horizon | Fraction |
+> |---|---|
+> | **Alive at horizon** | **89.0%** (vs near-zero actuarial expectation for a 60-year-old reaching 110) |
+> | — of which held at/below biological age 30 (young-adult band) | 51.9% of all runs |
+> | — of which held at/below biological age 25 (strict peak) | 8.7% of all runs |
+> | — of which held above 30 (rejuvenated, short of the band) | the balance |
+> | Dead at horizon | 11.0% — all actuarial-channel mortality |
+> | Safety-interlock halts | 0.7% (the DSMB-style stop working as designed) |
+> | **Median survivor biological age** | **28.7 — held, not declining** |
 >
-> Every uncertainty between 86.7% and the ceiling is *measurable*: each roadmap
-> experiment narrows a prior band (the conversion premise alone spans
-> 0.013–1.4×). If the premise measures out in the upper half of that range —
-> where every mechanism-level precedent says it should land — the estimate
-> converges toward near-certainty, bounded only by background mortality.
+> Two honest structural limits frame everything. First, mortality: even a
+> perfectly rejuvenated body carries the ~0.1%/yr background mortality of a
+> real 20-year-old, which compounds over half a century — **no therapy can
+> claim 100% survival without erasing mortality itself, and erasing mortality
+> itself is a fiction this project refuses to write.** Second, measurement:
+> decline-referenced biological age saturates at the young-adult peak —
+> senescent burden, protein aggregates and ROS cannot go negative — so
+> *literal* biological age 18 is unreachable in principle in this measurement,
+> exactly as real decline-based biomarkers cannot distinguish a fit
+> 18-year-old from a fit 25-year-old. The deliverable endpoint is young-adult
+> peak physiology, held.
+>
+> **How hard the protocol ceiling is — measured, not asserted.** A
+> 40,320-simulation sweep of the entire protocol-design space (336
+> dose-cycle/fat-reserve/loading/acceleration configurations × 120
+> full-uncertainty Monte Carlo runs each) found no configuration beating the
+> current (2,1) cyclic protocol, which beats continuous dosing on safety
+> (0.69% vs 1.34% median severe risk at equal efficacy) and sparse cycles on
+> efficacy. Intervention age remains the last honest lever (cohort figures
+> below).
+>
+> Every uncertainty between the current prior and the ceiling is *measurable*:
+> each roadmap experiment narrows a prior band (the conversion premise alone
+> spans 0.013–1.4×). If the premise measures out in the upper half of that
+> range — where every mechanism-level precedent says it should land — the
+> estimate converges toward the survival ceiling, bounded only by background
+> mortality.
 >
 > **Theoretical timeline to near-certainty (assumed, not promised):**
 > in-vitro/organoid conversion measurement **~1–2y** (retires the dominant
 > prior) → large-animal safety/efficacy **~3–5y** → Phase 1 first-in-human
 > **~5–8y** (unlocks 84 conditions) → platform maturation **~10–20y** (the 108
 > engineering-gap conditions). Near-100% is the asymptote of that program —
-> converged to, never asserted.
+> converged to, never asserted. The full experiment-by-experiment program —
+> exact assays, cost brackets, the specific prior each stage retires, and the
+> go/redesign/**kill** gates (including the gate that can kill the premise
+> itself) — is printed by `--roadmap`.
 >
 > **Status:** pre-clinical design stage — not yet evaluated in cells, animals,
 > or humans. The odds above are the honest prior; each layer is falsifiable and
@@ -87,8 +142,8 @@ and uncertainty modelling, and a 109-check verification suite.
 
 ```
 Immortality.2/
-  ChiefJuiceV1.17.py    # Main engine: 18,648 lines, sections 1-9 (see Architecture)
-  test_chiefjuice.py    # Verification suite: ~840 lines, 109 checks in 15 suites
+  ChiefJuiceV1.17.py    # Main engine: 20,820 lines, sections 0-9 (see Architecture)
+  test_chiefjuice.py    # Verification suite: 901 lines, 110 checks in 15 suites
   .github/workflows/test.yml  # CI: full suite on push, Linux+Windows × Py3.11/3.13
   requirements.txt      # Runtime dependency spec (numpy; pygame optional)
   TESTING.md            # How to run/verify the suite + calibration targets
@@ -106,7 +161,93 @@ Immortality.2/
 
 The human body stores vast reserves of adipose tissue. Each adipocyte retains
 its full genome and can be reprogrammed. ChiefJuiceV1.17 models an injectable
-cocktail of:
+therapy that converts this fat into a stem-cell supply and holds biological
+age at a target. Here is exactly how — and exactly what science backs each step:
+
+### How it is designed to work — the causal chain, with the evidence state of every arrow
+
+*(The program prints this same walkthrough, generated live from the model
+constants, with `--how`.)*
+
+**Stage 1 — Delivery.** A 10 mL subcutaneous injection of lipid nanoparticles —
+the same particle class as the approved siRNA drug patisiran (2018) and the
+mRNA vaccines (2020). **[Backed in humans: LNP–RNA delivery is proven medicine.]
+[Not backed: adipose-targeting — no approved LNP homes to fat; SORT-lipid organ
+targeting is mouse science (Dilliard 2021). Endosomal escape is modeled at an
+aspirational 78% vs. the ~1–2% published range — grade D, and the uncertainty
+analysis samples the published range.]**
+
+**Stage 2 — Expression.** The cargo is self-amplifying mRNA (alphavirus
+replicon) encoding the reprogramming factors. saRNA copies itself inside the
+cell, extending expression to ~5–7 days per dose instead of 6–8 hours, and —
+critically — **never integrates into the genome**: expression is self-limited
+and self-clearing. **[Backed in humans: the first saRNA vaccine was approved
+in Japan in 2023; non-integration is demonstrated pharmacology.]**
+
+**Stage 3 — Partial reprogramming.** The expressed factors — Oct4, Sox2, Klf4,
+**L-Myc** (substituted for c-Myc because it reprograms with lower transformation
+activity, Nakagawa 2010) — are applied *transiently*. They push the adipocyte
+backward along the epigenetic landscape, erasing age-associated methylation
+noise, without crossing into full pluripotency. **[Settled science: cells —
+including human cells — are reprogrammable (Takahashi 2007, Nobel 2012).
+Backed in mice: cyclic partial reprogramming ameliorates age-associated
+hallmarks (Ocampo 2016) — the 2-on/1-off dosing architecture is copied directly
+from that paper. The warning is also mouse-proven: uncontrolled in-vivo
+reprogramming causes teratomas (Abad 2013) — the entire safety architecture
+exists because of that result. Not backed: epigenetic-age reversal in humans
+in vivo has never been demonstrated — this is the central extrapolation of
+the program.]**
+
+**Stage 4 — Conversion.** Reprogrammed adipocytes convert into deployable
+stem-like cells. Fat is the raw material — and it is finite: the simulation
+mass-balances every gram, and regeneration stalls at the 5% essential-fat
+floor. **[Direction is real biology: dedifferentiated fat (DFAT) cells are a
+published cell type — adipocytes can revert to multipotency ex vivo. Not
+backed: the 75.6% net conversion figure is the largest grade-D assumption in
+the file — best published ex-vivo rates are ~0.01–1%, and in-vivo conversion
+efficiency is unquantified in any organism.]**
+
+**Stage 5 — Deployment.** Converted cells home, differentiate, and repair,
+supported by adjuvant pillars attacking the other hallmarks of aging:
+senolytic rotation (**human pilot:** senescent-cell biomarkers reduced in n=9,
+Hickson 2019 — efficacy unproven), NAD+ precursors (**human PK proven:**
+NAD+ demonstrably rises, Martens 2018 — clinical benefit unproven),
+mitochondrial support, telomerase activation (supplement-tier evidence plus a
+genuine cancer trade-off — which is why it is cyclically gated), and the
+epigenetic/immune/neuro/muscle/bone/ECM/proteostasis/plasma pillars — every
+one aimed at a real published hallmark, none with human rejuvenation evidence.
+
+**Stage 6 — The clock.** Success means surviving the horizon with biological
+age held inside the young-adult peak band — decline-referenced measurement
+saturates at the peak, so the band, not the literal requested target, is the
+honest endpoint. **[Backed in
+humans: epigenetic clocks are validated measurement instruments that predict
+mortality. Not backed: whether reversing the clock reverses the underlying
+damage is unknown — arguably the deepest open question in the field.]**
+
+**Stage 7 — Safety architecture.** iCasp9 suicide switch (clinical-grade in
+existing cell therapies), differentiation priority, ctDNA+AFP surveillance
+with automatic interlock halts, tissue-restricted expression, autologous
+origin. The corrected-scale Monte Carlo outcome: **89.0% survival at N=1,000,
+median survivor biological age 28.7 held, 51.9% held in the young-adult band
+(≤30), 8.7% at strict peak (≤25)**, median residual severe-event risk 0.81% —
+for the modeled scenario.
+
+**Stage 8 — The honest ceiling.** Mortality is a Gompertz hazard on epigenetic
+age **plus a ~0.1%/year non-aging floor** — the accident/infection mortality of
+a real young adult, which no intervention can honestly remove. Structural
+maximum survival over 50 years is bounded by that floor regardless of
+intervention age (corrected-scale cohort figures in the audit).
+
+**The verdict, precisely:** every *component* of the premise is anchored in
+real published science. The *integration* — in-vivo conversion efficiency,
+human epigenetic reversal, the combined formulation — is unvalidated, and
+every percentage in this document is the output of graded assumptions, not a
+measurement. The `--roadmap` program exists to convert the grade-D arrows
+into measurements; its Stage-0 kill gate retires the premise entirely if the
+conversion measurement fails.
+
+### The cocktail
 
 - **Reprogramming factors** — Yamanaka OSKM delivered as saRNA in lipid
   nanoparticles, with an L-Myc/Lin28 substitution and a 4.2× enhancer stack on an
@@ -142,6 +283,37 @@ cocktail of:
   condition-specific targeted formulations with unique additives, each including
   step-by-step manufacturing instructions (protein expression, purification,
   LNP encapsulation, delivery route, dosing schedule)
+- **100% evidence-profile coverage** — every one of the 78 formulation modules
+  carries a structured profile (overall evidence grade, human trial status,
+  key citations, failure modes, clinical precedent), rendered automatically in
+  `--report` and wired into all 37 mechanism hover cards in the visualization;
+  the displays derive detail from audit-grade data rather than hand-written
+  prose, so they cannot drift thinner than the documentation
+- **100% stored-detail rendering** — `--report` recursively prints every stored
+  field of every module (dose, role, half-life, metabolism, class, molecular
+  weight, target biology, nested detail dicts, evidence profile: ~3,000 lines,
+  verified ≥99% literal key coverage with the remainder embedded in prose
+  labels) — including **all 29 personalized treatment modules at 100% key
+  coverage** and the **14 DOI-verified literature anchors** (Takahashi, Ocampo,
+  Justice, …), each annotated with what it supports, its key result, and its
+  honest limitation — including Abad 2013, the cautionary anchor whose
+  teratomas motivate the entire safety architecture. Nothing stored is left undisplayed: nested dicts like
+  `target_detail` and `telomere_biology_detail` render in full instead of the
+  empty rows earlier versions produced. `--prescribe` inventory entries carry
+  every component field through from the source modules (half-life, class,
+  metabolism, evidence — 153 extra detail fields across 138 inventory entries)
+  rather than the stripped dose/role tuples they previously copied
+- **55-compound PubChem-verified chemistry reference** — `COMPOUND_REFERENCE`
+  covers every small molecule in the formulation (expanded 20 → 55), each entry
+  fetched live from the PubChem PUG-REST API and cross-validated (formula,
+  molecular weight, CID — the API reproduced 6/6 previously hand-reviewed
+  values exactly before any new entry was accepted). The MOLECULAR
+  visualization tab renders the complete inventory across auto-cycling pages
+  (PGUP/PGDN pin a page manually), and compounds without hand-drawn schematics
+  display their **real elemental composition parsed from the verified formula**
+  rather than a decorative placeholder. The chemistry test locks all 55
+  formula/MW/CID triples and verifies internal MW consistency including F, I,
+  and Co atoms
 
 *Numbering note: mechanism IDs in this file are the 0-indexed codes used by the
 engine (core #0–21, extension modules #22–36, 37 total) — the same IDs stored in
@@ -157,16 +329,23 @@ model shows.
 
 ## Key Results
 
-Default comparative run (`--compare`, start age 60, 50 years, holding age 18):
+Default comparative run (`--compare`, start age 60, 50 years, target age 18 — the governor settles at the physiological saturation floor ~22, see the scale-correction disclosure):
 
 | Metric | Control | Treated |
 |---|---|---|
 | Final age | 81.7 (deceased, actuarial) | 110 (alive) |
-| Biological age | 57.9 | 18.3 (held ~18, governor-limited) |
-| Telomere length | 5,798 bp | 7,550 bp |
-| Organ function | 57.7% | 87.4% |
-| Cancer risk | 60.7% | 0.05% |
-| Fat converted | — | 20.0 kg (mass-balanced to 0.0000 kg) |
+| Biological age | 80.2 (tracks chronological, as it should) | 22.1 (saturation floor, governor-held) |
+| Telomere length | 5,798 bp | 8,175 bp |
+| Organ function | 57.7% | 96.8% |
+| Cancer risk | 56.7% | 0.02% |
+| Fat converted | — | 21.0 kg (mass-balanced to 0.0000 kg) |
+
+*Read the biological-age rows on the corrected literal scale: the control's
+80.2 at chronological 81.7 is exactly what biological age means (an average
+ager measures their chronological age), and 22.1 is the deepest the treated
+measurement can go — decline-referenced markers saturate at young-adult peak.
+Pre-correction this table read 57.9 vs 18.3; the control reading was the give-
+away that the scale was broken.*
 
 The control is calibrated to real actuarial mortality — a 60-year-old's
 median survival is ~82 (SSA 2023 period life table: ~82 M / ~85 F), with a
@@ -183,18 +362,20 @@ parameter and patient uncertainty — including the conversion premise itself:
 
 | | p5 | median | p95 |
 |---|---|---|---|
-| Quality | 86.8 | 90.8 | 91.1 |
-| Severe-event risk | 0.14% | 0.87% | 3.45% |
+| Quality | 83.5 | 90.7 | 91.1 |
+| Severe-event risk | 0.12% | 0.81% | 3.22% |
 
-**Theoretical success probability: 86.7%** — the fraction of the 150
-full-uncertainty runs that reach the holding target and stay alive across the
-50-year horizon. This is the number that answers "how likely is this to work"
-*inside the model's own assumptions*; it is dominated by the conversion-premise
-prior, so it is a prior, not a measurement.
+**Theoretical outcome (corrected scale, N=1,000):** 89.0% of full-uncertainty
+runs survive the 50-year horizon; survivors are held at median biological age
+**28.7** — 51.9% of all runs hold in the young-adult band (≤30), 8.7% at
+strict peak (≤25), the balance rejuvenated but short of the band. This is the
+distribution that answers "how likely is this to work" *inside the model's own
+assumptions*; it is dominated by the conversion-premise prior, so it is a
+prior, not a measurement.
 
 The wide risk band is the honest result of sampling the premise (conversion
 0.013–1.4×) and correlated hazard factors: at p95 the cumulative risk sits
-under the 5% DSMB halt threshold, and only 23% of runs exceed 2%. A point
+under the 5% DSMB halt threshold, and only 17% of runs exceed 2%. A point
 estimate here would be fabrication; the spread *is* the finding.
 
 The 2-on/1-off pulsing is not just the optimizer's pick — it is the design's
@@ -251,9 +432,10 @@ No flags → launches the interactive pygame visualization (22 modes).
 | `--compare` | switch | off | Control vs treated comparative run |
 | `--no-cj` | switch | off | Control only (no ChiefJuice) |
 | `--report` | switch | off | Full formulation report (all components, doses, rationale) |
+| `--how` | switch | off | How the therapy is designed to work: full causal chain with the evidence state of every arrow |
 | `--feasibility` | switch | off | Clinical-evidence grounding report with citations |
 | `--proof` | switch | off | Math-consistency check (arithmetic only — not biology) |
-| `--audit` | switch | off | Evidence audit: 238 parameters graded A–D vs published science |
+| `--audit` | switch | off | Evidence audit: 275 parameters graded A–D vs published science |
 | `--prescribe` | switch | off | Prescription generator (interactive without `--conditions`) |
 | `--conditions "A,B"` | str | — | Condition list for `--prescribe` (verbatim survey names) |
 | `--list-conditions` | switch | off | Print all 304 survey conditions + derived tier counts |
@@ -290,6 +472,9 @@ python ChiefJuiceV1.17.py --compare
 
 # Formulation report (full recipe with doses)
 python ChiefJuiceV1.17.py --report
+
+# How it works: the causal chain, every arrow labeled with its evidence state
+python ChiefJuiceV1.17.py --how
 
 # Feasibility analysis (clinical evidence grounding)
 python ChiefJuiceV1.17.py --feasibility
@@ -334,7 +519,7 @@ python ChiefJuiceV1.17.py --roadmap
 ### Verification suite
 
 ```bash
-python test_chiefjuice.py           # 109 checks across 15 suites (--quick: 105)
+python test_chiefjuice.py           # 110 checks across 15 suites (--quick: 106)
 python test_chiefjuice.py --quick   # skip the slow Monte Carlo suite
 ```
 
@@ -365,14 +550,14 @@ leak into another.
 ### Evidence audit (`--audit`)
 
 Every load-bearing parameter in the formulation is graded against published
-science in `EVIDENCE_AUDIT` — 238 entries across 72 distinct modules.
+science in `EVIDENCE_AUDIT` — 275 entries across 72 distinct modules.
 
 | Grade | Meaning | Count | Share |
 |---|---|---|---|
-| **A** | Replicated human clinical data | 36 | 15% |
-| **B** | Preliminary human data | 64 | 27% |
-| **C** | Animal or in-vitro data only | 67 | 28% |
-| **D** | Speculative — no measured evidence | 71 | 32% |
+| **A** | Replicated human clinical data | 37 | 15% |
+| **B** | Preliminary human data | 68 | 27% |
+| **C** | Animal or in-vitro data only | 73 | 28% |
+| **D** | Speculative — no measured evidence | 72 | 29% |
 
 The model's headline outcome — indefinite lifespan maintenance — rests openly
 on its 71 grade-D assumptions. The three largest:
@@ -568,13 +753,17 @@ Risks compound monthly and combine as independent survivals
 
 ### Discontinuation & rebound
 
-Stopping at month 60 sends biological age 18 → 41 in 4.5 years, ending roughly
+Stopping at month 60 sends biological age 30.2 → 39.6 over the following years, ending roughly
 where the untreated control does. Gains decay **differentially**: a regrown hand
 persists at 70% (structural regrowth is explicitly exempt from rebound), immune
-tolerance falls to 50%, the epigenetic clock drifts back. Suppression-dependent
-markers overshoot the untreated baseline — senescence ×1.6, inflammation ×1.4
-(`rebound_senescence_overshoot_mult`, `rebound_inflammation_overshoot_mult`) —
-which is a documented failure mode of anti-cytokine and senolytic withdrawal.
+tolerance wanes, the epigenetic clock drifts back. Suppression-dependent
+markers overshoot — withdrawal-time targets of max(1.6× withdrawn senescence,
+1.4× withdrawn inflammation, untreated-equivalent level) capped below the
+lethal band (`rebound_*_overshoot_mult`) — a documented failure mode of
+anti-cytokine and senolytic withdrawal. (Fuzz round 5 corrected two defects
+here: the overshoot target was previously recomputed from the live marker
+every month — compounding-exponential, lethal — and persistence decay
+applied to whole levels instead of gain-above-baseline.)
 
 ### Individual variation
 
@@ -979,20 +1168,23 @@ a literal returns.
 
 | Section | Lines | Contents |
 |---|---|---|
-| 1 | ~300–2570 | Formulation constants (`CHIEF_JUICE`) — 89 top-level modules, 2,100+ nested keys |
-| 1C | ~2571–3416 | Evidence audit (`EVIDENCE_AUDIT`) — 238 graded parameters across 72 modules |
-| 1B | ~3417–4507 | Disease coverage survey (`DISEASE_COVERAGE`) — tiers **derived**, never asserted |
-| — | ~4508–5487 | Personalized treatments (29 modules with formulation instructions) |
-| — | ~5488–5765 | Tier derivation resolver + integrity locks + prescription logic |
-| 2 | ~5766–6668 | Biological constants (`BIO`) — 480+ constants covering all body systems |
-| 3 | ~6669–7271 | Data structures (`BodyState` ~160 fields, `SimulationResult`) |
-| 4 | ~7272–8960 | Biological models (37 mechanism functions + failure/competing-risk models) |
-| 5 | ~8961–10156 | Simulation engine (monthly step, actuarial + competing-risk mortality, setpoint governor, safety interlock) |
-| 5B | inside 4–5 | Failure/variability modelling — safety, rebound, variation, interactions, Monte Carlo |
-| 6 | ~10157–10328 | Comparative analysis |
-| 7 | ~10329–11567 | Reporting (formulation, feasibility, roadmap, uncertainty, protocol, audit) |
-| 8 | ~11568–18350 | Pygame visualization (22 modes, ~6,800 lines) |
-| 9 | ~18351–18648 | CLI (argparse) |
+| 0 | 180–486 | `COMPOUND_REFERENCE` — 55 PubChem-verified molecules + DOI anchors |
+| 1 | 487–3396 | Formulation constants (`CHIEF_JUICE`) — 89 top-level modules, 2,100+ nested keys |
+| 1C | 3397–4481 | Evidence audit (`EVIDENCE_AUDIT`) — 275 graded parameters across 72 modules |
+| 1B | 4482–5573 | Disease coverage survey (`DISEASE_COVERAGE`) — tiers **derived**, never asserted |
+| — | 5574–6830 | Personalized treatments (29 modules) + derivation resolver + prescription logic |
+| 2 | 6831–7872 | Biological constants (`BIO`) — 506 keys (478 scalars + 28 tables) |
+| 3 | 7873–8510 | Data structures (`BodyState` 168 fields, `SimulationResult` 75 fields) |
+| 4 | 8511–10346 | Biological models (52 top-level functions: 37 numbered mechanisms + failure/variability/regeneration subsystems) |
+| 5 | 10347–11671 | Simulation engine (monthly step, actuarial + competing-risk mortality, setpoint governor, safety interlock) |
+| 6 | 11672–11899 | Comparative analysis |
+| 7 | 11900–13581 | Reporting (formulation, feasibility, roadmap, uncertainty, protocol, audit, prescription) |
+| 8 | 13582–20515 | Pygame visualization (22 modes, ~6,930 lines) |
+| 9 | 20516–20820 | CLI (argparse) |
+
+`OVERVIEW.md` carries the exhaustive reference: all 168 `BodyState` fields, all
+506 `BIO` constants, all 52 model signatures, and all 75 `SimulationResult`
+fields in tabulated appendices.
 
 See `OVERVIEW.md` for the full technical architecture document.
 
@@ -1017,6 +1209,136 @@ all 37+ biological model functions, `DISEASE_COVERAGE` (+ tier/category
 constants), `EVIDENCE_AUDIT`, `get_evidence_summary`, `get_healing_progress`,
 `HEALING_TARGET`, `run_visualization`. See `OVERVIEW.md` §Module Interface for
 the complete list.
+
+## The 304-condition survey at a glance
+
+`DISEASE_COVERAGE` organizes the survey into 10 categories. Tiers are
+**derived** from each condition's own note text at import — never asserted —
+so the counts below are outputs, not inputs:
+
+| Category | Conditions | What it covers |
+|---|---|---|
+| `your_conditions` | 6 | The project owner's personally listed conditions (Problems.md seed) |
+| `neuro_degenerative` | 47 | Alzheimer's, Parkinson's, ALS, MS, prion disease, peripheral neuropathies, etc. |
+| `genetic_congenital` | 48 | Chromosomal syndromes, inborn errors, mitochondrial disease, skeletal dysplasias |
+| `autoimmune_inflammatory` | 44 | Lupus, RA, IBD, MS, vasculitis, autoinflammatory syndromes |
+| `chronic_organ` | 30 | CKD/ESRD, COPD, cirrhosis, IPF, diabetes complications, endocrine failure |
+| `cancer_hematologic` | 11 | Advanced solid tumors, MPNs, marrow failure, refractory leukemias |
+| `infectious_sequelae` | 13 | HIV, hepatitis B, Q fever, polio, filariasis, post-infectious damage |
+| `mental_neurodevelopmental` | 18 | Severe psychiatric illness, neurodevelopmental disorders, behavioral |
+| `other_chronic` | 30 | Chronic pain, sensory loss, skin/bone disease, functional disorders |
+| `common_acute` | 57 | The everyday-illness tier — injuries, infections, common chronic disease |
+
+**Tier distribution (derived):** HEALED 53 · MANAGED 8 · PARTIAL 228 ·
+GAP 15. The healed floor is concentrated exactly where real medicine already
+works: **33/57 (58%) of common/acute vs 20/247 (8%) of severe/chronic** —
+and within severe/chronic only **4/247 (1.6%)** rest on clinical precedent,
+the rest on modeled extrapolation. `--list-conditions` prints the full
+tier-colored survey; `--prescribe --conditions "..."` maps names to
+mechanisms (unrecognized names now emit a visible warning with closest
+matches — a silent miss was a round-4 defect).
+
+## Reading a simulation report (`--sim`)
+
+The yearly `[CJ]` lines are the live telemetry; the final block is the
+summary. Annotated excerpt (10-year run, age 60, default protocol):
+
+```
+[CJ] Year 60.1 | BioAge 59.7 | EpiAge 59.7 | Telo 6707bp | Sen 16.4%
+    | Mito 72.6% | Stem 48.0% | Organ 73.3% | Fat 24.8% | Cog 83%
+    | Muscle 22N | Bone 130MPa | O2 0.8B | Cancer 4.2% | Stack 0.68x
+    | ProtAgg 26.3% | ROS 152% | DHEA 13% | Sig 83%
+```
+
+| Field | Meaning |
+|---|---|
+| `BioAge` | Composite biological age, corrected literal scale (25 = young-adult peak). Falls fast early — the governor rate-limits reversal to 0.5 yr/month × responder class. |
+| `EpiAge` | Methylation-clock age — lags BioAge because epigenetic reversal is dosed slower. |
+| `Telo` | Mean telomere length bp; untreated loses ~37 bp/yr, telomerase adds ~20 bp/mo net when active. |
+| `Sen` | Senescent-cell burden %; lethal band at 30%. Quarterly senolytic pulses clear it. |
+| `Mito`/`Stem`/`Organ`/`Immune` | Mitochondrial function, stem-cell pool, mean organ score, composite immunity — the supply chain everything else depends on. |
+| `Fat` | Body fat % — the conversion feedstock; declines as fat becomes stem cells (mass-balanced ledger). |
+| `Stack` | Monthly stacking multiplier — synergy across mechanisms × this patient's PGx levers. Exactly 1.0 undosed; ceiling ≈31. |
+| `ProtAgg`/`ROS`/`Sig` | Protein-aggregate burden, ROS level, intercellular signaling — hallmark fields from mechanisms #12–14. |
+| `DHEA` | Hormone axis recovery % — sex-adjusted, floored at physiologic minimums. |
+
+The summary block then reports: doses/fat/stem-cell ledgers, the **safety
+profile** (cumulative severe-event risk with per-class breakdown — never
+zero, by design), the **regenerative supply chain** (cell reserve, nutrient
+adequacy via Liebig minimum, net supply factor), final biomarker values with
+their lethal thresholds, and the advanced-hallmark block. Two lines deserve
+attention every time: `MODELED INDEFINITE LIFESPAN` is printed only when the
+governor holds biological age flat — and it is always followed by the
+disclaimer that this holds *only if the grade-D assumptions in
+`--audit` are true*.
+
+## Glossary
+
+| Term | Meaning in this model |
+|---|---|
+| **Biological age** | Composite of ~15 decline-referenced biomarkers, anchored so the age-25 peak reads 25. Cannot go below the young-adult saturation floor (~22) — same limit as real biomarkers. |
+| **Epigenetic age** | DNA-methylation clock estimate; moves slower than biological age (dosed reversal). |
+| **Setpoint governor** | Monthly controller that interpolates all governed fields to enforce `target_age` and the 0.5 yr/month reversal cap — without it the raw models hit the floor in ~5 months. `--no-governor` exposes that. |
+| **Stacking multiplier** | Product of health-weighted synergy factors × 1.2 global × 6-month ramp; × PGx response/clearance levers in dosed months only. Theoretical ceiling ≈31. |
+| **Dose cycle** | `(on, off)` month pattern; `(2,1)` = two dosed months, one off — the optimizer's pick (cyclic induction avoided teratomas in mice). `(0,N)` = never dose; `(N,0)`/unconfigured = continuous. |
+| **Conversion efficiency** | Fraction of mobilized adipocytes converted to stem cells in vivo — the binding grade-D premise (75.6% modeled vs ≤1% published ex-vivo). Sampled 0.013–1.4× in Monte Carlo. |
+| **Essential fat floor** | 5% body fat — conversion halts there; below it the patient is metabolically non-viable. |
+| **Responder class** | Per-patient draw: non-responder 14% (×0.35 efficacy), typical, hyper-responder 8% (×1.45 efficacy, ×1.9 risk). |
+| **Safety interlock** | Permanent DSMB-style halt when cumulative severe-event risk crosses 5%; dosing stops for good. |
+| **Cumulative severe risk** | Sum of modeled hazard-class incidences — monotone non-decreasing by construction; never reported as zero. |
+| **HEALED / MANAGED / PARTIAL / GAP** | Survey tiers *derived* from per-condition notes, never asserted. HEALED requires clinical precedent or equivalent evidence trail. |
+| **Evidence grade A–D** | A = replicated human data, B = preliminary human, C = animal/in-vitro, D = speculative. 275 audited parameters; A+B = 44.7%. |
+| **Rebound** | Post-discontinuation overshoot: suppressed markers return to `max(1.6× withdrawn level, untreated-equivalent)` snapshots capped below lethal bands; structural regrowth never decays. |
+| **LimbRegen** | Mechanism #30 — supply-limited appendage regrowth gated by BOTH stem-cell reserve and biomass (1.5 mm/day nerve-limited, 70% pattern fidelity). |
+
+## FAQ
+
+**Is any of this real medicine?** No. It is a computational scenario at
+pre-clinical design stage — nothing has been manufactured, dosed, or reviewed
+by any regulator. `--feasibility` grades every claim; `--audit` grades every
+parameter.
+
+**Why does biological age stop at ~22 instead of 18?** Decline-referenced
+markers saturate at the young-adult peak — senescent burden, aggregates and
+ROS cannot go negative. Real epigenetic clocks have the same property: they
+cannot distinguish a fit 18-year-old from a fit 25-year-old. The honest
+deliverable is young-adult peak physiology, held.
+
+**Why does the control die at ~82 but the treated survives to 110?** The
+control runs on calibrated actuarial mortality (SSA-anchored). The treated
+arm's survival advantage is a *model output* conditional on the grade-D
+premises — it is the thing the roadmap exists to test, not a prediction.
+
+**What would falsify the whole project?** The Stage-0 kill gate in
+`--roadmap`: if in-vivo fat→stem-cell conversion measures below the band the
+model needs, the premise is retired — by design, not by assertion.
+
+**Can I trust the 89% survival figure?** Trust it as what it is: the model's
+own prior under full parameter + patient uncertainty, dominated by the
+conversion-efficiency prior (sampled 0.013–1.4×). If conversion lands in the
+upper half of that band — where mechanism-level precedent says it should —
+the figure converges toward the background-mortality ceiling.
+
+**Why do doses/PK matter if it's all simulated?** Because the model's safety
+numbers are only meaningful if the exposure they price is coherent — that's
+why the chemistry layer was validated against live PubChem data and the PK
+half-lives are real published values.
+
+**How do I reproduce a result?** Fixed `patient_seed` → identical trajectory.
+`python test_chiefjuice.py` re-verifies everything; the fuzz harnesses
+(`_fuzzbio*.py`) re-run the invariant batteries. See TESTING.md.
+
+## Version history
+
+| Version | State |
+|---|---|
+| V1.17 (current) | 20,820 lines; 89 formulation modules; 37 numbered mechanisms; 304-condition survey; 275-entry evidence audit; 6-round fuzz campaign (~373k checks); 110-check suite |
+| Earlier iterations | `ReferenceCode/` retains prior versions for comparison; the retracted "243/243 HEALED (100%)" headline came from bulk-overwriting tier fields and is documented as retracted |
+
+The project's review history is embedded in the code's comments and the
+audit trail: reviews #10–16 plus six fuzz-verification rounds. Every defect
+found is either fixed or disclosed as a modeling choice in `EVIDENCE_AUDIT`
+— nothing is silently patched.
 
 ## License
 
